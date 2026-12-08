@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 import { ShoppingBag, UserRound, Heart, Menu, X } from 'lucide-react';
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return <header className="site-header"><div className="header-inner">
-    <Link href="/" className="brand"><span className="brand-mark">✿</span><span><b>Fitfashion</b><small>Find Your Fit · Meet Your Style</small></span></Link>
+    <Link href="/" className="brand" aria-label="Fitfashion home"><Image src="/products/LOGO.png" alt="Fitfashion — Find Your Fit · Meet Your Style" width={312} height={89} priority className="brand-logo"/></Link>
     <nav className={open ? 'main-nav nav-open' : 'main-nav'}>
       <Link href="/">Home</Link><Link href="/about">Our Story</Link><Link href="/shop">Shop</Link><Link href="/virtual-try-on">Virtual Try-On</Link><Link href="/policies">Support</Link>
     </nav>
