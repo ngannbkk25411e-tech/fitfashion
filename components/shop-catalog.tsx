@@ -30,7 +30,7 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
   return (
     <>
       <div className="shop-heading-row">
-        <div><span className="eyebrow">THE FITFASHION EDIT</span><h1>Find your <i>style.</i></h1><p>Thoughtful pieces for every age, every mood, every you.</p></div>
+        <div><span className="eyebrow">FITFASHION STYLES</span><h1>Find your <i>style.</i></h1><p>Thoughtful pieces for every age, every mood, every you.</p></div>
         <div className="catalog-count">{visibleProducts.length} styles</div>
       </div>
       <div className="shop-controls">
