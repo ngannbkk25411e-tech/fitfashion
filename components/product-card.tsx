@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Heart } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
@@ -8,13 +9,12 @@ import { useStore } from '@/components/store-provider';
 export function ProductCard({ product }: { product: Product }) {
   const { wishlist, toggleWishlist } = useStore();
   const saved = wishlist.includes(product.id);
-  const backgroundPosition = `${(product.spriteColumn / 5) * 100}% ${product.spriteRow * 100}%`;
 
   return (
     <article className="product-card">
       <div className="product-card-media">
         <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`}>
-          <div className="product-image" role="img" aria-label={product.name} style={{ backgroundImage: `url(${product.image})`, backgroundPosition }} />
+          <Image src={product.image} alt={product.name} fill sizes="(max-width: 650px) 50vw, (max-width: 900px) 33vw, 25vw" className="product-image" />
         </Link>
         <button className={`wishlist-button${saved ? ' is-saved' : ''}`} type="button" aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => toggleWishlist(product.id)}>
           <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
