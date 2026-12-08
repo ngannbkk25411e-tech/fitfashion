@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { Heart, ArrowLeft, Ruler } from 'lucide-react';
 import { products } from '@/lib/products';
@@ -17,7 +18,7 @@ export default function ProductDetail() {
   return <div className="page-shell product-detail-page">
     <Link href="/shop" className="back-link"><ArrowLeft size={15}/> Back to the shop</Link>
     <div className="product-detail-grid">
-      <div className="product-detail-image"><div className="product-image-large" role="img" aria-label={product.name} style={{ backgroundImage: `url(${product.image})`, backgroundPosition: `${(product.spriteColumn / 5) * 100}% ${product.spriteRow * 100}%` }}/></div>
+      <div className="product-detail-image"><Image src={product.image} alt={product.name} fill sizes="(max-width: 650px) 100vw, 50vw" className="product-image-large" priority /></div>
       <div className="product-detail-info">
         <span className="eyebrow">{product.category.toUpperCase()} COLLECTION · {product.subcategory.toUpperCase()}</span>
         <h1>{product.name}</h1>
