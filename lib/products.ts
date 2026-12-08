@@ -8,9 +8,10 @@ export type Product = {
   category: ProductCategory;
   subcategory: string;
   image: string;
-  spriteColumn: number;
-  spriteRow: number;
   description: string;
+  price?: number | null;
+  currency?: string;
+  status?: string;
 };
 
 export const products: Product[] = productData as Product[];
