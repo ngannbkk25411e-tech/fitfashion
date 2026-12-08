@@ -240,18 +240,6 @@
     "spriteBackgroundSize": "600% 200%"
   },
   {
-    "id": "women-pants",
-    "slug": "women-pants",
-    "name": "Soft Neutral Trousers Edit",
-    "category": "Women",
-    "subcategory": "Clothing",
-    "image": "/products/WOMAN/Pants.png",
-    "description": "Product details, pricing, and available sizes will be announced soon.",
-    "spriteColumn": 2,
-    "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
-  },
-  {
     "id": "women-so-mi",
     "slug": "women-so-mi",
     "name": "Modern & Soft Shirt Collection",
