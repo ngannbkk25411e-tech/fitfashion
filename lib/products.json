@@ -298,29 +298,5 @@
     "spriteColumn": 1,
     "spriteRow": 0,
     "spriteBackgroundSize": "600% 200%"
-  },
-  {
-    "id": "women-chan-vay-but-chi",
-    "slug": "women-chan-vay-but-chi",
-    "name": "Blue Pencil Skirt Edit",
-    "category": "Women",
-    "subcategory": "Skirts",
-    "image": "/products/WOMAN/Skirts/CHÂN VÁY BÚT CHÌ.png",
-    "description": "Product details, pricing, and available sizes will be announced soon.",
-    "spriteColumn": 2,
-    "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
-  },
-  {
-    "id": "women-chan-vay-chu-a",
-    "slug": "women-chan-vay-chu-a",
-    "name": "Pink A-Line Skirt Edit",
-    "category": "Women",
-    "subcategory": "Skirts",
-    "image": "/products/WOMAN/Skirts/CHÂN VÁY CHỮ A.png",
-    "description": "Product details, pricing, and available sizes will be announced soon.",
-    "spriteColumn": 3,
-    "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
   }
 ]
