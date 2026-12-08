@@ -286,5 +286,53 @@
     "spriteColumn": 1,
     "spriteRow": 0,
     "spriteBackgroundSize": "600% 200%"
+  },
+  {
+    "id": "women-silky-blush-pink-pleated-skirt",
+    "slug": "women-silky-blush-pink-pleated-skirt",
+    "name": "Silky Blush Pink Pleated Skirt",
+    "category": "Women",
+    "subcategory": "Skirts",
+    "image": "/products/WOMAN/Shirt/Skirts/CHÂN VÁY CHỮ A.png",
+    "description": "A soft blush-pink satin skirt with a refined pleated A-line silhouette.",
+    "price": 580000,
+    "currency": "VND",
+    "status": "coming_soon"
+  },
+  {
+    "id": "women-dusty-blue-satin-pencil-skirt",
+    "slug": "women-dusty-blue-satin-pencil-skirt",
+    "name": "Dusty Blue Satin Pencil Skirt",
+    "category": "Women",
+    "subcategory": "Skirts",
+    "image": "/products/WOMAN/Shirt/Skirts/CHÂN VÁY BÚT CHÌ.png",
+    "description": "A dusty-blue satin pencil skirt with a clean, elegant silhouette.",
+    "price": 600000,
+    "currency": "VND",
+    "status": "coming_soon"
+  },
+  {
+    "id": "women-ivory-silk-bow-blouse",
+    "slug": "women-ivory-silk-bow-blouse",
+    "name": "Ivory Silk Bow Blouse",
+    "category": "Women",
+    "subcategory": "Tops",
+    "image": "/products/WOMAN/Shirt/SƠ MI.jpg",
+    "description": "An ivory silk blouse finished with a soft pink neck bow.",
+    "price": 620000,
+    "currency": "VND",
+    "status": "coming_soon"
+  },
+  {
+    "id": "women-cream-tailored-wide-leg-trousers",
+    "slug": "women-cream-tailored-wide-leg-trousers",
+    "name": "Cream Tailored Wide-Leg Trousers",
+    "category": "Women",
+    "subcategory": "Bottoms",
+    "image": "/products/WOMAN/Shirt/Pants.jpg",
+    "description": "Cream tailored wide-leg trousers with a clean, timeless finish.",
+    "price": 650000,
+    "currency": "VND",
+    "status": "coming_soon"
   }
 ]
