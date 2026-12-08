@@ -9,8 +9,8 @@ import { ProductCard } from '@/components/product-card';
 
 const filters = ['All', ...categories.map((category) => category.name)] as const;
 
-export function ShopCatalog({ initialProducts }: { initialProducts: Product[] }) {
-  const [category, setCategory] = useState<(typeof filters)[number]>('All');
+export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { initialProducts: Product[]; initialCategory?: (typeof filters)[number] }) {
+  const [category, setCategory] = useState<(typeof filters)[number]>(initialCategory);
   const [subcategory, setSubcategory] = useState('All types');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
