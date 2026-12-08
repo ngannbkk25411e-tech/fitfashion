@@ -240,18 +240,6 @@
     "spriteBackgroundSize": "600% 200%"
   },
   {
-    "id": "women-so-mi",
-    "slug": "women-so-mi",
-    "name": "Modern & Soft Shirt Collection",
-    "category": "Women",
-    "subcategory": "Tops",
-    "image": "/products/WOMAN/Shirt/SƠ MI.png",
-    "description": "Product details, pricing, and available sizes will be announced soon.",
-    "spriteColumn": 3,
-    "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
-  },
-  {
     "id": "women-ao-blouse-trang-co-tre-ke-soc-pinstripe",
     "slug": "women-ao-blouse-trang-co-tre-ke-soc-pinstripe",
     "name": "White Pinstripe Off-Shoulder Blouse",
