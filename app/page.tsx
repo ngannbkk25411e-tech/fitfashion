@@ -1,11 +1,15 @@
 import Link from 'next/link';
 import { ArrowRight, Box, SlidersHorizontal, Layers3, Truck, Ruler } from 'lucide-react';
-import { categories, products } from '@/lib/products';
+import { categories } from '@/lib/products';
+import { getProducts } from '@/lib/catalog';
 import { ProductCard } from '@/components/product-card';
 
-const featuredProducts = categories.flatMap((category) => products.filter((product) => product.category === category.name).slice(0, 2));
+export const revalidate = 60;
 
-export default function Home(){return <>
+export default async function Home(){
+ const products = await getProducts();
+ const featuredProducts = categories.flatMap((category) => products.filter((product) => product.category === category.name).slice(0, 2));
+ return <>
  <section className="hero"><div className="hero-copy"><span className="eyebrow">A MORE PERSONAL WAY TO DRESS</span><h1>Your Fit,<br/><i>Your Style</i></h1><p>Discover pieces that celebrate your shape, your personality, and every version of you.</p><div className="hero-buttons"><Link className="button button-dark" href="/shop">Explore the collection <ArrowRight size={16}/></Link><Link className="button button-outline" href="/about">Our story</Link></div><div className="hero-dots"><span/><span/><span/><span/></div></div><div className="hero-art"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-card"><span>THE FIT EDIT</span><strong>Style<br/>starts<br/><i>with you.</i></strong><small>FITFASHION · EST. 2026</small></div><div className="art-sticker">FIND<br/>YOUR<br/>FIT ✿</div></div></section>
  <section className="benefits"><div><Box/><span><b>Virtual Try-On</b><small>See the fit before you decide</small></span></div><div><SlidersHorizontal/><span><b>Custom Measurements</b><small>Made around your proportions</small></span></div><div><Layers3/><span><b>Personalised Picks</b><small>Style suggestions for you</small></span></div><div><Truck/><span><b>Nationwide Delivery</b><small>Your style, delivered</small></span></div></section>
  <section className="feature-banner"><div className="feature-figure"><div className="measure-line"/><div className="measure-chip">YOUR MEASUREMENTS<br/><b>Fit made personal</b></div><div className="shape-abstract">✿</div></div><div className="feature-copy"><span className="eyebrow">A FIT THAT FEELS LIKE YOU</span><h2>Meet your<br/><i>best-fitting self.</i></h2><p>Explore a more thoughtful shopping experience with virtual fitting tools and custom body measurements.</p><Link className="button button-pink" href="/virtual-try-on">Discover the experience <ArrowRight size={16}/></Link></div></section>
