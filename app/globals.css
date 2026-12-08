@@ -20,7 +20,7 @@
 
 /* Fitfashion editorial footer — inspired by the supplied three-column reference */
 .site-footer {
-  background: #5b2d43;
+  background: var(--navy);
   color: #fff8f5;
   padding: 38px clamp(24px, 4.5vw, 72px) 22px;
 }
@@ -51,6 +51,13 @@
 }
 .footer-column a:hover {
   color: #f5b6c1;
+}
+.footer-upcoming-item {
+  display: block;
+  width: fit-content;
+  margin: 0 0 14px;
+  color: #f3e9ec;
+  font: 400 16px/1.55 'DM Sans', sans-serif;
 }
 .footer-column p {
   max-width: 490px;
@@ -104,6 +111,10 @@
     font-size: 20px;
   }
   .footer-column a {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .footer-upcoming-item {
     margin-bottom: 12px;
     font-size: 14px;
   }
