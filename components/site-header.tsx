@@ -6,7 +6,7 @@ import { ShoppingBag, UserRound, Heart, Menu, X } from 'lucide-react';
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return <header className="site-header"><div className="header-inner">
-    <Link href="/" className="brand" aria-label="Fitfashion home"><Image src="/products/LOGO.webp" alt="Fitfashion — Find Your Fit · Meet Your Style" width={312} height={89} priority className="brand-logo"/></Link>
+    <Link href="/" className="brand" aria-label="Fitfashion home"><Image src="/products/fitfashion-logo-final.png" alt="Fitfashion — Find Your Fit · Meet Your Style" width={312} height={89} priority className="brand-logo"/></Link>
     <nav className={open ? 'main-nav nav-open' : 'main-nav'}>
       <Link href="/">Home</Link><Link href="/about">Our Story</Link><Link href="/shop">Shop</Link><Link href="/virtual-try-on">Virtual Try-On</Link><Link href="/policies">Support</Link>
     </nav>
