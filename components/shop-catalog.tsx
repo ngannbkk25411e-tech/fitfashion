@@ -2,20 +2,21 @@
 
 import { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { categories, products } from '@/lib/products';
+import { categories } from '@/lib/products';
+import type { Product } from '@/lib/products';
 import type { ProductCategory } from '@/lib/products';
 import { ProductCard } from '@/components/product-card';
 
 const filters = ['All', ...categories.map((category) => category.name)] as const;
 
-export function ShopCatalog() {
+export function ShopCatalog({ initialProducts }: { initialProducts: Product[] }) {
   const [category, setCategory] = useState<(typeof filters)[number]>('All');
   const [subcategory, setSubcategory] = useState('All types');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
 
   const visibleProducts = useMemo(() => {
-    let list = products.filter((product) => {
+    let list = initialProducts.filter((product) => {
       const matchesCategory = category === 'All' || product.category === (category as ProductCategory);
       const matchesSubcategory = subcategory === 'All types' || product.subcategory === subcategory;
       const matchesQuery = `${product.name} ${product.category} ${product.subcategory}`.toLowerCase().includes(query.toLowerCase());
@@ -24,7 +25,7 @@ export function ShopCatalog() {
     if (sort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'category') list = [...list].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
     return list;
-  }, [category, subcategory, query, sort]);
+  }, [initialProducts, category, subcategory, query, sort]);
 
   return (
     <>
