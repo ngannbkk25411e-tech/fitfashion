@@ -10,7 +10,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { wishlist, toggleWishlist } = useStore();
   const saved = wishlist.includes(product.id);
   const formattedPrice = product.price == null
-    ? 'Price coming soon'
+    ? null
     : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: product.currency || 'VND', maximumFractionDigits: 0 }).format(product.price);
 
   return (
@@ -22,12 +22,11 @@ export function ProductCard({ product }: { product: Product }) {
         <button className={`wishlist-button${saved ? ' is-saved' : ''}`} type="button" aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => toggleWishlist(product.id)}>
           <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
         </button>
-        <span className="product-status">Coming soon</span>
       </div>
       <div className="product-card-info">
         <div className="product-meta">{product.category} <span>·</span> {product.subcategory}</div>
         <Link href={`/product/${product.slug}`} className="product-title">{product.name}</Link>
-        <div className="product-card-bottom"><span className="price-pending">{formattedPrice}</span><Link href={`/product/${product.slug}`} className="product-view-link">View item ↗</Link></div>
+        <div className="product-card-bottom">{formattedPrice && <span className="price-pending">{formattedPrice}</span>}<Link href={`/product/${product.slug}`} className="product-view-link">View item ↗</Link></div>
       </div>
     </article>
   );
