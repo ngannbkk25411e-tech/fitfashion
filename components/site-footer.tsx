@@ -12,6 +12,7 @@ export function SiteFooter() {
           <Link href="/shop?category=girls">Girls</Link>
           <Link href="/shop?category=boys">Boys</Link>
           <Link href="/virtual-try-on">Virtual Try-On</Link>
+          <span className="footer-upcoming-item">Customization</span>
         </section>
 
         <section className="footer-column" aria-labelledby="footer-help">
