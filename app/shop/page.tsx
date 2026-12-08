@@ -1,3 +1,5 @@
-import { EmptyCatalog } from '@/components/empty-catalog';
-import { categories } from '@/lib/products';
-export default function Shop(){return <div className="page-shell"><div className="page-intro"><span className="eyebrow">THE FITFASHION EDIT</span><h1>Find your <i>style.</i></h1><p>Explore collections thoughtfully curated for every version of you.</p></div><div className="shop-toolbar"><span>0 products</span><div><label htmlFor="sort">Sort by</label><select id="sort"><option>Featured</option><option>Price: Low to High</option><option>Price: High to Low</option><option>Newest</option></select></div></div><div className="shop-layout"><aside className="filters"><h3>Categories</h3>{categories.map(c=><label key={c.name}><input type="checkbox"/> {c.name}</label>)}<hr/><h3>Size</h3>{['XS','S','M','L','XL'].map(s=><label key={s}><input type="checkbox"/> {s}</label>)}<hr/><h3>Price range</h3><p className="muted">Filters will be available when products are added.</p></aside><div className="shop-results"><EmptyCatalog/></div></div></div>}
+import { ShopCatalog } from '@/components/shop-catalog';
+
+export default function Shop() {
+  return <div className="page-shell shop-page"><ShopCatalog/></div>;
+}
