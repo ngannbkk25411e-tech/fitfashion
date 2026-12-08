@@ -9,6 +9,9 @@ import { useStore } from '@/components/store-provider';
 export function ProductCard({ product }: { product: Product }) {
   const { wishlist, toggleWishlist } = useStore();
   const saved = wishlist.includes(product.id);
+  const formattedPrice = product.price == null
+    ? 'Price coming soon'
+    : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: product.currency || 'VND', maximumFractionDigits: 0 }).format(product.price);
 
   return (
     <article className="product-card">
@@ -24,7 +27,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="product-card-info">
         <div className="product-meta">{product.category} <span>·</span> {product.subcategory}</div>
         <Link href={`/product/${product.slug}`} className="product-title">{product.name}</Link>
-        <div className="product-card-bottom"><span className="price-pending">Price coming soon</span><Link href={`/product/${product.slug}`} className="product-view-link">View item ↗</Link></div>
+        <div className="product-card-bottom"><span className="price-pending">{formattedPrice}</span><Link href={`/product/${product.slug}`} className="product-view-link">View item ↗</Link></div>
       </div>
     </article>
   );
