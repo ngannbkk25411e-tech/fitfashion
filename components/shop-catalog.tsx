@@ -31,20 +31,19 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
     <>
       <div className="shop-heading-row">
         <div><span className="eyebrow">THE FITFASHION EDIT</span><h1>Find your <i>style.</i></h1><p>Thoughtful pieces for every age, every mood, every you.</p></div>
-        <div className="catalog-count">{visibleProducts.length} styles <span>·</span> 4 collections</div>
+        <div className="catalog-count">{visibleProducts.length} styles</div>
       </div>
       <div className="shop-controls">
-        <div className="shop-category-tabs" aria-label="Filter by collection">
+        <div className="shop-category-tabs" aria-label="Filter by category">
           {filters.map((item) => <button key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item === 'All' ? 'All styles' : item}</button>)}
         </div>
         <div className="shop-control-right">
           <label className="shop-search"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search styles..."/></label>
-          <label className="shop-select"><SlidersHorizontal size={14}/><select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}><option>All types</option><option>Tops</option><option>Bottoms</option><option>Skirts</option><option>Clothing</option></select></label>
-          <select className="sort-select" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="category">Collection</option></select>
+          <label className="shop-select"><SlidersHorizontal size={14}/><select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}><option>All types</option><option>Tops</option><option>Bottoms</option><option>Skirts</option></select></label>
+          <select className="sort-select" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="category">Category</option></select>
         </div>
       </div>
-      {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product}/>)}</div> : <div className="empty-state"><h2>No styles found.</h2><p>Try another search or collection.</p><button className="button button-dark" onClick={() => {setCategory('All');setSubcategory('All types');setQuery('')}}>Clear filters</button></div>}
-      <p className="catalog-disclaimer">Product imagery is now available. Prices, sizes, and detailed descriptions will be added once the product information is confirmed.</p>
+      {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product}/>)}</div> : <div className="empty-state"><h2>No styles found.</h2><p>Try another search or filter.</p><button className="button button-dark" onClick={() => {setCategory('All');setSubcategory('All types');setQuery('')}}>Clear filters</button></div>}
     </>
   );
 }
