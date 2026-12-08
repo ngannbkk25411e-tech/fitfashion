@@ -16,3 +16,106 @@
 .related-products-heading h2 i{color:#d77f91;font-weight:400}
 .related-products-heading p{font-size:11px;line-height:1.7;color:#78838c;margin:0}
 @media(max-width:650px){.related-products{margin-top:42px;padding-top:30px}.related-products-heading{margin-bottom:17px}}
+
+
+/* Fitfashion editorial footer — inspired by the supplied three-column reference */
+.site-footer {
+  background: #5b2d43;
+  color: #fff8f5;
+  padding: 38px clamp(24px, 4.5vw, 72px) 22px;
+}
+.footer-layout {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(150px, .78fr) minmax(190px, .82fr) minmax(320px, 1.35fr);
+  gap: clamp(30px, 6vw, 92px);
+}
+.footer-column {
+  min-width: 0;
+}
+.footer-column h4 {
+  margin: 0 0 24px;
+  color: #fffaf7;
+  font: 700 23px/1.25 'Playfair Display', serif;
+  letter-spacing: -.45px;
+}
+.footer-column a {
+  display: block;
+  width: fit-content;
+  margin: 0 0 14px;
+  color: #f3e9ec;
+  font: 400 16px/1.55 'DM Sans', sans-serif;
+  transition: color .18s ease, opacity .18s ease;
+}
+.footer-column a:hover {
+  color: #f5b6c1;
+}
+.footer-column p {
+  max-width: 490px;
+  margin: 0 0 22px;
+  color: #f0e5e9;
+  font: 400 16px/1.75 'DM Sans', sans-serif;
+}
+.footer-contact .footer-contact-link {
+  margin-top: 8px;
+  color: #fffaf7;
+  font-weight: 600;
+}
+.footer-contact-link span {
+  display: inline-block;
+  margin-left: 5px;
+  transition: transform .18s ease;
+}
+.footer-contact-link:hover span {
+  transform: translateX(4px);
+}
+.footer-bottom {
+  max-width: 1440px;
+  margin: 28px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 248, 245, .2);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: rgba(255, 248, 245, .72);
+  font: 400 11px/1.5 'DM Sans', sans-serif;
+}
+@media (max-width: 900px) {
+  .footer-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 46px;
+  }
+  .footer-contact {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 650px) {
+  .site-footer {
+    padding: 32px 22px 18px;
+  }
+  .footer-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 20px;
+  }
+  .footer-column h4 {
+    margin-bottom: 17px;
+    font-size: 20px;
+  }
+  .footer-column a {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .footer-column p {
+    font-size: 14px;
+  }
+  .footer-contact {
+    grid-column: 1 / -1;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 22px;
+  }
+}
