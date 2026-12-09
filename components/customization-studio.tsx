@@ -35,7 +35,7 @@ const patterns: { id: Pattern; label: string; symbol: string }[] = [
   { id: 'floral', label: 'Floral', symbol: '❀' }
 ];
 const textColors = ['#263D52','#FFFFFF','#76263F','#D98D9B','#202020','#E9D49B'];
-const sizes = ['XS','S','M','L','XL','XXL'];
+const sizes = ['36','38','40','42','44','46'];
 
 function makePattern(ctx: CanvasRenderingContext2D, width: number, height: number, pattern: Pattern, color: string, scale: number) {
   if (pattern === 'none') return;
@@ -776,7 +776,7 @@ export default function CustomizationStudio() {
   const [textPositionY, setTextPositionY] = useState(52);
   const [textRotation, setTextRotation] = useState(180);
   const [moveTextMode, setMoveTextMode] = useState(false);
-  const [size, setSize] = useState('M');
+  const [size, setSize] = useState('40');
   const [added, setAdded] = useState(false);
 
   const config: CustomizationConfig = {
@@ -801,7 +801,7 @@ export default function CustomizationStudio() {
     setTextPositionY(52);
     setTextRotation(180);
     setMoveTextMode(false);
-    setSize('M');
+    setSize('40');
     setAdded(false);
   };
   const handleAdd = () => {
