@@ -1587,6 +1587,9 @@ main.story-clean .story-clean-next p {
 .custom-text-colours button { width:22px;height:22px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #e2d8d4; }
 .custom-text-colours button.active { box-shadow:0 0 0 2px #d77f91; }
 .custom-text-colours input { width:33px;height:24px;padding:1px;border:1px solid #eadedb;border-radius:5px;background:white; }
+.custom-size-groups { display:grid;gap:11px; }
+.custom-size-group { display:grid;gap:6px; }
+.custom-size-group-label { color:#79858d;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase; }
 .custom-size-options { display:flex;flex-wrap:wrap;gap:7px; }
 .custom-size-options button { min-width:40px;padding:9px 10px;border:1px solid #eadedb;border-radius:7px;background:#fff;color:#65737d;font-size: 11px; }
 .custom-size-options button.active { border-color:#d77f91;background:#fff4f3;color:#b96f80; }
