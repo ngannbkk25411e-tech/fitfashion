@@ -2060,3 +2060,20 @@ main.story-clean .story-clean-mission p {
     height: 45px !important;
   }
 }
+
+
+/* Give the live 3D preview more room on the Customize workspace */
+@media (min-width: 901px) {
+  .custom-studio-layout {
+    grid-template-columns: minmax(0, 1.28fr) minmax(360px, .72fr) !important;
+  }
+  .custom-preview-column {
+    padding: clamp(16px, 1.8vw, 28px) !important;
+  }
+  .custom-preview-wrap {
+    min-height: 380px !important;
+  }
+  .custom-preview-stage {
+    min-height: 360px !important;
+  }
+}
