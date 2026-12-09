@@ -2,17 +2,27 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Heart, ShoppingBag } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
 
 export function ProductCard({ product }: { product: Product }) {
-  const { wishlist, toggleWishlist } = useStore();
+  const { wishlist, toggleWishlist, addToCart } = useStore();
+  const [showSizePicker, setShowSizePicker] = useState(false);
+  const [addedSize, setAddedSize] = useState('');
   const saved = wishlist.includes(product.id);
   const formattedPrice = product.price == null
     ? null
     : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: product.currency || 'VND', maximumFractionDigits: 0 }).format(product.price);
-  const comingSoon = product.status === 'coming_soon';
+  const isKids = product.category === 'Girls' || product.category === 'Boys';
+  const sizeOptions = isKids ? ['100', '110', '120', '130', '140', '150'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+  const handleQuickAdd = (size: string) => {
+    addToCart(product.id, size);
+    setAddedSize(size);
+    setShowSizePicker(false);
+  };
 
   return (
     <article className="product-card">
@@ -29,14 +39,31 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={'/product/' + product.slug} className="product-title">{product.name}</Link>
         <div className="product-card-bottom">
           {formattedPrice && <span className="price-pending">{formattedPrice}</span>}
-          {comingSoon ? (
-            <span className="product-coming-soon">Sắp ra mắt</span>
-          ) : (
-            <Link href={'/product/' + product.slug} className="button button-pink product-buy-button">
-              <ShoppingBag size={13} /> Mua ngay
-            </Link>
-          )}
+          <button
+            type="button"
+            className="button button-pink product-buy-button"
+            aria-expanded={showSizePicker}
+            onClick={() => { setShowSizePicker((open) => !open); setAddedSize(''); }}
+          >
+            <ShoppingBag size={13} /> Thêm vào giỏ
+          </button>
         </div>
+        {showSizePicker && (
+          <div className="product-quick-add">
+            <span className="product-quick-add-label">Chọn size để thêm vào giỏ</span>
+            <div className="product-quick-sizes">
+              {sizeOptions.map((size) => (
+                <button key={size} type="button" onClick={() => handleQuickAdd(size)}>{size}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {addedSize && (
+          <p className="product-added-message" role="status">
+            <Check size={13} /> Đã thêm size {addedSize}.
+            <Link href="/cart">Xem giỏ hàng</Link>
+          </p>
+        )}
       </div>
     </article>
   );
