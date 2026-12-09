@@ -5,6 +5,7 @@ import Link from 'next/link';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { Check, RotateCcw, ShoppingBag } from 'lucide-react';
 import { useStore } from '@/components/store-provider';
 import type { CustomizationConfig } from '@/lib/types';
@@ -131,27 +132,6 @@ function makeDesignTexture(slot: MaterialSlot, config: CustomizationConfig) {
 
   makePattern(ctx, width, height, config.pattern, config.patternColor, config.patternScale);
 
-  if (config.text.trim()) {
-    const fontSize = Math.max(18, Math.round(Math.min(width, height) * 0.085 * config.textScale));
-    const textX = width * THREE.MathUtils.clamp(config.textPositionX ?? 50, 0, 100) / 100;
-    const textY = height * THREE.MathUtils.clamp(config.textPositionY ?? 52, 0, 100) / 100;
-    // New text starts at 0°; only the rotation control changes this value.
-    const textRotation = (config.textRotation ?? 0) * Math.PI / 180;
-    ctx.save();
-    ctx.translate(textX, textY);
-    ctx.rotate(textRotation);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '600 ' + fontSize + 'px "Cormorant Garamond", serif';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(3, fontSize * 0.055);
-    ctx.strokeStyle = 'rgba(255,255,255,0.68)';
-    ctx.strokeText(config.text.trim().slice(0, 22), 0, 0, width * 0.82);
-    ctx.fillStyle = config.textColor;
-    ctx.fillText(config.text.trim().slice(0, 22), 0, 0, width * 0.82);
-    ctx.restore();
-  }
-
   const texture = new THREE.CanvasTexture(canvas);
   const sourceMap = slot.baseMap;
   texture.colorSpace = sourceMap?.colorSpace ?? THREE.SRGBColorSpace;
@@ -224,9 +204,16 @@ type GarmentPreviewProps = {
   onTextPositionChange: (x: number, y: number) => void;
 };
 
+type TextOverlayController = {
+  update: (nextConfig: CustomizationConfig) => void;
+  placeAtPointer: (event: PointerEvent) => boolean;
+  dispose: () => void;
+};
+
 function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentPreviewProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const materialsRef = useRef<MaterialSlot[]>([]);
+  const textOverlayRef = useRef<TextOverlayController | null>(null);
   const interactionRef = useRef({
     moveTextMode,
     hasText: Boolean(config.text.trim()),
@@ -256,6 +243,12 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     let frame = 0;
     let disposed = false;
     let garmentRoot: THREE.Object3D | null = null;
+    let modelMaxDimension = 1;
+    let textDecal: THREE.Mesh | null = null;
+    let textCanvasTexture: THREE.CanvasTexture | null = null;
+    let textMaterial: THREE.MeshBasicMaterial | null = null;
+    let activeConfig = config;
+    let lastTextScreenPosition: { x: number; y: number } | null = null;
     let draggingText = false;
     let dragPointerId: number | null = null;
     let dragHandlers: {
@@ -275,6 +268,14 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
         slot.material.dispose();
       });
       materialsRef.current = [];
+      if (textDecal) {
+        scene.remove(textDecal);
+        textDecal.geometry.dispose();
+        textDecal = null;
+      }
+      textMaterial?.dispose();
+      textCanvasTexture?.dispose();
+      if (textOverlayRef.current) textOverlayRef.current = null;
       // Remove only the canvas owned by Three.js. Never clear the host,
       // because its loading/error overlays are managed by React.
       const canvas = renderer?.domElement;
@@ -347,39 +348,175 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     const canvas = activeRenderer.domElement;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    const zAxis = new THREE.Vector3(0, 0, 1);
 
-    const placeTextAtPointer = (event: PointerEvent) => {
-      if (!garmentRoot) return false;
+    const findFrontSurface = (clientX: number, clientY: number) => {
+      if (!garmentRoot) return null;
       const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return false;
+      if (!rect.width || !rect.height) return null;
 
-      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      const hit = raycaster.intersectObject(garmentRoot, true).find((item) => item.uv);
-      if (!hit?.uv) return false;
+      const cameraPosition = camera.getWorldPosition(new THREE.Vector3());
+      const intersections = raycaster.intersectObject(garmentRoot, true);
+      for (const hit of intersections) {
+        if (!hit.face || !(hit.object as THREE.Mesh).isMesh) continue;
 
-      const uv = hit.uv.clone();
+        const normalMatrix = new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld);
+        const worldNormal = hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+        const towardCamera = cameraPosition.clone().sub(hit.point).normalize();
+
+        // Ignore side/back-facing triangles. Text can only be placed on the visible front surface.
+        if (worldNormal.dot(towardCamera) < 0.22) continue;
+        return { hit, worldNormal, rect };
+      }
+      return null;
+    };
+
+    const removeTextDecal = () => {
+      if (!textDecal) return;
+      scene.remove(textDecal);
+      textDecal.geometry.dispose();
+      textDecal = null;
+    };
+
+    const drawTextTexture = (nextConfig: CustomizationConfig) => {
+      if (!textCanvasTexture || !textMaterial) return;
+      const image = textCanvasTexture.image as HTMLCanvasElement;
+      const ctx = image.getContext('2d');
+      if (!ctx) return;
+
+      ctx.clearRect(0, 0, image.width, image.height);
+      if (nextConfig.text.trim()) {
+        ctx.save();
+        ctx.translate(image.width / 2, image.height / 2);
+        ctx.rotate((nextConfig.textRotation ?? 180) * Math.PI / 180);
+        const fontSize = Math.round(126 * (nextConfig.textScale || 1));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 ' + fontSize + 'px "Cormorant Garamond", serif';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = Math.max(5, fontSize * 0.055);
+        ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+        ctx.strokeText(nextConfig.text.trim().slice(0, 22), 0, 0, image.width * 0.94);
+        ctx.fillStyle = nextConfig.textColor;
+        ctx.fillText(nextConfig.text.trim().slice(0, 22), 0, 0, image.width * 0.94);
+        ctx.restore();
+      }
+      textCanvasTexture.needsUpdate = true;
+    };
+
+    const placeTextAtPoint = (clientX: number, clientY: number) => {
+      if (!garmentRoot || !textMaterial || !activeConfig.text.trim()) return false;
+      const surface = findFrontSurface(clientX, clientY);
+      if (!surface) return false;
+
+      const { hit, worldNormal, rect } = surface;
       const mesh = hit.object as THREE.Mesh;
-      const material = Array.isArray(mesh.material)
-        ? mesh.material[hit.face?.materialIndex ?? 0]
-        : mesh.material;
-      const texturedMaterial = material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
-      if (texturedMaterial.map) {
-        texturedMaterial.map.transformUv(uv);
+      mesh.updateMatrixWorld(true);
+
+      const position = hit.point.clone().addScaledVector(worldNormal, modelMaxDimension * 0.0025);
+      const orientationQuaternion = new THREE.Quaternion().setFromUnitVectors(zAxis, worldNormal);
+      const orientation = new THREE.Euler().setFromQuaternion(orientationQuaternion);
+      const scale = Math.max(0.45, Math.min(2.4, activeConfig.textScale || 1));
+      const decalSize = new THREE.Vector3(
+        modelMaxDimension * 0.42 * scale,
+        modelMaxDimension * 0.14 * scale,
+        modelMaxDimension * 0.12
+      );
+
+      let geometry: THREE.BufferGeometry;
+      try {
+        geometry = new DecalGeometry(mesh, position, orientation, decalSize);
+      } catch (error) {
+        console.warn('Could not place text decal on this garment face:', error);
+        return false;
+      }
+      if (!geometry.getAttribute('position')?.count) {
+        geometry.dispose();
+        return false;
       }
 
-      const x = Math.round(THREE.MathUtils.clamp(uv.x, 0, 1) * 100);
-      const y = Math.round(THREE.MathUtils.clamp(1 - uv.y, 0, 1) * 100);
-      interactionRef.current.onTextPositionChange(x, y);
+      const nextDecal = new THREE.Mesh(geometry, textMaterial);
+      nextDecal.renderOrder = 3;
+      nextDecal.frustumCulled = false;
+      scene.add(nextDecal);
+      removeTextDecal();
+      textDecal = nextDecal;
+
+      lastTextScreenPosition = {
+        x: THREE.MathUtils.clamp(((clientX - rect.left) / rect.width) * 100, 0, 100),
+        y: THREE.MathUtils.clamp(((clientY - rect.top) / rect.height) * 100, 0, 100)
+      };
+      interactionRef.current.onTextPositionChange(
+        Math.round(lastTextScreenPosition.x),
+        Math.round(lastTextScreenPosition.y)
+      );
       return true;
     };
+
+    const placeTextAtPercent = (x: number, y: number) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      return placeTextAtPoint(
+        rect.left + rect.width * THREE.MathUtils.clamp(x, 0, 100) / 100,
+        rect.top + rect.height * THREE.MathUtils.clamp(y, 0, 100) / 100
+      );
+    };
+
+    const updateTextOverlay = (nextConfig: CustomizationConfig) => {
+      activeConfig = nextConfig;
+      drawTextTexture(nextConfig);
+      if (!nextConfig.text.trim()) {
+        removeTextDecal();
+        lastTextScreenPosition = null;
+        return;
+      }
+      const position = lastTextScreenPosition ?? {
+        x: nextConfig.textPositionX ?? 50,
+        y: nextConfig.textPositionY ?? 52
+      };
+      placeTextAtPercent(position.x, position.y);
+    };
+
+    // Transparent text decal is independent from the garment's UV texture atlas.
+    const textCanvas = document.createElement('canvas');
+    textCanvas.width = 1024;
+    textCanvas.height = 256;
+    textCanvasTexture = new THREE.CanvasTexture(textCanvas);
+    textCanvasTexture.colorSpace = THREE.SRGBColorSpace;
+    textCanvasTexture.generateMipmaps = true;
+    textCanvasTexture.needsUpdate = true;
+    textMaterial = new THREE.MeshBasicMaterial({
+      map: textCanvasTexture,
+      transparent: true,
+      alphaTest: 0.015,
+      depthTest: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -4
+    });
+
+    const textController: TextOverlayController = {
+      update: updateTextOverlay,
+      placeAtPointer: (event) => placeTextAtPoint(event.clientX, event.clientY),
+      dispose: () => {
+        removeTextDecal();
+        textMaterial?.dispose();
+        textCanvasTexture?.dispose();
+        textMaterial = null;
+        textCanvasTexture = null;
+      }
+    };
+    textOverlayRef.current = textController;
 
     const onPointerDown = (event: PointerEvent) => {
       const interaction = interactionRef.current;
       if (!interaction.moveTextMode || !interaction.hasText || event.button !== 0) return;
-      if (!placeTextAtPointer(event)) return;
+      if (!textController.placeAtPointer(event)) return;
 
       draggingText = true;
       dragPointerId = event.pointerId;
@@ -394,7 +531,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     };
     const onPointerMove = (event: PointerEvent) => {
       if (draggingText && (dragPointerId === null || event.pointerId === dragPointerId)) {
-        placeTextAtPointer(event);
+        textController.placeAtPointer(event);
       }
     };
     const finishDragging = (event: PointerEvent) => {
@@ -446,6 +583,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
         const bounds = new THREE.Box3().setFromObject(model);
         const center = bounds.getCenter(new THREE.Vector3());
         const modelSize = bounds.getSize(new THREE.Vector3());
+        modelMaxDimension = Math.max(modelSize.x, modelSize.y, modelSize.z) || 1;
         model.position.sub(center);
         scene.add(model);
         const maxDimension = Math.max(modelSize.x, modelSize.y, modelSize.z) || 1;
@@ -457,6 +595,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
         controls.minDistance = maxDimension * 0.9;
         controls.maxDistance = maxDimension * 5;
         controls.update();
+        updateTextOverlay(config);
         setModelReady(true);
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
@@ -499,7 +638,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     if (!modelReady) return;
     try {
       materialsRef.current.forEach((slot) => {
-        const hasDesign = config.pattern !== 'none' || Boolean(config.text.trim());
+        const hasDesign = config.pattern !== 'none';
         const nextTexture = hasDesign ? makeDesignTexture(slot, config) : null;
         const sourceImage = slot.baseMap?.image as { complete?: boolean } | undefined;
         const hasDrawableBaseImage = Boolean(
@@ -526,6 +665,13 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     config.pattern,
     config.patternColor,
     config.patternScale,
+  ]);
+
+  useEffect(() => {
+    if (!modelReady) return;
+    textOverlayRef.current?.update(config);
+  }, [
+    modelReady,
     config.text,
     config.textColor,
     config.textScale,
@@ -564,7 +710,7 @@ export default function CustomizationStudio() {
   const [textScale, setTextScale] = useState(1);
   const [textPositionX, setTextPositionX] = useState(50);
   const [textPositionY, setTextPositionY] = useState(52);
-  const [textRotation, setTextRotation] = useState(0);
+  const [textRotation, setTextRotation] = useState(180);
   const [moveTextMode, setMoveTextMode] = useState(false);
   const [size, setSize] = useState('M');
   const [added, setAdded] = useState(false);
@@ -589,7 +735,7 @@ export default function CustomizationStudio() {
     setTextScale(1);
     setTextPositionX(50);
     setTextPositionY(52);
-    setTextRotation(0);
+    setTextRotation(180);
     setMoveTextMode(false);
     setSize('M');
     setAdded(false);
@@ -671,7 +817,7 @@ export default function CustomizationStudio() {
               value={text}
               onChange={(event) => {
                 const nextText = event.target.value;
-                // Each newly added text item begins horizontal at 0 degrees.
+                // Each newly added text item begins at 180 degrees.
                 if (!text.trim() && nextText.trim()) {
                   setTextRotation(0);
                   setTextPositionX(50);
