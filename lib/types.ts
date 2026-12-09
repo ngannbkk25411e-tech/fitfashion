@@ -18,6 +18,9 @@ export type CustomizationConfig = {
   text: string;
   textColor: string;
   textScale: number;
+  textPositionX?: number;
+  textPositionY?: number;
+  textRotation?: number;
 };
 
 export type CartItem = {
