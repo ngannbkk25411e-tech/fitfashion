@@ -35,7 +35,10 @@ const patterns: { id: Pattern; label: string; symbol: string }[] = [
   { id: 'floral', label: 'Floral', symbol: '❀' }
 ];
 const textColors = ['#263D52','#FFFFFF','#76263F','#D98D9B','#202020','#E9D49B'];
-const sizes = ['36','38','40','42','44','46'];
+const sizeGroups = [
+  { label: 'Kids', values: ['110', '120', '130'] },
+  { label: 'Adults', values: ['S', 'M', 'L'] }
+] as const;
 
 function makePattern(ctx: CanvasRenderingContext2D, width: number, height: number, pattern: Pattern, color: string, scale: number) {
   if (pattern === 'none') return;
@@ -776,7 +779,7 @@ export default function CustomizationStudio() {
   const [textPositionY, setTextPositionY] = useState(52);
   const [textRotation, setTextRotation] = useState(180);
   const [moveTextMode, setMoveTextMode] = useState(false);
-  const [size, setSize] = useState('40');
+  const [size, setSize] = useState('M');
   const [added, setAdded] = useState(false);
 
   const config: CustomizationConfig = {
@@ -801,7 +804,7 @@ export default function CustomizationStudio() {
     setTextPositionY(52);
     setTextRotation(180);
     setMoveTextMode(false);
-    setSize('40');
+    setSize('M');
     setAdded(false);
   };
   const handleAdd = () => {
@@ -934,8 +937,15 @@ export default function CustomizationStudio() {
 
           <div className="custom-control-section">
             <div className="custom-control-title"><b>04 · Select size</b><span>{size}</span></div>
-            <div className="custom-size-options">
-              {sizes.map((item) => <button type="button" key={item} className={size===item?'active':''} onClick={()=>{setSize(item);setAdded(false);}}>{item}</button>)}
+            <div className="custom-size-groups">
+              {sizeGroups.map((group) => (
+                <div className="custom-size-group" key={group.label}>
+                  <span className="custom-size-group-label">{group.label}</span>
+                  <div className="custom-size-options">
+                    {group.values.map((item) => <button type="button" key={item} className={size===item?'active':''} onClick={()=>{setSize(item);setAdded(false);}}>{item}</button>)}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
