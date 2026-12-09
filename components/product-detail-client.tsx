@@ -63,7 +63,6 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
                 <div className="detail-colour-list">
                   {product.colors.map((colour) => <span className="detail-colour-chip" key={colour}>{colour}</span>)}
                 </div>
-                {product.colorNote && <p className="detail-colour-note">{product.colorNote}</p>}
               </div>
             ) : null}
           </div>
