@@ -16,17 +16,20 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
   const [cartMessage, setCartMessage] = useState('');
 
   if (!product) return <div className="page-shell narrow"><div className="empty-state"><h2>We couldn’t find that style.</h2><Link href="/shop" className="button button-dark">Back to the shop</Link></div></div>;
+
   const saved = wishlist.includes(product.id);
   const isKids = product.category === 'Girls' || product.category === 'Boys';
-  const sizeOptions = isKids ? ['100', '110', '120', '130', '140', '150'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  const sizeOptions = product.sizes?.length
+    ? product.sizes
+    : isKids ? ['100', '110', '120', '130', '140', '150'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
   const addSelectedToCart = (goToCart = false) => {
     if (!selectedSize) {
-      setCartMessage('Vui lòng chọn kích cỡ trước khi mua.');
+      setCartMessage('Please select a size before purchasing.');
       return;
     }
     addToCart(product.id, selectedSize);
-    setCartMessage('Đã thêm sản phẩm vào giỏ hàng.');
+    setCartMessage('Product added to your bag.');
     if (goToCart) router.push('/cart');
   };
 
@@ -39,13 +42,39 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
         <h1>{product.name}</h1>
         {product.price != null && <p className="detail-price">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: product.currency || 'VND' }).format(product.price)}</p>}
         <p className="detail-description">{product.description}</p>
+
+        {(product.material || product.colors?.length || product.fit) && (
+          <div className="detail-spec-grid">
+            {product.material && (
+              <div className="detail-spec-item">
+                <span className="detail-spec-label">Material</span>
+                <strong>{product.material}</strong>
+              </div>
+            )}
+            {product.fit && (
+              <div className="detail-spec-item">
+                <span className="detail-spec-label">Fit</span>
+                <strong>{product.fit}</strong>
+              </div>
+            )}
+            {product.colors?.length ? (
+              <div className="detail-spec-item detail-spec-colours">
+                <span className="detail-spec-label">Colour options</span>
+                <div className="detail-colour-list">
+                  {product.colors.map((colour) => <span className="detail-colour-chip" key={colour}>{colour}</span>)}
+                </div>
+                {product.colorNote && <p className="detail-colour-note">{product.colorNote}</p>}
+              </div>
+            ) : null}
+          </div>
+        )}
+
         <div className="detail-divider"/>
         <div className="detail-purchase-panel">
           <div className="detail-size-heading">
-            <span className="detail-size-label">CHỌN KÍCH CỠ</span>
-            
+            <span className="detail-size-label">SELECT SIZE</span>
           </div>
-          <div className="detail-size-options" role="group" aria-label="Chọn kích cỡ">
+          <div className="detail-size-options" role="group" aria-label="Select a size">
             {sizeOptions.map((size) => (
               <button
                 key={size}
@@ -66,8 +95,33 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
               Buy now
             </button>
           </div>
-          {cartMessage && <p className="detail-cart-message" role="status">{cartMessage} {cartMessage.startsWith('Đã thêm') && <Link href="/cart">Xem giỏ hàng</Link>}</p>}
+          {cartMessage && <p className="detail-cart-message" role="status">{cartMessage} {cartMessage.startsWith('Product added') && <Link href="/cart">View bag</Link>}</p>}
         </div>
+
+        {product.sizeGuide && (
+          <section className="detail-size-guide" aria-labelledby="detail-size-guide-heading">
+            <div className="detail-size-guide-heading">
+              <h2 id="detail-size-guide-heading">Size guide</h2>
+              <span>MEASUREMENTS IN CM</span>
+            </div>
+            <p>{product.sizeGuide.note}</p>
+            <div className="detail-size-table-wrap">
+              <table>
+                <thead>
+                  <tr>{product.sizeGuide.columns.map((column) => <th key={column}>{column}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {product.sizeGuide.rows.map((row, rowIndex) => (
+                    <tr key={rowIndex}>
+                      {row.map((value, columnIndex) => <td key={columnIndex}>{value == null || value === '' ? '—' : value}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
         <button className={'button ' + (saved ? 'button-pink' : 'button-outline') + ' detail-wishlist'} onClick={() => toggleWishlist(product.id)}><Heart size={16} fill={saved ? 'currentColor' : 'none'}/>{saved ? 'Saved to wishlist' : 'Add to wishlist'}</button>
       </div>
     </div>
