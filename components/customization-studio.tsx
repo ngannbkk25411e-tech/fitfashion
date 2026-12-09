@@ -96,22 +96,46 @@ function makePattern(ctx: CanvasRenderingContext2D, width: number, height: numbe
 }
 
 function makeDesignTexture(slot: MaterialSlot, config: CustomizationConfig) {
-  if (!slot.baseMap?.image) return null;
-  const image = slot.baseMap.image as CanvasImageSource & { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number };
-  const width = image.naturalWidth || image.width || 1024;
-  const height = image.naturalHeight || image.height || 1024;
+  // Some GLB materials have only a base colour and no image texture.
+  // Generate a canvas texture for those materials too, so new text is visible
+  // immediately without requiring a pointer click on the model.
+  const image = slot.baseMap?.image as (CanvasImageSource & {
+    width?: number;
+    height?: number;
+    naturalWidth?: number;
+    naturalHeight?: number;
+    complete?: boolean;
+  }) | undefined;
+  const imageReady = Boolean(
+    image && (typeof image.complete !== 'boolean' || image.complete)
+  );
+  const width = imageReady ? (image?.naturalWidth || image?.width || 1024) : 1024;
+  const height = imageReady ? (image?.naturalHeight || image?.height || 1024) : 1024;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.drawImage(image, 0, 0, width, height);
+
+  if (imageReady && image) {
+    try {
+      ctx.drawImage(image, 0, 0, width, height);
+    } catch {
+      ctx.fillStyle = config.baseColor;
+      ctx.fillRect(0, 0, width, height);
+    }
+  } else {
+    ctx.fillStyle = config.baseColor;
+    ctx.fillRect(0, 0, width, height);
+  }
+
   makePattern(ctx, width, height, config.pattern, config.patternColor, config.patternScale);
 
   if (config.text.trim()) {
     const fontSize = Math.max(18, Math.round(Math.min(width, height) * 0.085 * config.textScale));
     const textX = width * THREE.MathUtils.clamp(config.textPositionX ?? 50, 0, 100) / 100;
     const textY = height * THREE.MathUtils.clamp(config.textPositionY ?? 52, 0, 100) / 100;
+    // New text starts at 0°; only the rotation control changes this value.
     const textRotation = (config.textRotation ?? 0) * Math.PI / 180;
     ctx.save();
     ctx.translate(textX, textY);
@@ -129,16 +153,19 @@ function makeDesignTexture(slot: MaterialSlot, config: CustomizationConfig) {
   }
 
   const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = slot.baseMap.colorSpace;
-  texture.flipY = slot.baseMap.flipY;
-  texture.wrapS = slot.baseMap.wrapS;
-  texture.wrapT = slot.baseMap.wrapT;
-  texture.repeat.copy(slot.baseMap.repeat);
-  texture.offset.copy(slot.baseMap.offset);
-  texture.center.copy(slot.baseMap.center);
-  texture.rotation = slot.baseMap.rotation;
-  texture.minFilter = slot.baseMap.minFilter;
-  texture.magFilter = slot.baseMap.magFilter;
+  const sourceMap = slot.baseMap;
+  texture.colorSpace = sourceMap?.colorSpace ?? THREE.SRGBColorSpace;
+  texture.flipY = sourceMap?.flipY ?? false;
+  if (sourceMap) {
+    texture.wrapS = sourceMap.wrapS;
+    texture.wrapT = sourceMap.wrapT;
+    texture.repeat.copy(sourceMap.repeat);
+    texture.offset.copy(sourceMap.offset);
+    texture.center.copy(sourceMap.center);
+    texture.rotation = sourceMap.rotation;
+    texture.minFilter = sourceMap.minFilter;
+    texture.magFilter = sourceMap.magFilter;
+  }
   texture.generateMipmaps = true;
   texture.needsUpdate = true;
   return texture;
@@ -472,10 +499,18 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     if (!modelReady) return;
     try {
       materialsRef.current.forEach((slot) => {
-        slot.material.color.set(config.baseColor);
-        const nextTexture = config.pattern === 'none' && !config.text.trim()
-          ? null
-          : makeDesignTexture(slot, config);
+        const hasDesign = config.pattern !== 'none' || Boolean(config.text.trim());
+        const nextTexture = hasDesign ? makeDesignTexture(slot, config) : null;
+        const sourceImage = slot.baseMap?.image as { complete?: boolean } | undefined;
+        const hasDrawableBaseImage = Boolean(
+          sourceImage && (typeof sourceImage.complete !== 'boolean' || sourceImage.complete)
+        );
+
+        // Generated canvases without a source image already contain the
+        // selected garment colour; a white material keeps text ink true-to-colour.
+        slot.material.color.set(
+          nextTexture && !hasDrawableBaseImage ? '#ffffff' : config.baseColor
+        );
         slot.previewMap?.dispose();
         slot.previewMap = nextTexture;
         slot.material.map = nextTexture ?? slot.baseMap;
@@ -483,9 +518,21 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
       });
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      setModelError('The selected design could not be rendered on the 3D model. You can still customize and add it to the bag. (' + reason + ')');
+      setModelError('The selected design could not be rendered on the 3D model. You can still customize and add your design to the bag. (' + reason + ')');
     }
-  }, [config, modelReady]);
+  }, [
+    modelReady,
+    config.baseColor,
+    config.pattern,
+    config.patternColor,
+    config.patternScale,
+    config.text,
+    config.textColor,
+    config.textScale,
+    config.textPositionX,
+    config.textPositionY,
+    config.textRotation
+  ]);
 
   return (
     <div className="custom-preview-wrap">
@@ -616,7 +663,24 @@ export default function CustomizationStudio() {
 
           <div className="custom-control-section">
             <div className="custom-control-title"><b>03 · Personal text</b><span>Optional</span></div>
-            <input className="custom-text-input" type="text" maxLength={22} placeholder="Add a name, word or short phrase…" value={text} onChange={(event) => {setText(event.target.value);setAdded(false);}}/>
+            <input
+              className="custom-text-input"
+              type="text"
+              maxLength={22}
+              placeholder="Add a name, word or short phrase…"
+              value={text}
+              onChange={(event) => {
+                const nextText = event.target.value;
+                // Each newly added text item begins horizontal at 0 degrees.
+                if (!text.trim() && nextText.trim()) {
+                  setTextRotation(0);
+                  setTextPositionX(50);
+                  setTextPositionY(52);
+                }
+                setText(nextText);
+                setAdded(false);
+              }}
+            />
             {text.trim() && (
               <div className="custom-range-block">
                 <label>Text colour</label>
