@@ -554,17 +554,17 @@ export default function CustomizationStudio() {
 
   return (
     <div className="page-shell customization-page">
-      <div className="page-intro customization-intro">
-        <span className="eyebrow">MADE BY YOU · MADE TO FEEL LIKE YOU</span>
-        <h1>Your design.<br/><i>Your signature.</i></h1>
-        <p>Start with a garment, make it yours with colour, patterns and personal text.</p>
-      </div>
-
       <div className="custom-studio-layout">
         <section className="custom-preview-column">
-          <div className="custom-garment-tabs" role="group" aria-label="Choose a garment">
-            <button type="button" className={modelType === 'shirt' ? 'selected' : ''} onClick={() => {setModelType('shirt');setAdded(false);}}>Shirt</button>
-            <button type="button" className={modelType === 'pants' ? 'selected' : ''} onClick={() => {setModelType('pants');setAdded(false);}}>Pants</button>
+          <div className="custom-preview-heading">
+            <div className="custom-preview-branding">
+              <span className="eyebrow">FITFASHION · 3D DESIGN STUDIO</span>
+              <p>ROTATE · COLOUR · PERSONALISE</p>
+            </div>
+            <div className="custom-garment-tabs" role="group" aria-label="Choose a garment">
+              <button type="button" className={modelType === 'shirt' ? 'selected' : ''} onClick={() => {setModelType('shirt');setAdded(false);}}>Shirt</button>
+              <button type="button" className={modelType === 'pants' ? 'selected' : ''} onClick={() => {setModelType('pants');setAdded(false);}}>Pants</button>
+            </div>
           </div>
           <PreviewErrorBoundary>
             <GarmentPreview
@@ -579,9 +579,9 @@ export default function CustomizationStudio() {
           </div>
         </section>
 
-        <aside className="custom-controls-card">
+        <aside className="custom-controls-card" aria-label="Customize your garment">
           <div className="custom-controls-heading">
-            <div><span className="eyebrow">DESIGN STUDIO</span><h2>Make it <i>yours.</i></h2></div>
+            <div><span className="eyebrow">DESIGN STUDIO</span><h2>Make it <i>yours.</i></h2><p>Personalise every little detail.</p></div>
             <button type="button" className="custom-reset-button" onClick={reset}><RotateCcw size={13}/> Reset</button>
           </div>
 
