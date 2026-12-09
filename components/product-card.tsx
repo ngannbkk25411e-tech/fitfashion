@@ -16,7 +16,9 @@ export function ProductCard({ product }: { product: Product }) {
     ? null
     : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: product.currency || 'VND', maximumFractionDigits: 0 }).format(product.price);
   const isKids = product.category === 'Girls' || product.category === 'Boys';
-  const sizeOptions = isKids ? ['100', '110', '120', '130', '140', '150'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  const sizeOptions = product.sizes?.length
+    ? product.sizes
+    : isKids ? ['100', '110', '120', '130', '140', '150'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
   const handleQuickAdd = (size: string) => {
     addToCart(product.id, size);
@@ -50,7 +52,7 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
         {showSizePicker && (
           <div className="product-quick-add">
-            <span className="product-quick-add-label">Chọn size để thêm vào giỏ</span>
+            <span className="product-quick-add-label">Choose a size to add to your bag</span>
             <div className="product-quick-sizes">
               {sizeOptions.map((size) => (
                 <button key={size} type="button" onClick={() => handleQuickAdd(size)}>{size}</button>
@@ -60,8 +62,8 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         {addedSize && (
           <p className="product-added-message" role="status">
-            <Check size={13} /> Đã thêm size {addedSize}.
-            <Link href="/cart">Xem giỏ hàng</Link>
+            <Check size={13} /> Size {addedSize} added.
+            <Link href="/cart">View bag</Link>
           </p>
         )}
       </div>
