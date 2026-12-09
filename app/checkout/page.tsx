@@ -1,4 +1,9 @@
-'use client';
-import Link from 'next/link';
-import { useState } from 'react';
-export default function Checkout(){const [method,setMethod]=useState('cod');const [done,setDone]=useState(false);if(done)return <div className="page-shell narrow"><div className="empty-state"><div className="success-mark">✓</div><h2>Thank you for your order.</h2><p>This is a demo checkout. No payment has been collected and no order has been sent.</p><Link href="/shop" className="button button-dark">Continue shopping</Link></div></div>;return <div className="page-shell"><div className="page-intro"><span className="eyebrow">ALMOST YOURS</span><h1>Secure <i>checkout.</i></h1></div><form className="checkout-layout" onSubmit={e=>{e.preventDefault();setDone(true)}}><div className="form-card"><h2>Shipping information</h2><div className="form-grid"><label>Full name<input required placeholder="Full name"/></label><label>Email address<input required type="email" placeholder="Email address"/></label><label>Phone number<input required placeholder="Phone number"/></label><label>City / Province<input required placeholder="City or province"/></label><label className="span-two">Street address<input required placeholder="House number, street name"/></label><label className="span-two">Order notes <textarea placeholder="Optional delivery notes"/></label></div><h2 className="subheading">Payment method</h2><label className="radio-line"><input type="radio" checked={method==='cod'} onChange={()=>setMethod('cod')}/> Cash on delivery</label><label className="radio-line"><input type="radio" checked={method==='bank'} onChange={()=>setMethod('bank')}/> Bank transfer</label><button className="button button-pink" type="submit">Place demo order</button></div><aside className="summary-card"><h3>Order summary</h3><p>Your order total will be calculated when products and prices are added.</p><p className="muted">Demo mode · No real payment processing</p></aside></form></div>}
+import { getProducts } from '@/lib/catalog';
+import CheckoutClient from '@/components/checkout-client';
+
+export const revalidate = 60;
+
+export default async function CheckoutPage() {
+  const products = await getProducts();
+  return <CheckoutClient products={products} />;
+}

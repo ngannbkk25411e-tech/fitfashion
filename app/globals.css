@@ -1447,3 +1447,84 @@ main.story-clean .story-clean-next p {
   .header-actions .header-action-link { width: 23px; }
   .header-count-badge { top: -6px; right: -8px; min-width: 16px; height: 16px; font-size: 8px; }
 }
+
+
+/* Home voucher collection */
+.voucher-home-section { padding:48px clamp(18px,4vw,64px) 55px;background:#fbf5f1; }
+.voucher-home-inner { max-width:1240px;margin:0 auto; }
+.voucher-home-heading { text-align:center;margin-bottom:25px; }
+.voucher-home-heading h2 { margin:10px 0 8px;color:var(--navy);font:500 clamp(30px,4vw,42px)/1.1 'Playfair Display',serif; }
+.voucher-home-heading h2 i { color:#d77f91;font-weight:400; }
+.voucher-home-heading p { margin:0;color:#78838c;font-size:12px; }
+.voucher-home-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
+.voucher-home-card { display:flex;flex-direction:column;min-height:190px;padding:19px 20px 16px;border:1px solid #eadbd7;border-radius:14px;background:#fffdfb;box-shadow:0 8px 24px rgba(38,61,82,.045); }
+.voucher-home-card-top { display:flex;align-items:center;gap:9px; }
+.voucher-ticket-icon { width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#f9e9e8;color:#c8798a; }
+.voucher-home-kicker { color:#a17e82;font-size:8px;font-weight:700;letter-spacing:1.35px; }
+.voucher-home-card h3 { margin:13px 0 6px;color:var(--navy);font:600 21px/1.1 'DM Sans',sans-serif; }
+.voucher-home-card p { margin:0 0 14px;color:#79858e;font-size:10px;line-height:1.6;max-width:340px; }
+.voucher-home-card-bottom { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:1px dashed #e8d8d4; }
+.voucher-home-card-bottom code { color:#536577;font-size:10px;font-weight:700;letter-spacing:1px; }
+.voucher-collect-button,.voucher-apply-button { display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 14px;border:0;border-radius:20px;background:#df8192;color:#fff;font-size:9px;font-weight:700;transition:.2s; }
+.voucher-collect-button:hover:not(:disabled),.voucher-apply-button:hover:not(:disabled) { transform:translateY(-1px);filter:brightness(.97); }
+.voucher-collect-button:disabled { background:#e8efea;color:#54806b;cursor:default; }
+
+/* Checkout shipping, vouchers and totals */
+.checkout-layout-enhanced { align-items:start; }
+.checkout-form-card .subheading { margin-top:27px; }
+.shipping-method-list { display:grid;gap:10px;margin-top:12px; }
+.shipping-method-option { display:grid;grid-template-columns:16px 34px minmax(0,1fr) auto;align-items:center;gap:11px;padding:13px 14px;border:1px solid #e8dedb;border-radius:10px;background:#fffdfc;cursor:pointer;transition:.2s; }
+.shipping-method-option.selected { border-color:#dc91a0;background:#fff8f7; }
+.shipping-method-option input { margin:0;accent-color:#d77f91; }
+.shipping-method-icon { color:#bd7988;display:grid;place-items:center; }
+.shipping-method-copy { display:grid;gap:4px; }
+.shipping-method-copy b { color:var(--navy);font-size:11px; }
+.shipping-method-copy small { color:#87919a;font-size:9px; }
+.shipping-method-option>strong { color:var(--navy);font-size:11px;white-space:nowrap; }
+.checkout-no-voucher { display:flex;align-items:center;gap:11px;margin-top:12px;padding:14px;border:1px dashed #e4ceca;border-radius:10px;background:#fffaf8;color:#bd7988; }
+.checkout-no-voucher>div { flex:1; }
+.checkout-no-voucher b { display:block;color:var(--navy);font-size:10px; }
+.checkout-no-voucher p { margin:4px 0 0;color:#87919a;font-size:9px; }
+.checkout-no-voucher a { color:#b96f80;font-size:9px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap; }
+.checkout-voucher-list { display:grid;gap:9px;margin-top:12px; }
+.checkout-voucher-option { display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e8dedb;border-radius:10px;background:#fffdfc; }
+.checkout-voucher-option.applied { border-color:#d88b9b;background:#fff8f7; }
+.checkout-voucher-icon { flex:0 0 32px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#f9e9e8;color:#bd7988; }
+.checkout-voucher-copy { display:grid;gap:3px;flex:1;min-width:0; }
+.checkout-voucher-copy b { color:var(--navy);font-size:10px;letter-spacing:.6px; }
+.checkout-voucher-copy span { color:#65727e;font-size:9px; }
+.checkout-voucher-copy small { color:#9a8581;font-size:8px;line-height:1.45; }
+.checkout-voucher-option.applied .checkout-voucher-copy small { color:#56816d; }
+.voucher-apply-button { flex:0 0 auto;min-width:65px; }
+.voucher-apply-button:disabled { background:#eee9e6;color:#a39a96;cursor:not-allowed; }
+.voucher-apply-button.applied { background:#e7f0e9;color:#4d7d65; }
+.checkout-summary-card h3 { display:flex;justify-content:space-between;align-items:center;gap:10px; }
+.checkout-summary-card h3 span { color:#9b8a88;font:500 9px 'DM Sans',sans-serif; }
+.checkout-line-items { display:grid;gap:12px;padding:5px 0 16px;border-bottom:1px solid var(--line); }
+.checkout-line-item { display:flex;justify-content:space-between;align-items:flex-start;gap:12px; }
+.checkout-line-item>div { display:grid;gap:4px;min-width:0; }
+.checkout-line-item b { color:var(--navy);font:500 12px/1.35 'Playfair Display',serif; }
+.checkout-line-item small { color:#8a959d;font-size:9px; }
+.checkout-line-item>strong { color:var(--navy);font-size:10px;white-space:nowrap; }
+.checkout-totals { display:grid;gap:12px;padding-top:16px; }
+.checkout-totals>div { display:flex;justify-content:space-between;gap:10px;color:#7d8992;font-size:10px; }
+.checkout-totals strong { color:var(--navy);font-size:10px;font-weight:600; }
+.checkout-totals .checkout-discount-row,.checkout-totals .checkout-discount-row strong { color:#54806b; }
+.checkout-totals .checkout-grand-total { margin-top:3px;padding-top:13px;border-top:1px solid var(--line);color:var(--navy);font-size:13px;font-weight:700; }
+.checkout-totals .checkout-grand-total strong { font-size:16px; }
+.checkout-secure-note,.checkout-demo-note { margin:14px 0 0;color:#9a9694;font-size:9px;line-height:1.55; }
+.checkout-confirm-total { color:var(--navy)!important;font-weight:700; }
+.checkout-price-warning { color:#ac6c43!important;font-size:9px!important; }
+.checkout-form-card>.button:disabled { opacity:.5;cursor:not-allowed; }
+@media(max-width:900px) { .voucher-home-grid { grid-template-columns:1fr 1fr; } }
+@media(max-width:650px) {
+  .voucher-home-section { padding:36px 16px 40px; }
+  .voucher-home-grid { grid-template-columns:1fr;gap:11px; }
+  .voucher-home-card { min-height:170px;padding:16px; }
+  .shipping-method-option { grid-template-columns:16px 28px minmax(0,1fr) auto;gap:8px;padding:11px; }
+  .shipping-method-option>strong { font-size:10px; }
+  .checkout-voucher-option { gap:8px;padding:10px; }
+  .checkout-voucher-copy b { font-size:9px; }
+  .checkout-no-voucher { flex-wrap:wrap; }
+  .checkout-no-voucher a { margin-left:43px; }
+}
