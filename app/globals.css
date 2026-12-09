@@ -1218,3 +1218,28 @@ main.story-clean .story-clean-next p {
   main.story-clean .story-clean-local-card { min-height:0 !important; }
   main.story-clean .story-clean-next { padding:29px 20px !important; }
 }
+
+
+/* Full-body mannequin images in the Our Story outfit preview */
+.story-clean .story-clean-preview-images {
+  min-height: 350px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.story-clean .story-clean-preview-image {
+  min-height: 350px;
+  background: #f3eee8;
+  border: 1px solid #eee5df;
+  border-radius: 11px;
+}
+.story-clean .story-clean-preview-image img {
+  object-fit: contain !important;
+}
+@media (max-width: 760px) {
+  .story-clean .story-clean-preview-images {
+    min-height: 270px;
+  }
+  .story-clean .story-clean-preview-image {
+    min-height: 270px;
+  }
+}
