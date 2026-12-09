@@ -18,11 +18,19 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
 
   const cartLines = useMemo(() => cart.map((item) => {
     const product = products.find((entry) => entry.id === item.productId);
+    const customDescription = item.customization
+      ? [
+          item.customization.pattern === 'none' ? 'No pattern' : item.customization.pattern,
+          item.customization.text ? 'Text: ' + item.customization.text : ''
+        ].filter(Boolean).join(' · ')
+      : '';
+    const price = item.unitPrice ?? Number(product?.price ?? 0);
     return {
       ...item,
-      name: product?.name ?? item.productId,
-      price: Number(product?.price ?? 0),
-      missingPrice: product?.price == null
+      name: item.displayName ?? product?.name ?? item.productId,
+      price,
+      customDescription,
+      missingPrice: item.unitPrice == null && product?.price == null
     };
   }), [cart, products]);
 
@@ -155,7 +163,11 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
           <div className="checkout-line-items">
             {cartLines.map((item) => (
               <div className="checkout-line-item" key={item.productId + item.size}>
-                <div><b>{item.name}</b><small>Size: {item.size} · Qty: {item.quantity}</small></div>
+                <div>
+                  <b>{item.name}</b>
+                  <small>Size: {item.size} · Qty: {item.quantity}</small>
+                  {item.customDescription && <small>{item.customDescription}</small>}
+                </div>
                 <strong>{item.missingPrice ? 'Price unavailable' : formatVnd(item.price * item.quantity)}</strong>
               </div>
             ))}
