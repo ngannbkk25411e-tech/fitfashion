@@ -155,48 +155,86 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#f7f1ed');
     const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    renderer.shadowMap.enabled = true;
-    renderer.setClearColor('#f7f1ed');
-    host.innerHTML = '';
-    host.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xb3a29c, 2.0));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(3, 5, 4);
-    keyLight.castShadow = true;
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    fillLight.position.set(-4, 1, -3);
-    scene.add(fillLight);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.enablePan = false;
-
+    let renderer: THREE.WebGLRenderer | null = null;
+    let controls: OrbitControls | null = null;
+    let resizeObserver: ResizeObserver | null = null;
     let frame = 0;
     let disposed = false;
+
+    const cleanup = () => {
+      disposed = true;
+      if (frame) window.cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
+      controls?.dispose();
+      materialsRef.current.forEach((slot) => {
+        slot.previewMap?.dispose();
+        slot.material.dispose();
+      });
+      materialsRef.current = [];
+      renderer?.dispose();
+      renderer?.domElement.remove();
+    };
+
     const resize = () => {
+      if (!renderer) return;
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
-    resize();
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(host);
+
+    try {
+      // WebGL is not available in every browser/device configuration.
+      // A failed 3D context must not crash the whole Customize page.
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.shadowMap.enabled = true;
+      renderer.setClearColor('#f7f1ed');
+      host.innerHTML = '';
+      host.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xb3a29c, 2.0));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+      keyLight.position.set(3, 5, 4);
+      keyLight.castShadow = true;
+      scene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      fillLight.position.set(-4, 1, -3);
+      scene.add(fillLight);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.enablePan = false;
+
+      resize();
+      resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(host);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      cleanup();
+      setModelError('3D preview could not start on this browser or device. You can still choose colours, patterns and sizes, then add your design to the bag. (' + reason + ')');
+      return;
+    }
+
+    if (!renderer || !controls) {
+      cleanup();
+      setModelError('3D preview could not be initialized. You can still configure your garment below.');
+      return;
+    }
+    const activeRenderer = renderer;
+    const activeControls = controls;
 
     const loader = new GLTFLoader();
     loader.load(
       config.modelType === 'shirt' ? '/products/shirt.glb' : '/products/pants.glb',
       (gltf) => {
         if (disposed) return;
+        try {
         const model = gltf.scene;
         model.traverse((object) => {
           const mesh = object as THREE.Mesh;
@@ -227,34 +265,27 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
         controls.maxDistance = maxDimension * 5;
         controls.update();
         setModelReady(true);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          if (!disposed) setModelError('The 3D garment could not be prepared. You can still customize and add your design to the bag. (' + reason + ')');
+        }
       },
       undefined,
-      () => {
-        if (!disposed) setModelError('Unable to load the 3D garment. Please refresh and try again.');
+      (error) => {
+        const reason = error instanceof Error ? error.message : '3D model file could not be loaded';
+        if (!disposed) setModelError('Unable to load the 3D garment. You can still customize and add your design to the bag. (' + reason + ')');
       }
     );
 
     const animate = () => {
       if (disposed) return;
       frame = window.requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
+      activeControls.update();
+      activeRenderer.render(scene, camera);
     };
     animate();
 
-    return () => {
-      disposed = true;
-      window.cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
-      controls.dispose();
-      materialsRef.current.forEach((slot) => {
-        slot.previewMap?.dispose();
-        slot.material.dispose();
-      });
-      materialsRef.current = [];
-      renderer.dispose();
-      renderer.domElement.remove();
-    };
+    return cleanup;
   }, [config.modelType]);
 
   useEffect(() => {
