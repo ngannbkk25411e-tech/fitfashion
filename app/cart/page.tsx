@@ -45,6 +45,11 @@ export default function Cart() {
                     <b>{name}</b>
                     <p>{details}</p>
                     {item.customization && <p>Base colour: {item.customization.baseColor.toUpperCase()} · Pattern colour: {item.customization.patternColor.toUpperCase()}</p>}
+                    {item.customization?.text && (
+                      <p>
+                        Text: “{item.customization.text}” · Position: {item.customization.textPositionX ?? 50}% / {item.customization.textPositionY ?? 52}% · Rotation: {item.customization.textRotation ?? 0}°
+                      </p>
+                    )}
                     <p>Size: {item.size}</p>
                     {price != null && <p className="cart-item-price">{formatVnd(price)} each</p>}
                     <div className="quantity">
