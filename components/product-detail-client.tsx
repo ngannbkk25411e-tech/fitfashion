@@ -60,7 +60,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
           </div>
           <div className="detail-purchase-actions">
             <button type="button" className="button button-dark" onClick={() => addSelectedToCart(false)}>
-              <ShoppingBag size={15}/> Thêm vào giỏ
+              <ShoppingBag size={15}/> Add to bag
             </button>
             <button type="button" className="button button-pink" onClick={() => addSelectedToCart(true)}>
               Mua ngay

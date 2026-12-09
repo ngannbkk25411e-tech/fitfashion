@@ -45,7 +45,7 @@ export function ProductCard({ product }: { product: Product }) {
             aria-expanded={showSizePicker}
             onClick={() => { setShowSizePicker((open) => !open); setAddedSize(''); }}
           >
-            <ShoppingBag size={13} /> Thêm vào giỏ
+            <ShoppingBag size={13} /> Add to bag
           </button>
         </div>
         {showSizePicker && (
