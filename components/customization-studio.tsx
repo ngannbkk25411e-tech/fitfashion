@@ -624,7 +624,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
 
     const loader = new GLTFLoader();
     loader.load(
-      config.modelType === 'shirt' ? '/products/shirt.glb' : '/products/pants.glb',
+      config.modelType === 'shirt' ? '/products/shirt.glb' : '/products/pants%20(2).glb',
       (gltf) => {
         if (disposed) return;
         try {
