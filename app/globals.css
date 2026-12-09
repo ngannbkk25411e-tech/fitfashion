@@ -1990,3 +1990,38 @@ main.story-clean .story-clean-mission p {
     font-size: 14px !important;
   }
 }
+
+
+/* Slightly reduce the header logo while keeping the footer logo unchanged */
+@media (min-width: 1101px) {
+  .header-inner {
+    grid-template-columns: 290px minmax(0, 1fr) 150px !important;
+  }
+  .site-header .brand {
+    width: 290px !important;
+    min-width: 0 !important;
+  }
+  .site-header .brand-logo {
+    width: 280px !important;
+    height: 80px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .site-header .brand {
+    width: 260px !important;
+  }
+  .site-header .brand-logo {
+    width: 250px !important;
+    height: 72px !important;
+  }
+}
+@media (max-width: 650px) {
+  .site-header .brand {
+    width: 200px !important;
+    flex-basis: 200px !important;
+  }
+  .site-header .brand-logo {
+    width: 195px !important;
+    height: 56px !important;
+  }
+}
