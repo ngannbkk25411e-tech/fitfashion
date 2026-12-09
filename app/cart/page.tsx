@@ -1,4 +1,59 @@
 'use client';
+
 import Link from 'next/link';
+import Image from 'next/image';
+import { products } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
-export default function Cart(){const {cart,removeFromCart,updateQuantity}=useStore();return <div className="page-shell"><div className="page-intro"><span className="eyebrow">YOUR SELECTION</span><h1>Shopping <i>bag.</i></h1></div>{cart.length===0?<div className="empty-state"><h2>Your bag is taking a little breather.</h2><p>When you find something you love, it will be waiting here.</p><Link href="/shop" className="button button-dark">Explore the shop</Link></div>:<div className="cart-layout"><div className="cart-list">{cart.map(item=><div className="cart-row" key={item.productId+item.size}><div className="product-placeholder">✿</div><div><b>{item.productId}</b><p>Size: {item.size}</p><div className="quantity"><button onClick={()=>updateQuantity(item.productId,item.size,item.quantity-1)}>-</button><span>{item.quantity}</span><button onClick={()=>updateQuantity(item.productId,item.size,item.quantity+1)}>+</button></div></div><button className="remove-link" onClick={()=>removeFromCart(item.productId,item.size)}>Remove</button></div>)}</div><aside className="summary-card"><h3>Order summary</h3><p>Product prices will appear when the catalogue is connected.</p><Link href="/checkout" className="button button-dark full">Continue to checkout</Link></aside></div>}</div>}
+
+export default function Cart() {
+  const { cart, removeFromCart, updateQuantity } = useStore();
+
+  return (
+    <div className="page-shell">
+      <div className="page-intro">
+        <span className="eyebrow">YOUR SELECTION</span>
+        <h1>Shopping <i>bag.</i></h1>
+      </div>
+      {cart.length === 0 ? (
+        <div className="empty-state">
+          <h2>Your bag is taking a little breather.</h2>
+          <p>When you find something you love, it will be waiting here.</p>
+          <Link href="/shop" className="button button-dark">Explore the shop</Link>
+        </div>
+      ) : (
+        <div className="cart-layout">
+          <div className="cart-list">
+            {cart.map((item) => {
+              const product = products.find((entry) => entry.id === item.productId);
+              return (
+                <div className="cart-row" key={item.productId + item.size}>
+                  <div className="product-placeholder">
+                    {product?.image ? (
+                      <Image src={product.image} alt={product.name} fill sizes="85px" className="cart-product-image" />
+                    ) : '✿'}
+                  </div>
+                  <div className="cart-item-info">
+                    <b>{product?.name ?? item.productId}</b>
+                    <p>{product ? product.category + ' · ' + product.subcategory : 'Product'}</p>
+                    <p>Size: {item.size}</p>
+                    <div className="quantity">
+                      <button type="button" aria-label="Decrease quantity" onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)}>-</button>
+                      <span>{item.quantity}</span>
+                      <button type="button" aria-label="Increase quantity" onClick={() => updateQuantity(item.productId, item.size, item.quantity + 1)}>+</button>
+                    </div>
+                  </div>
+                  <button type="button" className="remove-link" onClick={() => removeFromCart(item.productId, item.size)}>Remove</button>
+                </div>
+              );
+            })}
+          </div>
+          <aside className="summary-card">
+            <h3>Order summary</h3>
+            <p>Review your selected items and sizes before continuing.</p>
+            <Link href="/checkout" className="button button-dark full">Continue to checkout</Link>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}
