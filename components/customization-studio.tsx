@@ -140,13 +140,16 @@ function makeDesignTexture(slot: MaterialSlot, config: CustomizationConfig) {
 }
 
 type PreviewBoundaryProps = { children: ReactNode };
-type PreviewBoundaryState = { hasError: boolean };
+type PreviewBoundaryState = { hasError: boolean; message: string };
 
 class PreviewErrorBoundary extends Component<PreviewBoundaryProps, PreviewBoundaryState> {
-  state: PreviewBoundaryState = { hasError: false };
+  state: PreviewBoundaryState = { hasError: false, message: '' };
 
-  static getDerivedStateFromError(): PreviewBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error): PreviewBoundaryState {
+    return {
+      hasError: true,
+      message: error?.message || 'Unknown preview error'
+    };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -159,13 +162,19 @@ class PreviewErrorBoundary extends Component<PreviewBoundaryProps, PreviewBounda
         <div className="custom-preview-wrap">
           <div className="custom-preview-topline">
             <span>LIVE 3D PREVIEW</span>
-            <span>Preview temporarily unavailable</span>
+            <span>Preview initialization failed</span>
           </div>
           <div className="custom-preview-stage">
             <div className="custom-model-error">
-              <b>3D preview is unavailable on this browser.</b>
+              <b>3D preview could not start.</b>
               <span>You can still choose the garment colour, pattern, text and size, then add your design to the bag.</span>
-              <button type="button" className="button button-outline" onClick={() => this.setState({ hasError: false })}>
+              <details style={{ maxWidth: '90%', marginTop: 8, textAlign: 'left' }}>
+                <summary style={{ cursor: 'pointer', fontSize: 11 }}>Technical error details</summary>
+                <code style={{ display: 'block', marginTop: 8, padding: 10, background: '#fff', border: '1px solid #eadedb', borderRadius: 8, color: '#8b4656', fontSize: 10, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+                  {this.state.message}
+                </code>
+              </details>
+              <button type="button" className="button button-outline" onClick={() => this.setState({ hasError: false, message: '' })}>
                 Try preview again
               </button>
             </div>
