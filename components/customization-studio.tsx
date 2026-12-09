@@ -110,16 +110,21 @@ function makeDesignTexture(slot: MaterialSlot, config: CustomizationConfig) {
 
   if (config.text.trim()) {
     const fontSize = Math.max(18, Math.round(Math.min(width, height) * 0.085 * config.textScale));
+    const textX = width * THREE.MathUtils.clamp(config.textPositionX ?? 50, 0, 100) / 100;
+    const textY = height * THREE.MathUtils.clamp(config.textPositionY ?? 52, 0, 100) / 100;
+    const textRotation = (config.textRotation ?? 0) * Math.PI / 180;
     ctx.save();
+    ctx.translate(textX, textY);
+    ctx.rotate(textRotation);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '600 ' + fontSize + 'px "Cormorant Garamond", serif';
     ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(3, fontSize * 0.055);
     ctx.strokeStyle = 'rgba(255,255,255,0.68)';
-    ctx.strokeText(config.text.trim().slice(0, 22), width / 2, height * 0.52, width * 0.82);
+    ctx.strokeText(config.text.trim().slice(0, 22), 0, 0, width * 0.82);
     ctx.fillStyle = config.textColor;
-    ctx.fillText(config.text.trim().slice(0, 22), width / 2, height * 0.52, width * 0.82);
+    ctx.fillText(config.text.trim().slice(0, 22), 0, 0, width * 0.82);
     ctx.restore();
   }
 
@@ -186,9 +191,25 @@ class PreviewErrorBoundary extends Component<PreviewBoundaryProps, PreviewBounda
   }
 }
 
-function GarmentPreview({ config }: { config: CustomizationConfig }) {
+type GarmentPreviewProps = {
+  config: CustomizationConfig;
+  moveTextMode: boolean;
+  onTextPositionChange: (x: number, y: number) => void;
+};
+
+function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentPreviewProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const materialsRef = useRef<MaterialSlot[]>([]);
+  const interactionRef = useRef({
+    moveTextMode,
+    hasText: Boolean(config.text.trim()),
+    onTextPositionChange
+  });
+  interactionRef.current = {
+    moveTextMode,
+    hasText: Boolean(config.text.trim()),
+    onTextPositionChange
+  };
   const [modelReady, setModelReady] = useState(false);
   const [modelError, setModelError] = useState('');
 
@@ -207,6 +228,15 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
     let resizeObserver: ResizeObserver | null = null;
     let frame = 0;
     let disposed = false;
+    let garmentRoot: THREE.Object3D | null = null;
+    let draggingText = false;
+    let dragPointerId: number | null = null;
+    let dragHandlers: {
+      down: (event: PointerEvent) => void;
+      move: (event: PointerEvent) => void;
+      up: (event: PointerEvent) => void;
+      cancel: (event: PointerEvent) => void;
+    } | null = null;
 
     const cleanup = () => {
       disposed = true;
@@ -221,6 +251,12 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
       // Remove only the canvas owned by Three.js. Never clear the host,
       // because its loading/error overlays are managed by React.
       const canvas = renderer?.domElement;
+      if (canvas && dragHandlers) {
+        canvas.removeEventListener('pointerdown', dragHandlers.down, true);
+        canvas.removeEventListener('pointermove', dragHandlers.move);
+        canvas.removeEventListener('pointerup', dragHandlers.up);
+        canvas.removeEventListener('pointercancel', dragHandlers.cancel);
+      }
       if (canvas && canvas.parentNode === host) {
         host.removeChild(canvas);
       }
@@ -281,6 +317,81 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
     }
     const activeRenderer = renderer;
     const activeControls = controls;
+    const canvas = activeRenderer.domElement;
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    const placeTextAtPointer = (event: PointerEvent) => {
+      if (!garmentRoot) return false;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hit = raycaster.intersectObject(garmentRoot, true).find((item) => item.uv);
+      if (!hit?.uv) return false;
+
+      const uv = hit.uv.clone();
+      const mesh = hit.object as THREE.Mesh;
+      const material = Array.isArray(mesh.material)
+        ? mesh.material[hit.face?.materialIndex ?? 0]
+        : mesh.material;
+      if (material && 'map' in material && material.map) {
+        material.map.transformUv(uv);
+      }
+
+      const x = Math.round(THREE.MathUtils.clamp(uv.x, 0, 1) * 100);
+      const y = Math.round(THREE.MathUtils.clamp(1 - uv.y, 0, 1) * 100);
+      interactionRef.current.onTextPositionChange(x, y);
+      return true;
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      const interaction = interactionRef.current;
+      if (!interaction.moveTextMode || !interaction.hasText || event.button !== 0) return;
+      if (!placeTextAtPointer(event)) return;
+
+      draggingText = true;
+      dragPointerId = event.pointerId;
+      activeControls.enabled = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture may be unavailable in older browsers.
+      }
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (draggingText && (dragPointerId === null || event.pointerId === dragPointerId)) {
+        placeTextAtPointer(event);
+      }
+    };
+    const finishDragging = (event: PointerEvent) => {
+      if (!draggingText) return;
+      draggingText = false;
+      dragPointerId = null;
+      activeControls.enabled = true;
+      try {
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      } catch {
+        // The browser may have already released the pointer.
+      }
+    };
+
+    dragHandlers = {
+      down: onPointerDown,
+      move: onPointerMove,
+      up: finishDragging,
+      cancel: finishDragging
+    };
+    // Capture phase lets text placement take priority over OrbitControls.
+    canvas.addEventListener('pointerdown', onPointerDown, true);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', finishDragging);
+    canvas.addEventListener('pointercancel', finishDragging);
 
     const loader = new GLTFLoader();
     loader.load(
@@ -289,6 +400,7 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
         if (disposed) return;
         try {
         const model = gltf.scene;
+        garmentRoot = model;
         model.traverse((object) => {
           const mesh = object as THREE.Mesh;
           if (!mesh.isMesh) return;
@@ -348,6 +460,14 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
   }, [config.modelType]);
 
   useEffect(() => {
+    const canvas = hostRef.current?.querySelector('canvas');
+    if (canvas) {
+      canvas.style.cursor = moveTextMode && config.text.trim() ? 'crosshair' : 'grab';
+      canvas.style.touchAction = moveTextMode && config.text.trim() ? 'none' : 'pan-y';
+    }
+  }, [moveTextMode, config.text, modelReady]);
+
+  useEffect(() => {
     if (!modelReady) return;
     try {
       materialsRef.current.forEach((slot) => {
@@ -376,6 +496,9 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
         {!modelReady && !modelError && <div className="custom-model-loading"><span className="custom-loader"/>Loading 3D garment…</div>}
         {modelError && <div className="custom-model-error">{modelError}</div>}
       </div>
+      {moveTextMode && config.text.trim() && (
+        <p className="custom-preview-caption">Move mode is on: drag directly on the garment to reposition your text.</p>
+      )}
       <p className="custom-preview-caption">Preview updates as you customise. Rotate the model to inspect your design.</p>
     </div>
   );
@@ -391,10 +514,22 @@ export default function CustomizationStudio() {
   const [text, setText] = useState('');
   const [textColor, setTextColor] = useState('#263D52');
   const [textScale, setTextScale] = useState(1);
+  const [textPositionX, setTextPositionX] = useState(50);
+  const [textPositionY, setTextPositionY] = useState(52);
+  const [textRotation, setTextRotation] = useState(0);
+  const [moveTextMode, setMoveTextMode] = useState(false);
   const [size, setSize] = useState('M');
   const [added, setAdded] = useState(false);
 
-  const config: CustomizationConfig = { modelType, baseColor, pattern, patternColor, patternScale, text, textColor, textScale };
+  const config: CustomizationConfig = {
+    modelType, baseColor, pattern, patternColor, patternScale,
+    text, textColor, textScale, textPositionX, textPositionY, textRotation
+  };
+  const updateTextPosition = (x: number, y: number) => {
+    setTextPositionX(x);
+    setTextPositionY(y);
+    setAdded(false);
+  };
 
   const reset = () => {
     setBaseColor('#F2EEE7');
@@ -404,6 +539,10 @@ export default function CustomizationStudio() {
     setText('');
     setTextColor('#263D52');
     setTextScale(1);
+    setTextPositionX(50);
+    setTextPositionY(52);
+    setTextRotation(0);
+    setMoveTextMode(false);
     setSize('M');
     setAdded(false);
   };
@@ -426,7 +565,13 @@ export default function CustomizationStudio() {
             <button type="button" className={modelType === 'shirt' ? 'selected' : ''} onClick={() => {setModelType('shirt');setAdded(false);}}>Shirt</button>
             <button type="button" className={modelType === 'pants' ? 'selected' : ''} onClick={() => {setModelType('pants');setAdded(false);}}>Pants</button>
           </div>
-          <PreviewErrorBoundary><GarmentPreview config={config}/></PreviewErrorBoundary>
+          <PreviewErrorBoundary>
+            <GarmentPreview
+              config={config}
+              moveTextMode={moveTextMode}
+              onTextPositionChange={updateTextPosition}
+            />
+          </PreviewErrorBoundary>
           <div className="custom-price-card">
             <div><span className="eyebrow">CUSTOM-MADE PIECE</span><b>One flat price for your design</b></div>
             <strong>{new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(price)}</strong>
@@ -480,6 +625,34 @@ export default function CustomizationStudio() {
                 </div>
                 <label htmlFor="text-scale">Text size <strong>{textScale.toFixed(1)}×</strong></label>
                 <input id="text-scale" type="range" min="0.6" max="2.2" step="0.1" value={textScale} onChange={(event)=>{setTextScale(Number(event.target.value));setAdded(false);}}/>
+
+                <div className="custom-text-position-tools">
+                  <div className="custom-text-position-heading">
+                    <b>Text placement</b>
+                    <span>Drag on the 3D garment or fine-tune below.</span>
+                  </div>
+                  <button
+                    type="button"
+                    className={moveTextMode ? 'custom-move-text-button active' : 'custom-move-text-button'}
+                    onClick={() => setMoveTextMode((current) => !current)}
+                    aria-pressed={moveTextMode}
+                  >
+                    {moveTextMode ? 'Done moving text' : 'Move text on garment'}
+                  </button>
+                  <label htmlFor="text-position-x">Horizontal position <strong>{textPositionX}%</strong></label>
+                  <input id="text-position-x" type="range" min="0" max="100" step="1" value={textPositionX} onChange={(event)=>{setTextPositionX(Number(event.target.value));setAdded(false);}}/>
+                  <label htmlFor="text-position-y">Vertical position <strong>{textPositionY}%</strong></label>
+                  <input id="text-position-y" type="range" min="0" max="100" step="1" value={textPositionY} onChange={(event)=>{setTextPositionY(Number(event.target.value));setAdded(false);}}/>
+                  <label htmlFor="text-rotation">Rotate text <strong>{textRotation}°</strong></label>
+                  <input id="text-rotation" type="range" min="-180" max="180" step="1" value={textRotation} onChange={(event)=>{setTextRotation(Number(event.target.value));setAdded(false);}}/>
+                  <button
+                    type="button"
+                    className="custom-text-reset-position"
+                    onClick={() => {setTextPositionX(50);setTextPositionY(52);setTextRotation(0);setAdded(false);}}
+                  >
+                    Reset text placement
+                  </button>
+                </div>
               </div>
             )}
           </div>
