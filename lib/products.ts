@@ -1,6 +1,13 @@
 import productData from './products.json';
 
 export type ProductCategory = 'Women' | 'Men' | 'Girls' | 'Boys';
+
+export type ProductSizeGuide = {
+  note: string;
+  columns: string[];
+  rows: Array<Array<string | number | null>>;
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -9,6 +16,12 @@ export type Product = {
   subcategory: string;
   image: string;
   description: string;
+  material?: string;
+  colors?: string[];
+  colorNote?: string;
+  fit?: string;
+  sizes?: string[];
+  sizeGuide?: ProductSizeGuide;
   price?: number | null;
   currency?: string;
   status?: string;
