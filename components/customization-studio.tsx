@@ -451,7 +451,6 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
         const a = new THREE.Vector3();
         const b = new THREE.Vector3();
         const c = new THREE.Vector3();
-        const edgeA = new THREE.Vector3();
         const edgeB = new THREE.Vector3();
         const faceNormal = new THREE.Vector3();
         const averageNormal = new THREE.Vector3();
@@ -468,9 +467,9 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
 
           if (projectedNormals) {
             averageNormal.set(0, 0, 0)
-              .add(new THREE.Vector3().fromBufferAttribute(projectedNormals, i))
-              .add(new THREE.Vector3().fromBufferAttribute(projectedNormals, i + 1))
-              .add(new THREE.Vector3().fromBufferAttribute(projectedNormals, i + 2))
+              .add(a.fromBufferAttribute(projectedNormals, i))
+              .add(b.fromBufferAttribute(projectedNormals, i + 1))
+              .add(c.fromBufferAttribute(projectedNormals, i + 2))
               .normalize();
             if (averageNormal.lengthSq() > 0 && averageNormal.dot(worldNormal) < 0.35) continue;
           }
