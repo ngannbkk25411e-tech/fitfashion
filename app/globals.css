@@ -1426,26 +1426,26 @@ main.story-clean .story-clean-next p {
 }
 .header-count-badge {
   position: absolute;
-  top: -7px;
-  right: -9px;
+  top: -9px;
+  right: -11px;
   display: inline-flex;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
   align-items: center;
   justify-content: center;
   border: 1.5px solid #263d52;
   border-radius: 999px;
   background: #df8192;
   color: #fff;
-  font: 700 10px/1 'Cormorant Garamond',sans-serif;
+  font: 700 12px/1 'Cormorant Garamond',sans-serif;
   letter-spacing: 0;
   white-space: nowrap;
   box-shadow: 0 2px 5px rgba(0,0,0,.12);
 }
 @media (max-width: 650px) {
   .header-actions .header-action-link { width: 23px; }
-  .header-count-badge { top: -6px; right: -8px; min-width: 16px; height: 16px; font-size: 9px; }
+  .header-count-badge { top: -8px; right: -10px; min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; }
 }
 
 
