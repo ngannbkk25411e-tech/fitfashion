@@ -1968,3 +1968,25 @@ main.story-clean .story-clean-next-quote {
     font-size: 26px !important;
   }
 }
+
+
+/* Targeted readability adjustments requested from Our Story screenshots */
+main.story-clean .story-clean-origin-copy p,
+main.story-clean .story-clean-mission p {
+  font-size: 17px !important;
+  line-height: 1.9 !important;
+}
+.main-nav a {
+  font-size: 15px !important;
+}
+
+@media (max-width: 760px) {
+  main.story-clean .story-clean-origin-copy p,
+  main.story-clean .story-clean-mission p {
+    font-size: 16px !important;
+    line-height: 1.85 !important;
+  }
+  .main-nav a {
+    font-size: 14px !important;
+  }
+}
