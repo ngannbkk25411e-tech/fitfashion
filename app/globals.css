@@ -1875,3 +1875,96 @@ main:has(.customization-page) {
     padding: 17px;
   }
 }
+
+
+/* Our Story readability pass — larger body copy and clearer supporting text */
+main.story-clean .eyebrow {
+  font-size: 10px !important;
+  letter-spacing: 1.25px !important;
+}
+main.story-clean .story-clean-tagline {
+  font-size: 20px !important;
+}
+main.story-clean .story-clean-lead {
+  font-size: 16px !important;
+  line-height: 1.9 !important;
+}
+main.story-clean .story-clean-origin-copy p,
+main.story-clean .story-clean-mission p,
+main.story-clean .story-clean-step p,
+main.story-clean .story-clean-preview-heading p,
+main.story-clean .story-clean-size-panel > p,
+main.story-clean .story-clean-local-card p,
+main.story-clean .story-clean-next p {
+  font-size: 15px !important;
+  line-height: 1.9 !important;
+}
+main.story-clean .story-clean-section-heading p {
+  font-size: 14px !important;
+  line-height: 1.8 !important;
+}
+main.story-clean .story-clean-visual-caption {
+  font-size: 12px !important;
+}
+main.story-clean .story-clean-actions .button {
+  font-size: 12px !important;
+}
+main.story-clean .story-clean-step-number {
+  font-size: 11px !important;
+}
+main.story-clean .story-clean-step h3 {
+  font-size: 20px !important;
+  line-height: 1.35 !important;
+}
+main.story-clean .story-clean-preview-heading h2 {
+  font-size: 28px !important;
+}
+main.story-clean .story-clean-size-heading h3 {
+  font-size: 21px !important;
+}
+main.story-clean .story-clean-size-row {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+main.story-clean .story-clean-size-row-head {
+  font-size: 10px !important;
+}
+main.story-clean .story-clean-local-card h3 {
+  font-size: 22px !important;
+  line-height: 1.3 !important;
+}
+main.story-clean .story-clean-next-quote {
+  font-size: 14px !important;
+}
+
+@media (max-width: 760px) {
+  main.story-clean .story-clean-lead {
+    font-size: 15px !important;
+    line-height: 1.85 !important;
+  }
+  main.story-clean .story-clean-origin-copy p,
+  main.story-clean .story-clean-mission p,
+  main.story-clean .story-clean-step p,
+  main.story-clean .story-clean-preview-heading p,
+  main.story-clean .story-clean-size-panel > p,
+  main.story-clean .story-clean-local-card p,
+  main.story-clean .story-clean-next p {
+    font-size: 14px !important;
+    line-height: 1.9 !important;
+  }
+  main.story-clean .story-clean-section-heading p {
+    font-size: 14px !important;
+  }
+  main.story-clean .story-clean-step h3 {
+    font-size: 21px !important;
+  }
+  main.story-clean .story-clean-size-row {
+    font-size: 13px !important;
+  }
+  main.story-clean .story-clean-local-card h3 {
+    font-size: 21px !important;
+  }
+  main.story-clean .story-clean-preview-heading h2 {
+    font-size: 26px !important;
+  }
+}
