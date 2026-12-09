@@ -218,8 +218,13 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
         slot.material.dispose();
       });
       materialsRef.current = [];
+      // Remove only the canvas owned by Three.js. Never clear the host,
+      // because its loading/error overlays are managed by React.
+      const canvas = renderer?.domElement;
+      if (canvas && canvas.parentNode === host) {
+        host.removeChild(canvas);
+      }
       renderer?.dispose();
-      renderer?.domElement.remove();
     };
 
     const resize = () => {
@@ -241,7 +246,8 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
       renderer.toneMappingExposure = 1.12;
       renderer.shadowMap.enabled = true;
       renderer.setClearColor('#f7f1ed');
-      host.innerHTML = '';
+      // Keep React-owned loading/error elements intact. Mount only
+      // the Three.js canvas into the preview host.
       host.appendChild(renderer.domElement);
 
       scene.add(new THREE.HemisphereLight(0xffffff, 0xb3a29c, 2.0));
