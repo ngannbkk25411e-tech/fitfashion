@@ -440,77 +440,11 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
         return false;
       }
 
-      // DecalGeometry clips every triangle inside its projection volume. On garments,
-      // that can include neighbouring folds and the opposite side of thin fabric.
-      // Keep only triangles whose actual face direction still matches the selected surface.
-      const projectedPositions = projectedGeometry.getAttribute('position');
-      const projectedUvs = projectedGeometry.getAttribute('uv');
-      const keptPositions: number[] = [];
-      const keptUvs: number[] = [];
-      const keptNormals: number[] = [];
-      const projectedNormals = projectedGeometry.getAttribute('normal');
-
-      if (projectedPositions) {
-        const a = new THREE.Vector3();
-        const b = new THREE.Vector3();
-        const c = new THREE.Vector3();
-        const edgeB = new THREE.Vector3();
-        const faceNormal = new THREE.Vector3();
-        const averageNormal = new THREE.Vector3();
-        const liftedVertex = new THREE.Vector3();
-        const surfaceLift = modelMaxDimension * 0.004;
-        for (let i = 0; i + 2 < projectedPositions.count; i += 3) {
-          a.fromBufferAttribute(projectedPositions, i);
-          b.fromBufferAttribute(projectedPositions, i + 1);
-          c.fromBufferAttribute(projectedPositions, i + 2);
-          faceNormal.subVectors(b, a);
-          edgeB.subVectors(c, a);
-          faceNormal.cross(edgeB).normalize();
-
-          // Keep front-facing fold surfaces, including steep folds. The old 0.45
-          // cutoff removed valid parts of letters whenever the fabric curved sharply.
-          if (faceNormal.lengthSq() < 0.5 || faceNormal.dot(worldNormal) < 0.06) continue;
-
-          if (projectedNormals) {
-            averageNormal.set(0, 0, 0)
-              .add(a.fromBufferAttribute(projectedNormals, i))
-              .add(b.fromBufferAttribute(projectedNormals, i + 1))
-              .add(c.fromBufferAttribute(projectedNormals, i + 2))
-              .normalize();
-            if (averageNormal.lengthSq() > 0 && averageNormal.dot(worldNormal) < 0.06) continue;
-          }
-
-          for (let vertexIndex = i; vertexIndex < i + 3; vertexIndex++) {
-            // Lift every decal triangle slightly along its own surface normal.
-            // This prevents the letters from intersecting the cloth on raised folds.
-            liftedVertex.fromBufferAttribute(projectedPositions, vertexIndex)
-              .addScaledVector(faceNormal, surfaceLift);
-            keptPositions.push(liftedVertex.x, liftedVertex.y, liftedVertex.z);
-            if (projectedUvs) {
-              keptUvs.push(projectedUvs.getX(vertexIndex), projectedUvs.getY(vertexIndex));
-            }
-            if (projectedNormals) {
-              keptNormals.push(
-                projectedNormals.getX(vertexIndex),
-                projectedNormals.getY(vertexIndex),
-                projectedNormals.getZ(vertexIndex)
-              );
-            }
-          }
-        }
-      }
-
-      projectedGeometry.dispose();
-      if (!keptPositions.length) return false;
-
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(keptPositions, 3));
-      if (keptUvs.length) geometry.setAttribute('uv', new THREE.Float32BufferAttribute(keptUvs, 2));
-      if (keptNormals.length) geometry.setAttribute('normal', new THREE.Float32BufferAttribute(keptNormals, 3));
-      if (!keptNormals.length) geometry.computeVertexNormals();
-
-      const nextDecal = new THREE.Mesh(geometry, textMaterial);
-      nextDecal.renderOrder = 3;
+      // Keep the complete projected decal geometry. Do not discard steep or
+      // reversed-winding fold triangles: those are precisely the regions that
+      // were cutting through the lettering. The decal is rendered above the cloth.
+      const nextDecal = new THREE.Mesh(projectedGeometry, textMaterial);
+      nextDecal.renderOrder = 1000;
       nextDecal.frustumCulled = false;
       scene.add(nextDecal);
       removeTextDecal();
@@ -567,7 +501,9 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
       // depth testing so nearer wrinkle peaks cannot hide parts of the lettering.
       depthTest: false,
       depthWrite: false,
-      side: THREE.FrontSide,
+      // DecalGeometry can produce either winding while clipping garment folds.
+      // Render both sides so no letter segment disappears on a folded triangle.
+      side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -4
     });
