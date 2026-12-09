@@ -43,7 +43,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
         <div className="detail-purchase-panel">
           <div className="detail-size-heading">
             <span className="detail-size-label">CHỌN KÍCH CỠ</span>
-            <span className="detail-size-guide">{isKids ? 'Size trẻ em' : 'Size người lớn'}</span>
+            
           </div>
           <div className="detail-size-options" role="group" aria-label="Chọn kích cỡ">
             {sizeOptions.map((size) => (
@@ -63,7 +63,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
               <ShoppingBag size={15}/> Add to bag
             </button>
             <button type="button" className="button button-pink" onClick={() => addSelectedToCart(true)}>
-              Mua ngay
+              Buy now
             </button>
           </div>
           {cartMessage && <p className="detail-cart-message" role="status">{cartMessage} {cartMessage.startsWith('Đã thêm') && <Link href="/cart">Xem giỏ hàng</Link>}</p>}
