@@ -338,8 +338,9 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
       const material = Array.isArray(mesh.material)
         ? mesh.material[hit.face?.materialIndex ?? 0]
         : mesh.material;
-      if (material && 'map' in material && material.map) {
-        material.map.transformUv(uv);
+      const texturedMaterial = material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
+      if (texturedMaterial.map) {
+        texturedMaterial.map.transformUv(uv);
       }
 
       const x = Math.round(THREE.MathUtils.clamp(uv.x, 0, 1) * 100);
