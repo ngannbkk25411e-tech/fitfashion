@@ -39,6 +39,33 @@ export const vouchers: Voucher[] = [
     type: 'free_shipping',
     value: 1,
     minSubtotal: 0
+  }  ,{
+    id: 'extra30k',
+    code: 'EXTRA30K',
+    title: '30,000₫ OFF',
+    description: 'Get 30,000₫ off orders from 350,000₫.',
+    type: 'fixed',
+    value: 30000,
+    minSubtotal: 350000
+  },
+  {
+    id: 'style15',
+    code: 'STYLE15',
+    title: '15% OFF',
+    description: 'Save 15% on orders from 800,000₫. Maximum discount 120,000₫.',
+    type: 'percentage',
+    value: 15,
+    minSubtotal: 800000,
+    maxDiscount: 120000
+  },
+  {
+    id: 'big100k',
+    code: 'BIG100K',
+    title: '100,000₫ OFF',
+    description: 'Get 100,000₫ off orders from 1,200,000₫.',
+    type: 'fixed',
+    value: 100000,
+    minSubtotal: 1200000
   }
 ];
 
