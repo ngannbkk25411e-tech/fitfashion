@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -137,6 +137,44 @@ function makeDesignTexture(slot: MaterialSlot, config: CustomizationConfig) {
   texture.generateMipmaps = true;
   texture.needsUpdate = true;
   return texture;
+}
+
+type PreviewBoundaryProps = { children: ReactNode };
+type PreviewBoundaryState = { hasError: boolean };
+
+class PreviewErrorBoundary extends Component<PreviewBoundaryProps, PreviewBoundaryState> {
+  state: PreviewBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): PreviewBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('Fitfashion 3D preview failed:', error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="custom-preview-wrap">
+          <div className="custom-preview-topline">
+            <span>LIVE 3D PREVIEW</span>
+            <span>Preview temporarily unavailable</span>
+          </div>
+          <div className="custom-preview-stage">
+            <div className="custom-model-error">
+              <b>3D preview is unavailable on this browser.</b>
+              <span>You can still choose the garment colour, pattern, text and size, then add your design to the bag.</span>
+              <button type="button" className="button button-outline" onClick={() => this.setState({ hasError: false })}>
+                Try preview again
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 function GarmentPreview({ config }: { config: CustomizationConfig }) {
@@ -280,8 +318,14 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
     const animate = () => {
       if (disposed) return;
       frame = window.requestAnimationFrame(animate);
-      activeControls.update();
-      activeRenderer.render(scene, camera);
+      try {
+        activeControls.update();
+        activeRenderer.render(scene, camera);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        cleanup();
+        setModelError('The 3D preview stopped unexpectedly. You can still customize your garment and add it to the bag. (' + reason + ')');
+      }
     };
     animate();
 
@@ -290,16 +334,21 @@ function GarmentPreview({ config }: { config: CustomizationConfig }) {
 
   useEffect(() => {
     if (!modelReady) return;
-    materialsRef.current.forEach((slot) => {
-      slot.material.color.set(config.baseColor);
-      const nextTexture = config.pattern === 'none' && !config.text.trim()
-        ? null
-        : makeDesignTexture(slot, config);
-      slot.previewMap?.dispose();
-      slot.previewMap = nextTexture;
-      slot.material.map = nextTexture ?? slot.baseMap;
-      slot.material.needsUpdate = true;
-    });
+    try {
+      materialsRef.current.forEach((slot) => {
+        slot.material.color.set(config.baseColor);
+        const nextTexture = config.pattern === 'none' && !config.text.trim()
+          ? null
+          : makeDesignTexture(slot, config);
+        slot.previewMap?.dispose();
+        slot.previewMap = nextTexture;
+        slot.material.map = nextTexture ?? slot.baseMap;
+        slot.material.needsUpdate = true;
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      setModelError('The selected design could not be rendered on the 3D model. You can still customize and add it to the bag. (' + reason + ')');
+    }
   }, [config, modelReady]);
 
   return (
@@ -362,7 +411,7 @@ export default function CustomizationStudio() {
             <button type="button" className={modelType === 'shirt' ? 'selected' : ''} onClick={() => {setModelType('shirt');setAdded(false);}}>Shirt</button>
             <button type="button" className={modelType === 'pants' ? 'selected' : ''} onClick={() => {setModelType('pants');setAdded(false);}}>Pants</button>
           </div>
-          <GarmentPreview config={config}/>
+          <PreviewErrorBoundary><GarmentPreview config={config}/></PreviewErrorBoundary>
           <div className="custom-price-card">
             <div><span className="eyebrow">CUSTOM-MADE PIECE</span><b>One flat price for your design</b></div>
             <strong>{new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(price)}</strong>
