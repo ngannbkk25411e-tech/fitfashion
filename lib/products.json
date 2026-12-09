@@ -6,10 +6,58 @@
     "category": "Boys",
     "subcategory": "Bottoms",
     "image": "/products/BOY/Pants/Quần tây ống rộng màu xanh than.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "Wide-leg trousers made from cotton twill, with a relaxed shape through the leg.",
     "spriteColumn": 0,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton twill",
+    "colors": [
+      "Charcoal"
+    ],
+    "fit": "Wide-leg",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook's colour field describes this item as charcoal, although the product name says Navy. Please confirm the final colour before launch.",
+    "sizeGuide": {
+      "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Body waist",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "50–54",
+          "56",
+          "70",
+          "62"
+        ],
+        [
+          "120",
+          "115–124",
+          "55–58",
+          "60",
+          "75",
+          "68"
+        ],
+        [
+          "130",
+          "125–134",
+          "59–62",
+          "64",
+          "80",
+          "74"
+        ]
+      ]
+    }
   },
   {
     "id": "boys-ao-len-kem-toi-gian",
@@ -18,10 +66,54 @@
     "category": "Boys",
     "subcategory": "Tops",
     "image": "/products/BOY/Shirt/Áo len kem tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A minimal cream sweater made from knitted cotton, with a relaxed silhouette for an easy everyday look.",
     "spriteColumn": 1,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Knitted cotton",
+    "colors": [
+      "Cream"
+    ],
+    "fit": "Relaxed fit",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
+    "sizeGuide": {
+      "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "72",
+          "44",
+          "37"
+        ],
+        [
+          "120",
+          "115–124",
+          "77",
+          "47",
+          "41"
+        ],
+        [
+          "130",
+          "125–134",
+          "82",
+          "50",
+          "45"
+        ]
+      ]
+    }
   },
   {
     "id": "boys-ao-len-polo-co-mo-mau-kem",
@@ -30,10 +122,54 @@
     "category": "Boys",
     "subcategory": "Tops",
     "image": "/products/BOY/Shirt/Áo len polo cổ mở màu kem.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A cream open-collar knit polo made from cotton knit, finished in a relaxed silhouette.",
     "spriteColumn": 2,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton knit",
+    "colors": [
+      "Cream"
+    ],
+    "fit": "Relaxed fit",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
+    "sizeGuide": {
+      "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "68",
+          "43",
+          "17"
+        ],
+        [
+          "120",
+          "115–124",
+          "73",
+          "46",
+          "18"
+        ],
+        [
+          "130",
+          "125–134",
+          "78",
+          "49",
+          "19"
+        ]
+      ]
+    }
   },
   {
     "id": "boys-ao-thun-trang-co-vien-o-toi-gian",
@@ -42,10 +178,55 @@
     "category": "Boys",
     "subcategory": "Tops",
     "image": "/products/BOY/Shirt/Áo thun trắng cổ viền đỏ tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A white cotton jersey T-shirt with contrasting red trim, cut in a regular fit.",
     "spriteColumn": 3,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton jersey",
+    "colors": [
+      "White with red trim",
+      "White with blue trim"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
+    "sizeGuide": {
+      "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "68",
+          "43",
+          "15"
+        ],
+        [
+          "120",
+          "115–124",
+          "73",
+          "46",
+          "16"
+        ],
+        [
+          "130",
+          "125–134",
+          "78",
+          "49",
+          "17"
+        ]
+      ]
+    }
   },
   {
     "id": "boys-ao-thun-vien-xanh-toi-gian",
@@ -54,10 +235,55 @@
     "category": "Boys",
     "subcategory": "Tops",
     "image": "/products/BOY/Shirt/Áo thun viền xanh tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A white cotton jersey T-shirt with contrasting blue trim, cut in a regular fit.",
     "spriteColumn": 4,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton jersey",
+    "colors": [
+      "White with blue trim",
+      "White with red trim"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
+    "sizeGuide": {
+      "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "68",
+          "43",
+          "15"
+        ],
+        [
+          "120",
+          "115–124",
+          "73",
+          "46",
+          "16"
+        ],
+        [
+          "130",
+          "125–134",
+          "78",
+          "49",
+          "17"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-chan-vay-bong-bong-hong-pastel",
@@ -66,10 +292,56 @@
     "category": "Girls",
     "subcategory": "Bottoms",
     "image": "/products/GIRL/Pants/Chân váy bong bóng hồng pastel.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A pastel pink bubble skirt made from a soft cotton-polyester woven fabric, with a voluminous bubble-fit silhouette.",
     "spriteColumn": 5,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Soft cotton-polyester woven fabric",
+    "colors": [
+      "Pastel pink",
+      "Milky cream",
+      "Lavender"
+    ],
+    "fit": "Bubble fit",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Body waist",
+        "Garment waist",
+        "Garment hip"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "52–54",
+          "50",
+          "98"
+        ],
+        [
+          "120",
+          "115–124",
+          "54–56",
+          "52",
+          "104"
+        ],
+        [
+          "130",
+          "125–134",
+          "56–59",
+          "55",
+          "110"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-quan-tay-hong-pastel-ong-rong",
@@ -78,10 +350,60 @@
     "category": "Girls",
     "subcategory": "Bottoms",
     "image": "/products/GIRL/Pants/Quần tây hồng pastel ống rộng.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "Pastel pink wide-leg trousers made from cotton twill, with a clean, wide-leg silhouette.",
     "spriteColumn": 0,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton twill",
+    "colors": [
+      "Pastel pink",
+      "Milky cream",
+      "Navy"
+    ],
+    "fit": "Wide-leg",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Body waist",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "52–54",
+          "50",
+          "76",
+          "60"
+        ],
+        [
+          "120",
+          "115–124",
+          "54–56",
+          "52",
+          "80",
+          "64"
+        ],
+        [
+          "130",
+          "125–134",
+          "56–59",
+          "55",
+          "84",
+          "68"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-quan-ong-rong-mau-kem-thanh-lich",
@@ -90,10 +412,60 @@
     "category": "Girls",
     "subcategory": "Bottoms",
     "image": "/products/GIRL/Pants/Quần ống rộng màu kem thanh lịch.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "Cream wide-leg trousers made from cotton twill, with a clean, wide-leg silhouette.",
     "spriteColumn": 1,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton twill",
+    "colors": [
+      "Cream",
+      "Pastel pink",
+      "Navy"
+    ],
+    "fit": "Wide-leg",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Body waist",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "52–54",
+          "50",
+          "72",
+          "60"
+        ],
+        [
+          "120",
+          "115–124",
+          "54–56",
+          "52",
+          "80",
+          "64"
+        ],
+        [
+          "130",
+          "125–134",
+          "56–59",
+          "55",
+          "84",
+          "68"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-ao-blouse-hong-co-peter-pan",
@@ -102,10 +474,56 @@
     "category": "Girls",
     "subcategory": "Tops",
     "image": "/products/GIRL/Shirt/Áo blouse hồng cổ Peter Pan.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A pastel pink Peter Pan collar blouse made from cotton poplin, with a lightly relaxed regular-fit shape.",
     "spriteColumn": 2,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton poplin",
+    "colors": [
+      "Pastel pink",
+      "White",
+      "Milky cream"
+    ],
+    "fit": "Regular fit · lightly relaxed shape",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "68",
+          "42",
+          "19"
+        ],
+        [
+          "120",
+          "115–124",
+          "72",
+          "45",
+          "20"
+        ],
+        [
+          "130",
+          "125–134",
+          "76",
+          "48",
+          "21"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-ao-blouse-trang-co-peter-pan-toi-gian",
@@ -114,10 +532,56 @@
     "category": "Girls",
     "subcategory": "Tops",
     "image": "/products/GIRL/Shirt/Áo blouse trắng cổ Peter Pan tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A minimal white Peter Pan blouse made from cotton poplin, with a neat regular-fit silhouette.",
     "spriteColumn": 3,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton poplin",
+    "colors": [
+      "White",
+      "Pastel pink",
+      "Light blue"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "66",
+          "41",
+          "15"
+        ],
+        [
+          "120",
+          "115–124",
+          "70",
+          "44",
+          "16"
+        ],
+        [
+          "130",
+          "125–134",
+          "74",
+          "47",
+          "17"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-ao-blouse-trang-co-peter-pan",
@@ -126,10 +590,56 @@
     "category": "Girls",
     "subcategory": "Tops",
     "image": "/products/GIRL/Shirt/Áo blouse trắng cổ Peter Pan.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A white Peter Pan collar blouse made from cotton poplin, with a lightly relaxed regular-fit shape.",
     "spriteColumn": 4,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton poplin",
+    "colors": [
+      "White",
+      "Pastel pink",
+      "Milky cream"
+    ],
+    "fit": "Regular fit · lightly relaxed shape",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "68",
+          "42",
+          "19"
+        ],
+        [
+          "120",
+          "115–124",
+          "72",
+          "45",
+          "20"
+        ],
+        [
+          "130",
+          "125–134",
+          "76",
+          "48",
+          "21"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-ao-blouse-trang-ren-co-ien-dang-peplum",
@@ -138,10 +648,56 @@
     "category": "Girls",
     "subcategory": "Tops",
     "image": "/products/GIRL/Shirt/Áo blouse trắng ren cổ điển dáng peplum.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A classic white peplum blouse made from cotton poplin with lace detailing and a peplum silhouette.",
     "spriteColumn": 5,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton poplin with lace",
+    "colors": [
+      "White",
+      "Milky cream",
+      "Blush pink"
+    ],
+    "fit": "Regular fit · peplum silhouette",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Garment chest",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "68",
+          "43",
+          "40"
+        ],
+        [
+          "120",
+          "115–124",
+          "72",
+          "46",
+          "42"
+        ],
+        [
+          "130",
+          "125–134",
+          "76",
+          "49",
+          "44"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-chan-vay-chu-a-mau-hong-toi-gian",
@@ -150,10 +706,60 @@
     "category": "Girls",
     "subcategory": "Skirts",
     "image": "/products/GIRL/Skirts/Chân váy chữ A màu hồng tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A minimal pastel pink A-line skirt made from cotton twill, with a gently flared shape.",
     "spriteColumn": 0,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton twill",
+    "colors": [
+      "Pastel pink",
+      "Milky cream",
+      "Lavender"
+    ],
+    "fit": "A-line · gently flared",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Body waist",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "52–54",
+          "50",
+          "82",
+          "31"
+        ],
+        [
+          "120",
+          "115–124",
+          "54–56",
+          "52",
+          "86",
+          "33"
+        ],
+        [
+          "130",
+          "125–134",
+          "56–59",
+          "55",
+          "90",
+          "35"
+        ]
+      ]
+    }
   },
   {
     "id": "girls-chan-vay-chu-a-mau-kem-toi-gian",
@@ -162,10 +768,60 @@
     "category": "Girls",
     "subcategory": "Skirts",
     "image": "/products/GIRL/Skirts/Chân váy chữ A màu kem tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A minimal cream A-line skirt made from cotton twill, with a gently flared shape.",
     "spriteColumn": 1,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton twill",
+    "colors": [
+      "Cream",
+      "Pastel pink",
+      "Navy"
+    ],
+    "fit": "A-line · gently flared",
+    "sizes": [
+      "110",
+      "120",
+      "130"
+    ],
+    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
+    "sizeGuide": {
+      "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
+      "columns": [
+        "Size",
+        "Height range",
+        "Body waist",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "110",
+          "105–114",
+          "52–54",
+          "50",
+          "82",
+          "31"
+        ],
+        [
+          "120",
+          "115–124",
+          "54–56",
+          "52",
+          "86",
+          "33"
+        ],
+        [
+          "130",
+          "125–134",
+          "56–59",
+          "55",
+          "90",
+          "35"
+        ]
+      ]
+    }
   },
   {
     "id": "men-quan-cargo-nau-phong-cach-tien-dung",
@@ -174,10 +830,59 @@
     "category": "Men",
     "subcategory": "Bottoms",
     "image": "/products/MAN/Pants/Quần cargo nâu phong cách tiện dụng.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "Regular-fit cotton twill cargo trousers with belt loops, front slanted pockets and back welt-pocket detailing. The straight legs pair easily with a polo for casual outings or a shirt for a more polished look.",
     "spriteColumn": 2,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton twill",
+    "colors": [
+      "Brown"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price": 680000,
+    "currency": "VND",
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body waist",
+        "Body hips",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "S",
+          "72–79",
+          "88–95",
+          "81",
+          "101",
+          "99"
+        ],
+        [
+          "M",
+          "80–87",
+          "96–103",
+          "89",
+          "109",
+          "101"
+        ],
+        [
+          "L",
+          "88–95",
+          "104–111",
+          "97",
+          "117",
+          "103"
+        ]
+      ]
+    }
   },
   {
     "id": "men-quan-jean-en-ong-rong-toi-gian",
@@ -186,10 +891,59 @@
     "category": "Men",
     "subcategory": "Bottoms",
     "image": "/products/MAN/Pants/Quần jean đen ống rộng tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "Regular-fit premium denim jeans with a classic five-pocket design and visible topstitching. The leg shape stays neat toward the hem, making them easy to pair with a polo or an untucked shirt for school and casual outings.",
     "spriteColumn": 3,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Premium denim",
+    "colors": [
+      "Charcoal"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price": 650000,
+    "currency": "VND",
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body waist",
+        "Body hips",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "S",
+          "72–79",
+          "88–95",
+          "81",
+          "100",
+          "98"
+        ],
+        [
+          "M",
+          "80–87",
+          "96–103",
+          "89",
+          "108",
+          "100"
+        ],
+        [
+          "L",
+          "88–95",
+          "104–111",
+          "97",
+          "116",
+          "102"
+        ]
+      ]
+    }
   },
   {
     "id": "men-quan-tay-kem-toi-gian",
@@ -198,10 +952,59 @@
     "category": "Men",
     "subcategory": "Bottoms",
     "image": "/products/MAN/Pants/Quần tây kem tối giản.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "Minimal regular-fit cotton twill trousers with a clean design and visible topstitching. The straight legs pair easily with a polo or an untucked shirt for school and casual outings.",
     "spriteColumn": 4,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton twill",
+    "colors": [
+      "Off-white"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price": 620000,
+    "currency": "VND",
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body waist",
+        "Body hips",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "S",
+          "72–79",
+          "88–95",
+          "81",
+          "100",
+          "98"
+        ],
+        [
+          "M",
+          "80–87",
+          "96–103",
+          "89",
+          "108",
+          "100"
+        ],
+        [
+          "L",
+          "88–95",
+          "104–111",
+          "97",
+          "116",
+          "102"
+        ]
+      ]
+    }
   },
   {
     "id": "men-ao-polo-kem-co-nau-thanh-lich",
@@ -210,10 +1013,55 @@
     "category": "Men",
     "subcategory": "Tops",
     "image": "/products/MAN/Shirt/Áo polo kem cổ nâu thanh lịch.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A regular-fit short-sleeved polo made from cotton piqué, with a pointed collar and three-button placket. The contrasting collar adds a subtle accent and pairs easily with cotton twill trousers or jeans.",
     "spriteColumn": 5,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton piqué",
+    "colors": [
+      "Cream with brown collar"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price": 590000,
+    "currency": "VND",
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "86–93",
+          "99",
+          "66",
+          "21"
+        ],
+        [
+          "M",
+          "94–101",
+          "107",
+          "68",
+          "22"
+        ],
+        [
+          "L",
+          "102–109",
+          "115",
+          "70",
+          "23"
+        ]
+      ]
+    }
   },
   {
     "id": "men-ao-polo-trang-co-xanh-soc-kem",
@@ -222,10 +1070,56 @@
     "category": "Men",
     "subcategory": "Tops",
     "image": "/products/MAN/Shirt/Áo polo trắng cổ xanh sọc kem.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A regular-fit short-sleeved polo made from cotton piqué, with a pointed collar and one-button placket. Contrast collar detailing adds a distinctive accent and pairs easily with cotton twill trousers or jeans.",
     "spriteColumn": 0,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Cotton piqué",
+    "colors": [
+      "White with black collar"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price": 580000,
+    "currency": "VND",
+    "colorNote": "The workbook lists the sample colour as white with a black collar, while the existing product name refers to navy and cream trim. Please confirm the final collar colour before launch.",
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "86–93",
+          "99",
+          "66",
+          "21"
+        ],
+        [
+          "M",
+          "94–101",
+          "107",
+          "68",
+          "22"
+        ],
+        [
+          "L",
+          "102–109",
+          "115",
+          "70",
+          "23"
+        ]
+      ]
+    }
   },
   {
     "id": "men-ao-so-mi-xanh-navy-co-nhon",
@@ -234,10 +1128,55 @@
     "category": "Men",
     "subcategory": "Tops",
     "image": "/products/MAN/Shirt/Áo sơ mi xanh navy cổ nhọn.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A long-sleeved shirt with a pointed collar, front button fastening, buttoned cuffs and a curved hem. Its regular fit can be tucked into cotton twill trousers for a presentation or worn untucked over jeans for casual outings.",
     "spriteColumn": 1,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "material": "Premium Kate fabric",
+    "colors": [
+      "Navy"
+    ],
+    "fit": "Regular fit",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "price": 600000,
+    "currency": "VND",
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "86–93",
+          "101",
+          "69",
+          "59"
+        ],
+        [
+          "M",
+          "94–101",
+          "109",
+          "71",
+          "61"
+        ],
+        [
+          "L",
+          "102–109",
+          "117",
+          "73",
+          "63"
+        ]
+      ]
+    }
   },
   {
     "id": "women-ao-blouse-trang-co-tre-ke-soc-pinstripe",
@@ -294,10 +1233,57 @@
     "category": "Women",
     "subcategory": "Skirts",
     "image": "/products/WOMAN/Shirt/Skirts/CHÂN VÁY CHỮ A.png",
-    "description": "A soft blush-pink satin skirt with a refined pleated A-line silhouette.",
+    "description": "A long A-line skirt with front pleats, a flat waistband and a centre-back zipper. The skirt gradually flares toward the hem for fluid movement. Pair it with a tucked-in blouse for workdays or graduation photos.",
     "price": 580000,
     "currency": "VND",
-    "status": "coming_soon"
+    "status": "coming_soon",
+    "material": "Heavy fluid silk",
+    "colors": [
+      "Petal pink"
+    ],
+    "fit": "A-line · gently flared",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body waist",
+        "Body hips",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "S",
+          "60–65",
+          "86–91",
+          "67",
+          "98",
+          "78"
+        ],
+        [
+          "M",
+          "66–71",
+          "92–97",
+          "73",
+          "104",
+          "80"
+        ],
+        [
+          "L",
+          "72–77",
+          "98–103",
+          "79",
+          "110",
+          "82"
+        ]
+      ]
+    }
   },
   {
     "id": "women-dusty-blue-satin-pencil-skirt",
@@ -306,10 +1292,57 @@
     "category": "Women",
     "subcategory": "Skirts",
     "image": "/products/WOMAN/Shirt/Skirts/CHÂN VÁY BÚT CHÌ.png",
-    "description": "A dusty-blue satin pencil skirt with a clean, elegant silhouette.",
+    "description": "A long pencil skirt that gently follows the hips, with an overlapping front panel. A back zipper and back slit keep the silhouette neat and allow easier movement. Pair it with a silk blouse for occasions that call for a polished outfit.",
     "price": 600000,
     "currency": "VND",
-    "status": "coming_soon"
+    "status": "coming_soon",
+    "material": "Structured premium silk",
+    "colors": [
+      "Mist blue"
+    ],
+    "fit": "Pencil fit · gently fitted at the hips",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body waist",
+        "Body hips",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "S",
+          "60–65",
+          "86–91",
+          "67",
+          "95",
+          "75"
+        ],
+        [
+          "M",
+          "66–71",
+          "92–97",
+          "73",
+          "101",
+          "77"
+        ],
+        [
+          "L",
+          "72–77",
+          "98–103",
+          "79",
+          "107",
+          "79"
+        ]
+      ]
+    }
   },
   {
     "id": "women-ivory-silk-bow-blouse",
@@ -318,10 +1351,53 @@
     "category": "Women",
     "subcategory": "Tops",
     "image": "/products/WOMAN/Shirt/SƠ MI.jpg",
-    "description": "An ivory silk blouse finished with a soft pink neck bow.",
+    "description": "A lightly relaxed silk blouse with an asymmetrically tied neck bow, softly gathered shoulders, long sleeves with buttoned cuffs and a curved hem. Tuck it into wide-leg tailored trousers or a pencil skirt for presentations and workdays.",
     "price": 620000,
     "currency": "VND",
-    "status": "coming_soon"
+    "status": "coming_soon",
+    "material": "100% premium silk",
+    "colors": [
+      "Ivory with blush-pink bow"
+    ],
+    "fit": "Slightly relaxed fit",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "78–84",
+          "94",
+          "60",
+          "57"
+        ],
+        [
+          "M",
+          "85–90",
+          "100",
+          "62",
+          "58"
+        ],
+        [
+          "L",
+          "91–96",
+          "106",
+          "64",
+          "59"
+        ]
+      ]
+    }
   },
   {
     "id": "women-cream-tailored-wide-leg-trousers",
@@ -330,9 +1406,56 @@
     "category": "Women",
     "subcategory": "Bottoms",
     "image": "/products/WOMAN/Shirt/Pants.jpg",
-    "description": "Cream tailored wide-leg trousers with a clean, timeless finish.",
+    "description": "High-waisted tailored trousers with front pleats, belt loops and wide straight legs. A buttoned welt-pocket detail sits at the back. Style them with the bow blouse for a polished office or presentation look.",
     "price": 650000,
     "currency": "VND",
-    "status": "coming_soon"
+    "status": "coming_soon",
+    "material": "Premium suiting fabric · fibre composition not specified",
+    "colors": [
+      "Milky cream"
+    ],
+    "fit": "High-waisted · wide-leg",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
+      "columns": [
+        "Size",
+        "Body waist",
+        "Body hips",
+        "Garment waist",
+        "Garment hip",
+        "Garment length"
+      ],
+      "rows": [
+        [
+          "S",
+          "60–65",
+          "86–91",
+          "67",
+          "98",
+          "100"
+        ],
+        [
+          "M",
+          "66–71",
+          "92–97",
+          "73",
+          "104",
+          "102"
+        ],
+        [
+          "L",
+          "72–77",
+          "98–103",
+          "79",
+          "110",
+          "104"
+        ]
+      ]
+    }
   }
 ]
