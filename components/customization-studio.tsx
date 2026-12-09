@@ -427,9 +427,9 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
       const decalSize = new THREE.Vector3(
         modelMaxDimension * 0.42 * scale,
         modelMaxDimension * 0.14 * scale,
-        // Keep the projection shallow so it cannot capture the opposite fabric layer
-        // or stretch across deep folds when the shirt is viewed from the back.
-        modelMaxDimension * 0.025
+        // Give the projection enough depth to reach fabric across pronounced folds.
+        // Back-facing triangles are filtered below, so the opposite side stays excluded.
+        modelMaxDimension * 0.06
       );
 
       let projectedGeometry: THREE.BufferGeometry;
@@ -457,6 +457,8 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
         const edgeB = new THREE.Vector3();
         const faceNormal = new THREE.Vector3();
         const averageNormal = new THREE.Vector3();
+        const liftedVertex = new THREE.Vector3();
+        const surfaceLift = modelMaxDimension * 0.004;
         for (let i = 0; i + 2 < projectedPositions.count; i += 3) {
           a.fromBufferAttribute(projectedPositions, i);
           b.fromBufferAttribute(projectedPositions, i + 1);
@@ -465,8 +467,9 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
           edgeB.subVectors(c, a);
           faceNormal.cross(edgeB).normalize();
 
-          // Remove back-facing/side-fold triangles and near-zero fragments.
-          if (faceNormal.lengthSq() < 0.5 || faceNormal.dot(worldNormal) < 0.45) continue;
+          // Keep front-facing fold surfaces, including steep folds. The old 0.45
+          // cutoff removed valid parts of letters whenever the fabric curved sharply.
+          if (faceNormal.lengthSq() < 0.5 || faceNormal.dot(worldNormal) < 0.06) continue;
 
           if (projectedNormals) {
             averageNormal.set(0, 0, 0)
@@ -474,15 +477,15 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
               .add(b.fromBufferAttribute(projectedNormals, i + 1))
               .add(c.fromBufferAttribute(projectedNormals, i + 2))
               .normalize();
-            if (averageNormal.lengthSq() > 0 && averageNormal.dot(worldNormal) < 0.35) continue;
+            if (averageNormal.lengthSq() > 0 && averageNormal.dot(worldNormal) < 0.06) continue;
           }
 
           for (let vertexIndex = i; vertexIndex < i + 3; vertexIndex++) {
-            keptPositions.push(
-              projectedPositions.getX(vertexIndex),
-              projectedPositions.getY(vertexIndex),
-              projectedPositions.getZ(vertexIndex)
-            );
+            // Lift every decal triangle slightly along its own surface normal.
+            // This prevents the letters from intersecting the cloth on raised folds.
+            liftedVertex.fromBufferAttribute(projectedPositions, vertexIndex)
+              .addScaledVector(faceNormal, surfaceLift);
+            keptPositions.push(liftedVertex.x, liftedVertex.y, liftedVertex.z);
             if (projectedUvs) {
               keptUvs.push(projectedUvs.getX(vertexIndex), projectedUvs.getY(vertexIndex));
             }
@@ -560,9 +563,11 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
       map: textCanvasTexture,
       transparent: true,
       alphaTest: 0.015,
-      depthTest: true,
+      // The decal is already clipped to front-facing garment triangles. Disable
+      // depth testing so nearer wrinkle peaks cannot hide parts of the lettering.
+      depthTest: false,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
       polygonOffset: true,
       polygonOffsetFactor: -4
     });
