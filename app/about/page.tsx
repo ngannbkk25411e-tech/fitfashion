@@ -91,10 +91,10 @@ export default function About() {
         <div className="story-clean-preview-content">
           <div className="story-clean-preview-images">
             <div className="story-clean-preview-image story-clean-preview-image-one">
-              <Image src="/products/Minimalistische Modeausstellung im Pastellblau.png" alt="Navy and cream outfit inspiration" fill sizes="(max-width: 760px) 80vw, 26vw"/>
+              <Image src="/products/7b6d9adb-f648-4afa-805c-1acf2f1e35cd.png" alt="Male full-body fitting mannequin" fill sizes="(max-width: 760px) 80vw, 26vw"/>
             </div>
             <div className="story-clean-preview-image story-clean-preview-image-two">
-              <Image src="/products/Thời trang xuân pastel thanh lịch.png" alt="Pastel spring blouse and skirt outfit inspiration" fill sizes="(max-width: 760px) 80vw, 26vw"/>
+              <Image src="/products/6e0759bc-8d3e-496d-9f46-e528d8402728.png" alt="Female full-body fitting mannequin" fill sizes="(max-width: 760px) 80vw, 26vw"/>
             </div>
           </div>
           <div className="story-clean-size-panel">
