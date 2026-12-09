@@ -20,10 +20,10 @@ export default function About() {
         </div>
         <div className="story-clean-hero-visual">
           <div className="story-clean-image story-clean-image-main">
-            <Image src="/products/Pastel Teddy Bear Outfit Display.png" alt="Pastel green and beige outfit inspiration" fill priority sizes="(max-width: 760px) 90vw, 42vw"/>
+            <Image src="/products/Minimalistische Modeausstellung im Pastellblau.png" alt="Navy overshirt and cream trousers outfit display" fill priority sizes="(max-width: 760px) 90vw, 42vw"/>
           </div>
           <div className="story-clean-image story-clean-image-secondary">
-            <Image src="/products/Thời trang pastel đáng yêu cho bé gái.png" alt="Pink and cream outfit inspiration" fill sizes="(max-width: 760px) 44vw, 20vw"/>
+            <Image src="/products/Thời trang xuân pastel thanh lịch.png" alt="Elegant pastel blouse and skirt outfit with a pink handbag" fill sizes="(max-width: 760px) 44vw, 20vw"/>
           </div>
           <div className="story-clean-visual-caption"><Sparkles size={14}/> Your style, your way</div>
         </div>
@@ -91,10 +91,10 @@ export default function About() {
         <div className="story-clean-preview-content">
           <div className="story-clean-preview-images">
             <div className="story-clean-preview-image story-clean-preview-image-one">
-              <Image src="/products/Pastel Teddy Bear Outfit Display.png" alt="Pastel green outfit with beige trousers" fill sizes="(max-width: 760px) 80vw, 26vw"/>
+              <Image src="/products/Minimalistische Modeausstellung im Pastellblau.png" alt="Navy and cream outfit inspiration" fill sizes="(max-width: 760px) 80vw, 26vw"/>
             </div>
             <div className="story-clean-preview-image story-clean-preview-image-two">
-              <Image src="/products/Thời trang pastel đáng yêu cho bé gái.png" alt="Pink outfit with cream cardigan" fill sizes="(max-width: 760px) 80vw, 26vw"/>
+              <Image src="/products/Thời trang xuân pastel thanh lịch.png" alt="Pastel spring blouse and skirt outfit inspiration" fill sizes="(max-width: 760px) 80vw, 26vw"/>
             </div>
           </div>
           <div className="story-clean-size-panel">
