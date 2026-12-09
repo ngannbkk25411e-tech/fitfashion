@@ -12,7 +12,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton twill",
     "colors": [
-      "Charcoal"
+      "Navy"
     ],
     "fit": "Wide-leg",
     "sizes": [
@@ -20,7 +20,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook's colour field describes this item as charcoal, although the product name says Navy. Please confirm the final colour before launch.",
     "sizeGuide": {
       "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
       "columns": [
@@ -80,7 +79,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
     "sizeGuide": {
       "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
       "columns": [
@@ -136,7 +134,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
     "sizeGuide": {
       "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
       "columns": [
@@ -184,8 +181,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton jersey",
     "colors": [
-      "White with red trim",
-      "White with blue trim"
+      "White with red trim"
     ],
     "fit": "Regular fit",
     "sizes": [
@@ -193,7 +189,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
     "sizeGuide": {
       "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
       "columns": [
@@ -241,8 +236,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton jersey",
     "colors": [
-      "White with blue trim",
-      "White with red trim"
+      "White with blue trim"
     ],
     "fit": "Regular fit",
     "sizes": [
@@ -250,7 +244,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook includes image-sample colours and proposed colour directions. Proposed options are not confirmed production variants.",
     "sizeGuide": {
       "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
       "columns": [
@@ -298,9 +291,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Soft cotton-polyester woven fabric",
     "colors": [
-      "Pastel pink",
-      "Milky cream",
-      "Lavender"
+      "Pastel pink"
     ],
     "fit": "Bubble fit",
     "sizes": [
@@ -308,7 +299,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -356,9 +346,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton twill",
     "colors": [
-      "Pastel pink",
-      "Milky cream",
-      "Navy"
+      "Pastel pink"
     ],
     "fit": "Wide-leg",
     "sizes": [
@@ -366,7 +354,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -418,9 +405,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton twill",
     "colors": [
-      "Cream",
-      "Pastel pink",
-      "Navy"
+      "Cream"
     ],
     "fit": "Wide-leg",
     "sizes": [
@@ -428,7 +413,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -480,9 +464,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton poplin",
     "colors": [
-      "Pastel pink",
-      "White",
-      "Milky cream"
+      "Pastel pink"
     ],
     "fit": "Regular fit · lightly relaxed shape",
     "sizes": [
@@ -490,7 +472,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -538,9 +519,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton poplin",
     "colors": [
-      "White",
-      "Pastel pink",
-      "Light blue"
+      "White"
     ],
     "fit": "Regular fit",
     "sizes": [
@@ -548,7 +527,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -596,9 +574,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton poplin",
     "colors": [
-      "White",
-      "Pastel pink",
-      "Milky cream"
+      "White"
     ],
     "fit": "Regular fit · lightly relaxed shape",
     "sizes": [
@@ -606,7 +582,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -654,9 +629,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton poplin with lace",
     "colors": [
-      "White",
-      "Milky cream",
-      "Blush pink"
+      "White"
     ],
     "fit": "Regular fit · peplum silhouette",
     "sizes": [
@@ -664,7 +637,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -712,9 +684,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton twill",
     "colors": [
-      "Pastel pink",
-      "Milky cream",
-      "Lavender"
+      "Pastel pink"
     ],
     "fit": "A-line · gently flared",
     "sizes": [
@@ -722,7 +692,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -774,9 +743,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton twill",
     "colors": [
-      "Cream",
-      "Pastel pink",
-      "Navy"
+      "Cream"
     ],
     "fit": "A-line · gently flared",
     "sizes": [
@@ -784,7 +751,6 @@
       "120",
       "130"
     ],
-    "colorNote": "The workbook lists these as colour reference options. Actual fabric shades may vary.",
     "sizeGuide": {
       "note": "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.",
       "columns": [
@@ -897,7 +863,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Premium denim",
     "colors": [
-      "Charcoal"
+      "Black"
     ],
     "fit": "Regular fit",
     "sizes": [
@@ -1076,7 +1042,7 @@
     "spriteBackgroundSize": "600% 200%",
     "material": "Cotton piqué",
     "colors": [
-      "White with black collar"
+      "White with navy and cream trim"
     ],
     "fit": "Regular fit",
     "sizes": [
@@ -1086,7 +1052,6 @@
     ],
     "price": 580000,
     "currency": "VND",
-    "colorNote": "The workbook lists the sample colour as white with a black collar, while the existing product name refers to navy and cream trim. Please confirm the final collar colour before launch.",
     "sizeGuide": {
       "note": "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.",
       "columns": [
@@ -1185,10 +1150,53 @@
     "category": "Women",
     "subcategory": "Tops",
     "image": "/products/WOMAN/Shirt/Áo blouse trắng cổ trễ kẻ sọc pinstripe.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A white blouse with a fine pinstripe pattern and an off-shoulder neckline. The clean stripe detail keeps the look polished, while the open neckline adds a softer, feminine touch. Pair it with tailored trousers or an A-line skirt for a smart-casual outfit.",
     "spriteColumn": 4,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "colors": [
+      "White with pinstripes"
+    ],
+    "material": "Not specified in the product data",
+    "fit": "Off-shoulder silhouette",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Shared Women's tops reference chart, based on the size guide supplied for another Women's blouse. The same chart is used here because item-specific measurements were not provided. Measurements are in centimetres; please confirm the fit against the finished garment before production.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "78–84",
+          94,
+          60,
+          57
+        ],
+        [
+          "M",
+          "85–90",
+          100,
+          62,
+          58
+        ],
+        [
+          "L",
+          "91–96",
+          106,
+          64,
+          59
+        ]
+      ]
+    }
   },
   {
     "id": "women-ao-blouse-xanh-pastel-co-gap-rong",
@@ -1197,10 +1205,53 @@
     "category": "Women",
     "subcategory": "Tops",
     "image": "/products/WOMAN/Shirt/Áo blouse xanh pastel cổ gập rộng.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A pastel blue blouse with a broad folded collar that frames the neckline and gives the design a fresh, polished look. Pair it with cream tailored trousers or a simple skirt for an easy smart-casual outfit.",
     "spriteColumn": 5,
     "spriteRow": 1,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "colors": [
+      "Pastel blue"
+    ],
+    "material": "Not specified in the product data",
+    "fit": "Wide-collar silhouette",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Shared Women's tops reference chart, based on the size guide supplied for another Women's blouse. The same chart is used here because item-specific measurements were not provided. Measurements are in centimetres; please confirm the fit against the finished garment before production.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "78–84",
+          94,
+          60,
+          57
+        ],
+        [
+          "M",
+          "85–90",
+          100,
+          62,
+          58
+        ],
+        [
+          "L",
+          "91–96",
+          106,
+          64,
+          59
+        ]
+      ]
+    }
   },
   {
     "id": "women-ao-so-mi-trang-phoi-corset-en-om-eo",
@@ -1209,10 +1260,53 @@
     "category": "Women",
     "subcategory": "Tops",
     "image": "/products/WOMAN/Shirt/Áo sơ mi trắng phối corset đen ôm eo.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A white shirt with a contrasting black corset-style waist detail that creates a more defined silhouette. The monochrome contrast gives the classic shirt a structured, statement-making look. Pair it with tailored trousers or a sleek skirt.",
     "spriteColumn": 0,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "colors": [
+      "White with black corset detail"
+    ],
+    "material": "Not specified in the product data",
+    "fit": "Corset-waist detail",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Shared Women's tops reference chart, based on the size guide supplied for another Women's blouse. The same chart is used here because item-specific measurements were not provided. Measurements are in centimetres; please confirm the fit against the finished garment before production.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "78–84",
+          94,
+          60,
+          57
+        ],
+        [
+          "M",
+          "85–90",
+          100,
+          62,
+          58
+        ],
+        [
+          "L",
+          "91–96",
+          106,
+          64,
+          59
+        ]
+      ]
+    }
   },
   {
     "id": "women-ao-so-mi-trang-voi-than-corset-burgundy",
@@ -1221,10 +1315,53 @@
     "category": "Women",
     "subcategory": "Tops",
     "image": "/products/WOMAN/Shirt/Áo sơ mi trắng với thân corset burgundy.png",
-    "description": "A refined Fitfashion piece selected for everyday style.",
+    "description": "A white shirt with a contrasting burgundy corset-style waist detail for a defined silhouette and a rich colour accent. Style it with cream or dark tailored bottoms for a polished, occasion-ready outfit.",
     "spriteColumn": 1,
     "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%"
+    "spriteBackgroundSize": "600% 200%",
+    "colors": [
+      "White with burgundy corset detail"
+    ],
+    "material": "Not specified in the product data",
+    "fit": "Corset-waist detail",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "sizeGuide": {
+      "note": "Shared Women's tops reference chart, based on the size guide supplied for another Women's blouse. The same chart is used here because item-specific measurements were not provided. Measurements are in centimetres; please confirm the fit against the finished garment before production.",
+      "columns": [
+        "Size",
+        "Body bust",
+        "Garment bust",
+        "Garment length",
+        "Sleeve length"
+      ],
+      "rows": [
+        [
+          "S",
+          "78–84",
+          94,
+          60,
+          57
+        ],
+        [
+          "M",
+          "85–90",
+          100,
+          62,
+          58
+        ],
+        [
+          "L",
+          "91–96",
+          106,
+          64,
+          59
+        ]
+      ]
+    }
   },
   {
     "id": "women-silky-blush-pink-pleated-skirt",
