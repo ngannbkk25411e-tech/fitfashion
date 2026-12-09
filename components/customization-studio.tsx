@@ -247,7 +247,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     let disposed = false;
     let garmentRoot: THREE.Object3D | null = null;
     let modelMaxDimension = 1;
-    let textDecal: THREE.Mesh | null = null;
+    let textDecal: THREE.Group | null = null;
     let textCanvasTexture: THREE.CanvasTexture | null = null;
     let textMaterial: THREE.MeshBasicMaterial | null = null;
     let activeConfig = config;
@@ -273,7 +273,10 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
       materialsRef.current = [];
       if (textDecal) {
         scene.remove(textDecal);
-        textDecal.geometry.dispose();
+        textDecal.traverse((object) => {
+          const decalMesh = object as THREE.Mesh;
+          if (decalMesh.isMesh) decalMesh.geometry.dispose();
+        });
         textDecal = null;
       }
       textMaterial?.dispose();
@@ -381,7 +384,10 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
     const removeTextDecal = () => {
       if (!textDecal) return;
       scene.remove(textDecal);
-      textDecal.geometry.dispose();
+      textDecal.traverse((object) => {
+        const decalMesh = object as THREE.Mesh;
+        if (decalMesh.isMesh) decalMesh.geometry.dispose();
+      });
       textDecal = null;
     };
 
@@ -432,22 +438,42 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
         modelMaxDimension * 0.06
       );
 
-      let projectedGeometry: THREE.BufferGeometry;
-      try {
-        projectedGeometry = new DecalGeometry(mesh, position, orientation, decalSize);
-      } catch (error) {
-        console.warn('Could not place text decal on this garment face:', error);
+      // A garment can be split into multiple GLB meshes/panels. Projecting only
+      // onto the mesh under the pointer clips the outer letters at panel seams.
+      // Project the same complete text texture onto every garment mesh, then
+      // render the resulting decals as one always-visible overlay group.
+      const nextDecal = new THREE.Group();
+      let projectedMeshCount = 0;
+      garmentRoot.traverse((object) => {
+        const garmentMesh = object as THREE.Mesh;
+        if (!garmentMesh.isMesh || !garmentMesh.geometry) return;
+        try {
+          const projectedGeometry = new DecalGeometry(
+            garmentMesh,
+            position,
+            orientation,
+            decalSize
+          );
+          if (!projectedGeometry.getAttribute('position')?.count) {
+            projectedGeometry.dispose();
+            return;
+          }
+          const decalMesh = new THREE.Mesh(projectedGeometry, textMaterial);
+          decalMesh.renderOrder = 1000 + projectedMeshCount;
+          decalMesh.frustumCulled = false;
+          nextDecal.add(decalMesh);
+          projectedMeshCount += 1;
+        } catch (error) {
+          console.warn('Could not project text onto one garment mesh:', error);
+        }
+      });
+
+      if (!projectedMeshCount) {
+        nextDecal.clear();
         return false;
       }
-
-      // Keep the complete projected decal geometry. Do not discard steep or
-      // reversed-winding fold triangles: those are precisely the regions that
-      // were cutting through the lettering. The decal is rendered above the cloth.
-      const nextDecal = new THREE.Mesh(projectedGeometry, textMaterial);
-      nextDecal.renderOrder = 1000;
-      nextDecal.frustumCulled = false;
-      scene.add(nextDecal);
       removeTextDecal();
+      scene.add(nextDecal);
       textDecal = nextDecal;
 
       lastTextScreenPosition = {
