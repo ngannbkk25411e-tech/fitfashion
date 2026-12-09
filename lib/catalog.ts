@@ -9,12 +9,13 @@ const categoryNames: Record<string, ProductCategory> = {
   boys: 'Boys',
 };
 
+const fallbackBySlug = new Map(fallbackProducts.map((product) => [product.slug, product]));
+
 export async function getProducts(): Promise<Product[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  // Keep the existing JSON catalogue as a safe fallback for local setups
-  // that have not configured Supabase yet.
+  // Keep the JSON catalogue as a safe fallback when Supabase is not configured.
   if (!url || !publishableKey) return fallbackProducts;
 
   const supabase = createClient<Database>(url, publishableKey, {
@@ -32,18 +33,23 @@ export async function getProducts(): Promise<Product[]> {
     return fallbackProducts;
   }
 
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    category: categoryNames[row.category_slug] ?? 'Women',
-    subcategory: row.subcategory,
-    image: row.image_path,
-    description: row.description,
-    price: row.price,
-    currency: row.currency,
-    status: row.status,
-  }));
+  return (data ?? []).map((row) => {
+    const localDetails = fallbackBySlug.get(row.slug);
+    return {
+      ...localDetails,
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      category: categoryNames[row.category_slug] ?? 'Women',
+      subcategory: row.subcategory,
+      image: row.image_path,
+      // Prefer the spreadsheet-backed local product copy and specifications.
+      description: localDetails?.description ?? row.description,
+      price: localDetails?.price ?? row.price,
+      currency: localDetails?.currency ?? row.currency,
+      status: localDetails?.status ?? row.status,
+    };
+  });
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
