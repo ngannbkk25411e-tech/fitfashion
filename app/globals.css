@@ -2077,3 +2077,19 @@ main.story-clean .story-clean-mission p {
     min-height: 360px !important;
   }
 }
+
+
+/* Precisely centre the plus sign inside the custom colour-picker circle */
+.custom-picker-label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+.custom-picker-label span {
+  display: block;
+  line-height: 1 !important;
+  transform: translateY(-1px);
+  pointer-events: none;
+}
