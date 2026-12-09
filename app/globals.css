@@ -2025,3 +2025,38 @@ main.story-clean .story-clean-mission p {
     height: 56px !important;
   }
 }
+
+
+/* Reduce the header logo by a further 20% */
+@media (min-width: 1101px) {
+  .header-inner {
+    grid-template-columns: 232px minmax(0, 1fr) 150px !important;
+  }
+  .site-header .brand {
+    width: 232px !important;
+    min-width: 0 !important;
+  }
+  .site-header .brand-logo {
+    width: 224px !important;
+    height: 64px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .site-header .brand {
+    width: 208px !important;
+  }
+  .site-header .brand-logo {
+    width: 200px !important;
+    height: 58px !important;
+  }
+}
+@media (max-width: 650px) {
+  .site-header .brand {
+    width: 160px !important;
+    flex-basis: 160px !important;
+  }
+  .site-header .brand-logo {
+    width: 156px !important;
+    height: 45px !important;
+  }
+}
