@@ -419,6 +419,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
 
     const placeTextAtPoint = (clientX: number, clientY: number) => {
       if (!garmentRoot || !textMaterial || !activeConfig.text.trim()) return false;
+      const decalMaterial = textMaterial;
       const surface = findFrontSurface(clientX, clientY);
       if (!surface) return false;
 
@@ -458,7 +459,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
             projectedGeometry.dispose();
             return;
           }
-          const decalMesh = new THREE.Mesh(projectedGeometry, textMaterial);
+          const decalMesh = new THREE.Mesh(projectedGeometry, decalMaterial);
           decalMesh.renderOrder = 1000 + projectedMeshCount;
           decalMesh.frustumCulled = false;
           nextDecal.add(decalMesh);
