@@ -177,11 +177,10 @@ export function VirtualTryOnStudio() {
         const normaliseScale = 2.2 / Math.max(rawBodySize.y, 0.001);
         mannequin.scale.setScalar(normaliseScale);
 
-        // The supplied female mannequin GLBs face local -X, while the viewer
-        // camera and garment placement use +Z as the front direction.
-        // Rotate the mannequin before measuring it so bodySize.x is the
-        // shoulder width (not body depth) and garment placement stays aligned.
-        mannequin.rotation.y = Math.PI / 2;
+        // The supplied female mannequin GLBs are already authored with
+        // shoulder width on local X and the front facing +Z. Keep this source
+        // orientation so the garment fitting dimensions and front offset use
+        // the same coordinate frame as the mannequin.
         mannequin.updateMatrixWorld(true);
 
         const firstBodyBox = new THREE.Box3().setFromObject(mannequin);
