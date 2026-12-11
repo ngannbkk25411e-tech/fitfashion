@@ -29,6 +29,7 @@ type ViewerControls = {
   maxDistance: number;
   maxPolarAngle: number;
   target: import("three").Vector3;
+  saveState: () => void;
 };
 
 type ViewerScene = {
@@ -37,6 +38,8 @@ type ViewerScene = {
   renderer: import("three").WebGLRenderer;
   controls: ViewerControls;
   avatarRoot: import("three").Group;
+  bodyCenter: import("three").Vector3;
+  bodySize: import("three").Vector3;
 };
 
 type PredictionStatus = "starting" | "processing" | "succeeded" | "failed" | "canceled";
@@ -165,7 +168,7 @@ export function VirtualTryOnStudio() {
         scene = new THREE.Scene();
         scene.background = new THREE.Color("#f7efed");
         const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-        camera.position.set(0, 1.15, 4.4);
+        camera.position.set(0, 1.1, 4.8);
 
         renderer = new THREE.WebGLRenderer({
           antialias: true,
@@ -238,6 +241,23 @@ export function VirtualTryOnStudio() {
         });
         avatarRoot.add(mannequin);
 
+        const mannequinBox = new THREE.Box3().setFromObject(mannequin);
+        const bodySize = mannequinBox.getSize(new THREE.Vector3());
+        const bodyCenter = mannequinBox.getCenter(new THREE.Vector3());
+
+        const frameMannequin = (aspect: number) => {
+          const halfFovTangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+          const distanceForHeight = bodySize.y / (2 * halfFovTangent);
+          const distanceForWidth = bodySize.x / (2 * halfFovTangent * Math.max(aspect, 0.1));
+          const distance = Math.max(distanceForHeight, distanceForWidth) * 1.2;
+
+          camera.position.set(bodyCenter.x, bodyCenter.y, bodyCenter.z + distance);
+          camera.lookAt(bodyCenter);
+          controls!.target.copy(bodyCenter);
+          controls!.update();
+          controls!.saveState();
+        };
+
         const resize = () => {
           if (!renderer) return;
           const width = Math.max(host.clientWidth, 320);
@@ -245,12 +265,21 @@ export function VirtualTryOnStudio() {
           renderer.setSize(width, height, false);
           camera.aspect = width / height;
           camera.updateProjectionMatrix();
+          frameMannequin(camera.aspect);
         };
         resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(host);
         resize();
 
-        sceneStateRef.current = { scene, camera, renderer, controls, avatarRoot };
+        sceneStateRef.current = {
+          scene,
+          camera,
+          renderer,
+          controls,
+          avatarRoot,
+          bodyCenter: bodyCenter.clone(),
+          bodySize: bodySize.clone(),
+        };
         setViewerReady(true);
 
         const render = () => {
@@ -299,49 +328,56 @@ export function VirtualTryOnStudio() {
     const currentScene = sceneStateRef.current;
     if (!currentScene) throw new Error("Mannequin 3D chưa sẵn sàng.");
 
-    // Always send a front-facing, full-body view to IDM-VTON.
+    // Always capture a straight-on, full-body portrait. Do not use controls.reset()
+    // here: OrbitControls' saved target can be the scene origin, which tilts the
+    // camera down and crops the head/feet for this mannequin.
     autoRotateRef.current = false;
     setAutoRotate(false);
     currentScene.avatarRoot.rotation.set(0, 0, 0);
-    currentScene.controls.reset();
-    currentScene.controls.update();
-    currentScene.renderer.render(currentScene.scene, currentScene.camera);
-    await waitForAnimationFrame();
-    await waitForAnimationFrame();
-    currentScene.renderer.render(currentScene.scene, currentScene.camera);
 
-    const webglCanvas = currentScene.renderer.domElement;
+    const host = canvasHostRef.current;
+    const originalWidth = Math.max(host?.clientWidth ?? 320, 320);
+    const originalHeight = Math.max(host?.clientHeight ?? 440, 440);
+    const renderer = currentScene.renderer;
+    const camera = currentScene.camera;
+
+    const frameAtAspect = (aspect: number) => {
+      const halfFovTangent = Math.tan((camera.fov * Math.PI) / 360);
+      const distanceForHeight = currentScene.bodySize.y / (2 * halfFovTangent);
+      const distanceForWidth = currentScene.bodySize.x / (2 * halfFovTangent * Math.max(aspect, 0.1));
+      const distance = Math.max(distanceForHeight, distanceForWidth) * 1.2;
+      camera.position.set(
+        currentScene.bodyCenter.x,
+        currentScene.bodyCenter.y,
+        currentScene.bodyCenter.z + distance,
+      );
+      camera.lookAt(currentScene.bodyCenter);
+      currentScene.controls.target.copy(currentScene.bodyCenter);
+      currentScene.controls.update();
+    };
+
+    // Render into a true 3:4 WebGL drawing buffer instead of cropping a
+    // landscape screenshot. This preserves the whole mannequin at model input.
+    renderer.setSize(768, 1024, false);
+    camera.aspect = 3 / 4;
+    camera.updateProjectionMatrix();
+    frameAtAspect(3 / 4);
+    renderer.render(currentScene.scene, camera);
+    await waitForAnimationFrame();
+    await waitForAnimationFrame();
+    renderer.render(currentScene.scene, camera);
+
+    const mannequinPng = renderer.domElement.toDataURL("image/png");
+
+    // Restore the on-screen viewer after capturing the portrait PNG.
+    renderer.setSize(originalWidth, originalHeight, false);
+    camera.aspect = originalWidth / originalHeight;
+    camera.updateProjectionMatrix();
+    frameAtAspect(camera.aspect);
+    renderer.render(currentScene.scene, camera);
+
     // Required 3D-to-2D capture. preserveDrawingBuffer is enabled above.
-    const mannequinPng = webglCanvas.toDataURL("image/png");
-    const sourceImage = new window.Image();
-    sourceImage.src = mannequinPng;
-    await sourceImage.decode();
-
-    // Convert the wide scene frame into a centred 3:4 full-body portrait.
-    const portraitCanvas = document.createElement("canvas");
-    portraitCanvas.width = 768;
-    portraitCanvas.height = 1024;
-    const context = portraitCanvas.getContext("2d");
-    if (!context) throw new Error("Không thể tạo ảnh đầu vào cho phòng thử đồ.");
-
-    const targetAspect = 3 / 4;
-    const sourceAspect = sourceImage.width / sourceImage.height;
-    let sx = 0;
-    let sy = 0;
-    let sw = sourceImage.width;
-    let sh = sourceImage.height;
-    if (sourceAspect > targetAspect) {
-      sw = sourceImage.height * targetAspect;
-      sx = (sourceImage.width - sw) / 2;
-    } else {
-      sh = sourceImage.width / targetAspect;
-      sy = (sourceImage.height - sh) / 2;
-    }
-
-    context.fillStyle = "#f7efed";
-    context.fillRect(0, 0, portraitCanvas.width, portraitCanvas.height);
-    context.drawImage(sourceImage, sx, sy, sw, sh, 0, 0, portraitCanvas.width, portraitCanvas.height);
-    return dataUrlToBlob(portraitCanvas.toDataURL("image/png"));
+    return dataUrlToBlob(mannequinPng);
   }
 
   async function handleTryOn() {
