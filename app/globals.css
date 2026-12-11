@@ -2792,3 +2792,24 @@ main.story-clean .story-clean-mission p {
     font-size: 11px;
   }
 }
+
+
+/* Final Support & Policies refinements */
+.policy-page .page-intro {
+  text-align: center !important;
+}
+.policy-page .page-intro h1 {
+  text-align: center;
+}
+.policy-page .page-intro p {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center;
+}
+.policy-page .page-intro .policy-intro-underline {
+  display: none !important;
+}
+.policy-bottom-ribbon,
+.policy-bottom-ribbon::after {
+  display: none !important;
+}
