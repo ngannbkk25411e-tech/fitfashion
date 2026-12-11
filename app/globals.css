@@ -2266,3 +2266,45 @@ main.story-clean .story-clean-mission p {
     font-size: 22px;
   }
 }
+
+
+/* Support & Policies page */
+.policy-page { max-width: 960px; }
+.policy-placeholder-notice { margin: -12px 0 22px; padding: 13px 17px; border: 1px solid #eadedb; border-radius: 10px; background: #fffaf7; color: #7b7472; font: 12px/1.65 Arial, sans-serif; }
+.policy-placeholder-notice strong { color: var(--navy); }
+.policy-accordion { display: grid; gap: 13px; }
+.policy-card { overflow: hidden; border: 1px solid #eee1df; border-radius: 15px; background: #fff; box-shadow: 0 7px 24px #263d5208; scroll-margin-top: 120px; }
+.policy-details { width: 100%; }
+.policy-summary { display: flex; align-items: center; gap: 16px; min-height: 86px; padding: 15px 20px; cursor: pointer; list-style: none; color: var(--navy); background: #fff; transition: background .2s ease; }
+.policy-summary::-webkit-details-marker { display: none; }
+.policy-summary:hover, .policy-details[open] > .policy-summary { background: #fff8f6; }
+.policy-icon-wrap { display: grid; place-items: center; flex: 0 0 54px; width: 54px; height: 54px; border-radius: 13px; background: #fff0ee; }
+.policy-icon-image { display: block; width: 44px; height: 44px; object-fit: contain; }
+.policy-summary-title { flex: 1; min-width: 0; font: 600 20px/1.25 'Cormorant Garamond', serif; }
+.policy-toggle { position: relative; flex: 0 0 28px; width: 28px; height: 28px; border: 1px solid #efd8d8; border-radius: 50%; }
+.policy-toggle::before, .policy-toggle::after { content: ''; position: absolute; left: 8px; top: 13px; width: 10px; height: 1.5px; background: #c67c8a; }
+.policy-toggle::after { transform: rotate(90deg); transition: transform .2s ease; }
+.policy-details[open] .policy-toggle::after { transform: rotate(0); }
+.policy-content { padding: 2px 30px 25px 90px; color: #687782; font: 13px/1.8 Arial, sans-serif; }
+.policy-content h3 { margin: 17px 0 6px; color: var(--navy); font: 600 14px/1.5 Arial, sans-serif; }
+.policy-content h3:first-child { margin-top: 5px; }
+.policy-content p { margin: 6px 0 10px; }
+.policy-content ul { margin: 6px 0 12px; padding-left: 20px; }
+.policy-content li { margin: 5px 0; padding-left: 3px; }
+.policy-content strong { color: #465b6c; }
+.policy-support-note { margin: 25px 0 0; padding: 22px 24px; border-radius: 13px; background: #f7eef0; text-align: center; color: var(--navy); }
+.policy-support-note strong { font: 600 19px 'Cormorant Garamond', serif; }
+.policy-support-note p { max-width: 620px; margin: 7px auto 0; color: #78838c; font: 12px/1.7 Arial, sans-serif; }
+@media(max-width:650px) {
+  .policy-placeholder-notice { margin: -8px 0 17px; padding: 12px 13px; font-size: 11px; }
+  .policy-accordion { gap: 10px; }
+  .policy-summary { min-height: 76px; gap: 12px; padding: 12px 13px; }
+  .policy-icon-wrap { flex-basis: 46px; width: 46px; height: 46px; border-radius: 11px; }
+  .policy-icon-image { width: 38px; height: 38px; }
+  .policy-summary-title { font-size: 18px; }
+  .policy-content { padding: 0 16px 20px; font-size: 12px; line-height: 1.75; }
+  .policy-content h3 { font-size: 13px; }
+  .policy-toggle { flex-basis: 25px; width: 25px; height: 25px; }
+  .policy-toggle::before, .policy-toggle::after { left: 7px; top: 11px; width: 9px; }
+  .policy-support-note { padding: 18px 15px; }
+}
