@@ -70,7 +70,7 @@ export function VirtualTryOnStudio() {
     let cancelled = false;
     let animationFrame = 0;
     let renderer: import("three").WebGLRenderer | null = null;
-    let controls: { update: () => void; dispose: () => void; reset: () => void } | null = null;
+    let controls: { update: () => void; dispose: () => void; reset: () => void; enableDamping: boolean; dampingFactor: number; enablePan: boolean; minDistance: number; maxDistance: number; maxPolarAngle: number; target: import("three").Vector3 } | null = null;
     let scene: import("three").Scene | null = null;
     let avatarRoot: import("three").Group | null = null;
     let resizeObserver: ResizeObserver | null = null;
