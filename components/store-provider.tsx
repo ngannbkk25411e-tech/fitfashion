@@ -78,7 +78,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    updateQuantity:(id,size,qty)=>setCart(old=>old.map(x=>x.productId===id&&x.size===size?{...x,quantity:Math.max(1,qty)}:x)),
    clearCart:()=>setCart([]),
    toggleWishlist:id=>setWishlist(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]),
-   addToTryOn:product=>setTryOnItems(old=>old.some(item=>item.id===product.id)?old:[...old,product]),
+   addToTryOn:product=>setTryOnItems(old=>[...old.filter(item=>item.id!==product.id),product]),
    removeFromTryOn:id=>setTryOnItems(old=>old.filter(item=>item.id!==id)),
    clearTryOn:()=>setTryOnItems([]),
    collectVoucher:id=>setCollectedVouchers(old=>old.includes(id)?old:[...old,id]),
