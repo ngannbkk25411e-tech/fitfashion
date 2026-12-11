@@ -27,6 +27,6 @@ The first catalogue upload contains 28 product images across Women, Men, Girls, 
 
 - Checkout is a front-end demo; it does not create real orders or process payments.
 - Authentication is not connected to Supabase Auth yet.
-- Virtual Try-On is a concept page, not a functioning 3D fitting engine.
-- Measurements are not persisted to a database.
+- Virtual Try-On now includes a browser-based Three.js viewer with eight female mannequin presets and selectable 3D garment assets. It is a visual preview, not a cloth-physics or exact-fit simulation.
+- Body measurements are saved in the visitor’s browser local storage and used to recommend a mannequin preset; they are not sent to a database.
 - Product prices, sizes, and detailed descriptions have not been supplied and are therefore not invented.
