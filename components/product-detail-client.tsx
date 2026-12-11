@@ -28,6 +28,10 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
       setCartMessage('Please select a size before purchasing.');
       return;
     }
+    if (product.stockBySize?.[selectedSize] === 0) {
+      setCartMessage('This size is currently out of stock.');
+      return;
+    }
     addToCart(product.id, selectedSize);
     setCartMessage('Product added to your bag.');
     if (goToCart) router.push('/cart');
@@ -80,12 +84,21 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
                 type="button"
                 className={'detail-size-option' + (selectedSize === size ? ' selected' : '')}
                 aria-pressed={selectedSize === size}
+                disabled={product.stockBySize?.[size] === 0}
+                title={product.stockBySize?.[size] === 0 ? 'Out of stock' : undefined}
                 onClick={() => { setSelectedSize(size); setCartMessage(''); }}
               >
                 {size}
               </button>
             ))}
           </div>
+          {selectedSize && product.stockBySize?.[selectedSize] != null && (
+            <p className="detail-stock-message" role="status">
+              {product.stockBySize[selectedSize] === 0
+                ? 'Out of stock'
+                : String(product.stockBySize[selectedSize]) + ' available in size ' + selectedSize}
+            </p>
+          )}
           <div className="detail-purchase-actions">
             <button type="button" className="button button-dark" onClick={() => addSelectedToCart(false)}>
               <ShoppingBag size={15}/> Add to bag
