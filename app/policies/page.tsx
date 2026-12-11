@@ -37,7 +37,7 @@ export default function PoliciesPage() {
   return (
     <main className="policy-page">
       <div className="policy-page-inner">
-        <div className="page-intro">
+        <div className="page-intro policy-page-heading">
           <h1>Support &amp; <i>Policies.</i></h1>
           <p>Everything you need to know for a more confident and comfortable shopping experience with Fitfashion.</p>
         </div>
