@@ -99,23 +99,28 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
         customType: item.customization?.modelType
       }));
 
-      const { data, error } = await supabase.rpc('place_fitfashion_order', {
-        p_recipient_name: String(formData.get('fullName') ?? ''),
-        p_recipient_email: String(formData.get('email') ?? ''),
-        p_recipient_phone: String(formData.get('phone') ?? ''),
-        p_shipping_address: String(formData.get('address') ?? ''),
-        p_shipping_ward: String(formData.get('ward') ?? ''),
-        p_shipping_district: String(formData.get('district') ?? ''),
-        p_shipping_province: String(formData.get('province') ?? ''),
-        p_shipping_method: shippingMethod,
-        p_payment_method: paymentMethod,
-        p_customer_note: String(formData.get('customerNote') ?? ''),
-        p_voucher_code: selectedVoucher?.code ?? null,
-        p_items: orderItems
+      const { data, error } = await supabase.functions.invoke('order-api', {
+        body: {
+          action: 'create-order',
+          payload: {
+            p_recipient_name: String(formData.get('fullName') ?? ''),
+            p_recipient_email: String(formData.get('email') ?? ''),
+            p_recipient_phone: String(formData.get('phone') ?? ''),
+            p_shipping_address: String(formData.get('address') ?? ''),
+            p_shipping_ward: String(formData.get('ward') ?? ''),
+            p_shipping_district: String(formData.get('district') ?? ''),
+            p_shipping_province: String(formData.get('province') ?? ''),
+            p_shipping_method: shippingMethod,
+            p_payment_method: paymentMethod,
+            p_customer_note: String(formData.get('customerNote') ?? ''),
+            p_voucher_code: selectedVoucher?.code ?? null,
+            p_items: orderItems
+          }
+        }
       });
 
       if (error) throw error;
-      const order = data as PlacedOrder | null;
+      const order = data?.order as PlacedOrder | null;
       if (!order?.orderNumber) {
         throw new Error('The order was not returned by the server. Please contact support before trying again.');
       }
@@ -123,7 +128,14 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
       setPlacedOrder(order);
       clearCart();
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'We could not place your order. Please try again.';
+      let message = error instanceof Error ? error.message : 'We could not place your order. Please try again.';
+      if (error && typeof error === 'object' && 'context' in error) {
+        const context = (error as { context?: unknown }).context;
+        if (context instanceof Response) {
+          const responseBody = await context.clone().json().catch(() => null) as { error?: string } | null;
+          if (responseBody?.error) message = responseBody.error;
+        }
+      }
       if (message.includes('INSUFFICIENT_STOCK')) {
         setOrderError('One or more selected sizes no longer have enough stock. Please return to your bag and adjust the quantity or choose another size.');
       } else if (message.includes('ITEM_NOT_AVAILABLE')) {
