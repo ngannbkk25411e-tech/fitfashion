@@ -21,6 +21,7 @@ export type Product = {
   colorNote?: string;
   fit?: string;
   sizes?: string[];
+  stockBySize?: Record<string, number>;
   sizeGuide?: ProductSizeGuide;
   price?: number | null;
   currency?: string;
