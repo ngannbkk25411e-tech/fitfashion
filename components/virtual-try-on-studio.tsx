@@ -278,6 +278,17 @@ export function VirtualTryOnStudio() {
       if (cancelled) return;
 
       const garment = gltf.scene;
+
+      // Some supplied GLB garments are exported with their width on the Z axis.
+      // Rotate those assets onto the mannequin's X (shoulder-to-shoulder) axis
+      // before measuring and scaling; otherwise they appear edge-on / off-center.
+      garment.updateMatrixWorld(true);
+      const originalBox = new currentScene.THREE.Box3().setFromObject(garment);
+      const originalSize = originalBox.getSize(new currentScene.THREE.Vector3());
+      if (originalSize.z > originalSize.x * 1.15) {
+        garment.rotation.y = Math.PI / 2;
+      }
+
       garment.updateMatrixWorld(true);
       const sourceBox = new currentScene.THREE.Box3().setFromObject(garment);
       const sourceSize = sourceBox.getSize(new currentScene.THREE.Vector3());
@@ -502,8 +513,8 @@ export function VirtualTryOnStudio() {
         <div className={styles.fitDisclaimer}>
           <strong>Về trải nghiệm thử đồ</strong>
           <p>
-            Mannequin 3D đang hiển thị outfit được tích hợp sẵn. Sản phẩm bạn thêm được
-            lưu trong danh sách phòng thử đồ; hiện chưa được phủ tự động lên cơ thể 3D.
+            Sản phẩm 3D bạn chọn được căn chỉnh và phủ lên mannequin để xem trước.
+            Đây là lớp model cố định, chưa mô phỏng chuyển động hoặc độ rũ vật lý của vải.
           </p>
         </div>
       </aside>
