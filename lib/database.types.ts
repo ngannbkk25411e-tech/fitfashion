@@ -441,28 +441,29 @@ export type Database = {
     Functions: {
       place_fitfashion_order: {
         Args: {
-          p_recipient_name: string
+          p_customer_note: string
+          p_items: Json
+          p_payment_method: string
           p_recipient_email: string
+          p_recipient_name: string
           p_recipient_phone: string
           p_shipping_address: string
-          p_shipping_ward: string
           p_shipping_district: string
-          p_shipping_province: string
           p_shipping_method: string
-          p_payment_method: string
-          p_customer_note: string
-          p_voucher_code: string | null
-          p_items: Json
+          p_shipping_province: string
+          p_shipping_ward: string
+          p_user_id: string
+          p_voucher_code: string
         }
         Returns: Json
       }
       track_fitfashion_order: {
         Args: { p_order_number: string }
         Returns: {
-          order_number: string
-          status: string
-          payment_status: string
           created_at: string
+          order_number: string
+          payment_status: string
+          status: string
         }[]
       }
     }
