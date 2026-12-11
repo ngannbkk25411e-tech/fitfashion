@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Missing order details." }, 400);
     }
 
-    const accessToken = (req.headers.get("authorization") ?? "").match(/^Bearer\\s+(.+)$/i)?.[1];
+    const accessToken = (req.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
     if (!accessToken) {
       return jsonResponse({ error: "Please sign in before placing an order." }, 401);
     }
