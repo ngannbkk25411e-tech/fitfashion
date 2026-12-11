@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   readBodyProfile,
   saveBodyProfile,
@@ -60,7 +60,7 @@ export default function Measurements() {
     setSaved(false);
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const measurements = Object.fromEntries(
       fields.map((field) => [field.key, Number(values[field.key])]),
