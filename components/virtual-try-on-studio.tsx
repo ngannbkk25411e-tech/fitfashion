@@ -11,139 +11,79 @@ import {
   type BodyMeasurements,
   type BodyShapeId,
 } from "@/lib/body-profile";
+import type { Product } from "@/lib/products";
 import { useStore } from "@/components/store-provider";
-import { getWomenTryOnAsset } from "@/lib/women-try-on-assets";
 import styles from "./virtual-try-on.module.css";
 
-const shapeById = (id: BodyShapeId) => BODY_SHAPES.find((shape) => shape.id === id) ?? BODY_SHAPES[4];
+const shapeById = (id: BodyShapeId) =>
+  BODY_SHAPES.find((shape) => shape.id === id) ?? BODY_SHAPES[4];
 
-type BodyProfileSlice = {
-  y: number;
-  minX: number;
-  maxX: number;
-  minZ: number;
-  maxZ: number;
+type ViewerControls = {
+  update: () => void;
+  dispose: () => void;
+  reset: () => void;
+  enableDamping: boolean;
+  dampingFactor: number;
+  enablePan: boolean;
+  minDistance: number;
+  maxDistance: number;
+  maxPolarAngle: number;
+  target: import("three").Vector3;
 };
 
-const BODY_PROFILE_BINS = 88;
+type ViewerScene = {
+  scene: import("three").Scene;
+  camera: import("three").PerspectiveCamera;
+  renderer: import("three").WebGLRenderer;
+  controls: ViewerControls;
+  avatarRoot: import("three").Group;
+};
 
-function measureBodyProfile(
-  THREE: typeof import("three"),
-  avatarRoot: import("three").Group,
-  mannequin: import("three").Group,
-  bodyHeight: number,
-): BodyProfileSlice[] {
-  const bins = Array.from({ length: BODY_PROFILE_BINS }, () => ({
-    count: 0,
-    minX: Number.POSITIVE_INFINITY,
-    maxX: Number.NEGATIVE_INFINITY,
-    minZ: Number.POSITIVE_INFINITY,
-    maxZ: Number.NEGATIVE_INFINITY,
-  }));
+type PredictionStatus = "starting" | "processing" | "succeeded" | "failed" | "canceled";
 
-  avatarRoot.updateMatrixWorld(true);
-  const inverseAvatarWorld = avatarRoot.matrixWorld.clone().invert();
-  const point = new THREE.Vector3();
-
-  mannequin.traverse((object) => {
-    const mesh = object as import("three").Mesh;
-    if (!mesh.isMesh || !mesh.geometry) return;
-
-    const positions = mesh.geometry.getAttribute("position");
-    if (!positions) return;
-
-    // Convert every sampled mannequin vertex into avatarRoot-local coordinates.
-    // This keeps the measurements valid even when a GLB has nested transforms.
-    const meshToAvatar = inverseAvatarWorld.clone().multiply(mesh.matrixWorld);
-    const step = Math.max(1, Math.floor(positions.count / 90000));
-
-    for (let index = 0; index < positions.count; index += step) {
-      point.fromBufferAttribute(positions, index).applyMatrix4(meshToAvatar);
-      const binIndex = Math.max(
-        0,
-        Math.min(BODY_PROFILE_BINS - 1, Math.floor((point.y / bodyHeight) * BODY_PROFILE_BINS)),
-      );
-      const bin = bins[binIndex];
-      bin.count += 1;
-      bin.minX = Math.min(bin.minX, point.x);
-      bin.maxX = Math.max(bin.maxX, point.x);
-      bin.minZ = Math.min(bin.minZ, point.z);
-      bin.maxZ = Math.max(bin.maxZ, point.z);
-    }
-  });
-
-  const binHeight = bodyHeight / BODY_PROFILE_BINS;
-  return bins.flatMap((bin, index) =>
-    bin.count > 0
-      ? [{
-          y: (index + 0.5) * binHeight,
-          minX: bin.minX,
-          maxX: bin.maxX,
-          minZ: bin.minZ,
-          maxZ: bin.maxZ,
-        }]
-      : [],
-  );
+function getGarmentCategory(product: Product): "upper_body" | "lower_body" | "dresses" {
+  const subcategory = product.subcategory.toLowerCase();
+  if (subcategory.includes("top") || subcategory.includes("shirt") || subcategory.includes("blouse")) {
+    return "upper_body";
+  }
+  if (subcategory.includes("dress") || subcategory.includes("one-piece")) return "dresses";
+  return "lower_body";
 }
 
-function getBodyRegionBounds(
-  profile: BodyProfileSlice[],
-  centerY: number,
-  halfHeight: number,
-) {
-  const slices = profile.filter((slice) => Math.abs(slice.y - centerY) <= halfHeight);
-  if (slices.length === 0) return null;
+function waitForAnimationFrame(): Promise<void> {
+  return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+}
 
-  return slices.reduce(
-    (bounds, slice) => ({
-      minX: Math.min(bounds.minX, slice.minX),
-      maxX: Math.max(bounds.maxX, slice.maxX),
-      minZ: Math.min(bounds.minZ, slice.minZ),
-      maxZ: Math.max(bounds.maxZ, slice.maxZ),
-    }),
-    {
-      minX: Number.POSITIVE_INFINITY,
-      maxX: Number.NEGATIVE_INFINITY,
-      minZ: Number.POSITIVE_INFINITY,
-      maxZ: Number.NEGATIVE_INFINITY,
-    },
-  );
+async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
+  const response = await fetch(dataUrl);
+  if (!response.ok) throw new Error("Không thể đọc ảnh mannequin vừa chụp.");
+  return response.blob();
 }
 
 export function VirtualTryOnStudio() {
   const canvasHostRef = useRef<HTMLDivElement>(null);
-  const controlsRef = useRef<{ reset: () => void } | null>(null);
-  const sceneStateRef = useRef<{
-    THREE: typeof import("three");
-    loader: import("three/examples/jsm/loaders/GLTFLoader.js").GLTFLoader;
-    avatarRoot: import("three").Group;
-    bodySize: import("three").Vector3;
-    bodyCenter: import("three").Vector3;
-    bodyProfile: BodyProfileSlice[];
-  } | null>(null);
-  const autoRotateRef = useRef(true);
+  const sceneStateRef = useRef<ViewerScene | null>(null);
+  const autoRotateRef = useRef(false);
   const { tryOnItems, removeFromTryOn, clearTryOn } = useStore();
 
   const [measurements, setMeasurements] = useState<BodyMeasurements | null>(null);
   const [selectedShapeId, setSelectedShapeId] = useState<BodyShapeId>("short-balanced");
-  const [selectedTopId, setSelectedTopId] = useState<string | null>(null);
-  const [selectedBottomId, setSelectedBottomId] = useState<string | null>(null);
+  const [selectedGarmentId, setSelectedGarmentId] = useState<string | null>(null);
   const [viewerReady, setViewerReady] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [viewerError, setViewerError] = useState("");
+  const [generationStatus, setGenerationStatus] = useState("");
+  const [resultImageUrl, setResultImageUrl] = useState<string | null>(null);
+  const [showResult, setShowResult] = useState(false);
 
   const activeShape = useMemo(() => shapeById(selectedShapeId), [selectedShapeId]);
   const suggestedShapeId = measurements ? recommendBodyShape(measurements) : null;
-  const supportedTryOnItems = tryOnItems.filter((product) => getWomenTryOnAsset(product));
-  const selectedTopProduct = supportedTryOnItems.find((product) =>
-    product.id === selectedTopId && getWomenTryOnAsset(product)?.placement === "top"
-  ) ?? null;
-  const selectedBottomProduct = supportedTryOnItems.find((product) =>
-    product.id === selectedBottomId && getWomenTryOnAsset(product)?.placement === "bottom"
-  ) ?? null;
-  const selectedTopAsset = selectedTopProduct ? getWomenTryOnAsset(selectedTopProduct) : null;
-  const selectedBottomAsset = selectedBottomProduct ? getWomenTryOnAsset(selectedBottomProduct) : null;
+  const supportedGarments = tryOnItems.filter(
+    (product) => product.category === "Women" && typeof product.image === "string" && product.image.length > 0,
+  );
+  const selectedGarment = supportedGarments.find((product) => product.id === selectedGarmentId) ?? null;
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
@@ -153,7 +93,11 @@ export function VirtualTryOnStudio() {
     const refreshProfile = () => {
       const nextProfile = readBodyProfile();
       setMeasurements(nextProfile);
-      if (nextProfile) setSelectedShapeId(recommendBodyShape(nextProfile));
+      if (nextProfile) {
+        setSelectedShapeId(recommendBodyShape(nextProfile));
+        setResultImageUrl(null);
+        setShowResult(false);
+      }
     };
 
     refreshProfile();
@@ -166,11 +110,12 @@ export function VirtualTryOnStudio() {
   }, []);
 
   useEffect(() => {
-    const newestFirst = [...supportedTryOnItems].reverse();
-    const newestTop = newestFirst.find((product) => getWomenTryOnAsset(product)?.placement === "top");
-    const newestBottom = newestFirst.find((product) => getWomenTryOnAsset(product)?.placement === "bottom");
-    setSelectedTopId(newestTop?.id ?? null);
-    setSelectedBottomId(newestBottom?.id ?? null);
+    const newestGarment = [...supportedGarments].reverse()[0];
+    setSelectedGarmentId((current) =>
+      current && supportedGarments.some((product) => product.id === current)
+        ? current
+        : newestGarment?.id ?? null,
+    );
   }, [tryOnItems]);
 
   useEffect(() => {
@@ -180,7 +125,7 @@ export function VirtualTryOnStudio() {
     let cancelled = false;
     let animationFrame = 0;
     let renderer: import("three").WebGLRenderer | null = null;
-    let controls: { update: () => void; dispose: () => void; reset: () => void; enableDamping: boolean; dampingFactor: number; enablePan: boolean; minDistance: number; maxDistance: number; maxPolarAngle: number; target: import("three").Vector3 } | null = null;
+    let controls: ViewerControls | null = null;
     let scene: import("three").Scene | null = null;
     let avatarRoot: import("three").Group | null = null;
     let resizeObserver: ResizeObserver | null = null;
@@ -196,8 +141,8 @@ export function VirtualTryOnStudio() {
         const mesh = object as import("three").Mesh;
         if (!mesh.isMesh) return;
         mesh.geometry?.dispose();
-        const materialList = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        materialList.forEach((material) => {
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        materials.forEach((material) => {
           Object.values(material).forEach((value) => {
             if (value && typeof value === "object" && "isTexture" in value) {
               (value as import("three").Texture).dispose();
@@ -215,22 +160,25 @@ export function VirtualTryOnStudio() {
           import("three/examples/jsm/loaders/GLTFLoader.js"),
           import("three/examples/jsm/controls/OrbitControls.js"),
         ]);
-
         if (cancelled) return;
 
         scene = new THREE.Scene();
         scene.background = new THREE.Color("#f7efed");
-
         const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
         camera.position.set(0, 1.15, 4.4);
 
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: false,
+          // Required to export the current WebGL frame as human_img.
+          preserveDrawingBuffer: true,
+        });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.domElement.className = styles.webglCanvas;
-        renderer.domElement.setAttribute("aria-label", "3D virtual fitting room preview");
+        renderer.domElement.setAttribute("aria-label", "3D mannequin preview");
         host.replaceChildren(renderer.domElement);
 
         controls = new OrbitControls(camera, renderer.domElement);
@@ -242,15 +190,12 @@ export function VirtualTryOnStudio() {
         controls.maxPolarAngle = Math.PI * 0.88;
         controls.target.set(0, 1.05, 0);
         controls.update();
-        controlsRef.current = controls;
 
         scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c3bf, 2.1));
-
         const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
         keyLight.position.set(3, 5, 4);
         keyLight.castShadow = true;
         scene.add(keyLight);
-
         const fillLight = new THREE.DirectionalLight(0xffe2e6, 0.8);
         fillLight.position.set(-3, 2, -2);
         scene.add(fillLight);
@@ -270,17 +215,13 @@ export function VirtualTryOnStudio() {
 
         avatarRoot = new THREE.Group();
         scene.add(avatarRoot);
-
+        // The viewport now loads only the selected mannequin GLB.
+        // No 3D garment GLB is loaded or attached to the character.
         const mannequin = bodyGltf.scene;
         const rawBodyBox = new THREE.Box3().setFromObject(mannequin);
         const rawBodySize = rawBodyBox.getSize(new THREE.Vector3());
         const normaliseScale = 2.2 / Math.max(rawBodySize.y, 0.001);
         mannequin.scale.setScalar(normaliseScale);
-
-        // The supplied female mannequin GLBs are already authored with
-        // shoulder width on local X and the front facing +Z. Keep this source
-        // orientation so the garment fitting dimensions and front offset use
-        // the same coordinate frame as the mannequin.
         mannequin.updateMatrixWorld(true);
 
         const firstBodyBox = new THREE.Box3().setFromObject(mannequin);
@@ -295,14 +236,7 @@ export function VirtualTryOnStudio() {
             mesh.receiveShadow = true;
           }
         });
-
         avatarRoot.add(mannequin);
-        const bodyBox = new THREE.Box3().setFromObject(mannequin);
-        const bodySize = bodyBox.getSize(new THREE.Vector3());
-        const bodyCenter = bodyBox.getCenter(new THREE.Vector3());
-        const bodyProfile = measureBodyProfile(THREE, avatarRoot, mannequin, bodySize.y);
-        sceneStateRef.current = { THREE, loader, avatarRoot, bodySize, bodyCenter, bodyProfile };
-        setViewerReady(true);
 
         const resize = () => {
           if (!renderer) return;
@@ -312,10 +246,12 @@ export function VirtualTryOnStudio() {
           camera.aspect = width / height;
           camera.updateProjectionMatrix();
         };
-
         resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(host);
         resize();
+
+        sceneStateRef.current = { scene, camera, renderer, controls, avatarRoot };
+        setViewerReady(true);
 
         const render = () => {
           if (cancelled || !renderer || !scene) return;
@@ -325,14 +261,11 @@ export function VirtualTryOnStudio() {
           animationFrame = window.requestAnimationFrame(render);
         };
         render();
-
         setIsLoading(false);
       } catch (error) {
         if (cancelled) return;
-        console.error("Virtual try-on viewer failed to load:", error);
-        setViewerError(
-          "Không thể tải mô hình 3D. Hãy kiểm tra kết nối và thử tải lại trang.",
-        );
+        console.error("Virtual try-on mannequin failed to load:", error);
+        setViewerError("Không thể tải mannequin 3D. Hãy kiểm tra kết nối và thử tải lại trang.");
         setIsLoading(false);
       }
     };
@@ -344,7 +277,6 @@ export function VirtualTryOnStudio() {
       window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
       controls?.dispose();
-      controlsRef.current = null;
       sceneStateRef.current = null;
       disposeScene();
       renderer?.dispose();
@@ -352,151 +284,147 @@ export function VirtualTryOnStudio() {
     };
   }, [activeShape.path]);
 
-  useEffect(() => {
-    const currentScene = sceneStateRef.current;
-    if (!viewerReady || !currentScene) return;
-
-    let cancelled = false;
-    const productGroup = new currentScene.THREE.Group();
-    currentScene.avatarRoot.add(productGroup);
-
-    const disposeGroup = () => {
-      productGroup.traverse((object) => {
-        const mesh = object as import("three").Mesh;
-        if (!mesh.isMesh) return;
-        mesh.geometry?.dispose();
-        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        materials.forEach((material) => {
-          Object.values(material).forEach((value) => {
-            if (value && typeof value === "object" && "isTexture" in value) {
-              (value as import("three").Texture).dispose();
-            }
-          });
-          material.dispose();
-        });
-      });
-    };
-
-    const attachProduct = async (
-      path: string,
-      fit: {
-        heightRatio: number;
-        widthRatio: number;
-        centerYRatio: number;
-        placement: "top" | "bottom";
-      },
-    ) => {
-      const gltf = await currentScene.loader.loadAsync(path);
-      if (cancelled) return;
-
-      const garment = gltf.scene;
-
-      // Some supplied GLB garments are exported with their width on the Z axis.
-      // Rotate those assets onto the mannequin's X (shoulder-to-shoulder) axis
-      // before measuring and scaling; otherwise they appear edge-on / off-center.
-      garment.updateMatrixWorld(true);
-      const originalBox = new currentScene.THREE.Box3().setFromObject(garment);
-      const originalSize = originalBox.getSize(new currentScene.THREE.Vector3());
-      if (originalSize.z > originalSize.x * 1.15) {
-        // The supplied garment GLBs have their front facing local +X while
-        // the mannequin faces +Z. A negative quarter-turn maps garment front
-        // to mannequin front; the previous positive turn put every outfit
-        // on the mannequin's back.
-        garment.rotation.y = -Math.PI / 2;
-      }
-
-      garment.updateMatrixWorld(true);
-      const sourceBox = new currentScene.THREE.Box3().setFromObject(garment);
-      const sourceSize = sourceBox.getSize(new currentScene.THREE.Vector3());
-      const targetY = currentScene.bodySize.y * fit.centerYRatio;
-      // For skirts/trousers, fit the width to the upper hip line rather than
-      // the narrower thigh at the garment's vertical centre. Otherwise the
-      // waistband cannot cover the mannequin's hips/under-shorts.
-      const profileSampleY = fit.placement === "bottom"
-        ? targetY + currentScene.bodySize.y * fit.heightRatio * 0.3
-        : targetY;
-      const bodyRegion = getBodyRegionBounds(
-        currentScene.bodyProfile,
-        profileSampleY,
-        fit.placement === "top" ? 0.12 : 0.14,
-      ) ?? {
-        minX: currentScene.bodyCenter.x - currentScene.bodySize.x / 2,
-        maxX: currentScene.bodyCenter.x + currentScene.bodySize.x / 2,
-        minZ: currentScene.bodyCenter.z - currentScene.bodySize.z / 2,
-        maxZ: currentScene.bodyCenter.z + currentScene.bodySize.z / 2,
-      };
-
-      const regionWidth = Math.max(bodyRegion.maxX - bodyRegion.minX, 0.001);
-      const regionDepth = Math.max(bodyRegion.maxZ - bodyRegion.minZ, 0.001);
-      const targetHeight = currentScene.bodySize.y * fit.heightRatio;
-
-      // Fit against the mannequin's local torso/hip cross-section, not its
-      // full-body bounding box. The old global +Z offset moved the garments
-      // roughly 20 cm in front of the waist/hip region.
-      const targetWidth = Math.min(
-        currentScene.bodySize.x * fit.widthRatio,
-        regionWidth * 1.08,
-      );
-      // A small ease allowance keeps the garment outside the mannequin mesh
-      // from all four views instead of letting the base outfit poke through.
-      const targetDepth = regionDepth * 1.12;
-
-      // Keep rotation on the GLB itself, then scale through a neutral parent.
-      // The parent axes now match the mannequin's X/Y/Z axes, so width and
-      // depth are scaled independently without swapping after a 90° rotation.
-      const fittedGarment = new currentScene.THREE.Group();
-      fittedGarment.add(garment);
-      fittedGarment.scale.set(
-        targetWidth / Math.max(sourceSize.x, 0.001),
-        targetHeight / Math.max(sourceSize.y, 0.001),
-        targetDepth / Math.max(sourceSize.z, 0.001),
-      );
-      fittedGarment.updateMatrixWorld(true);
-
-      const fittedBox = new currentScene.THREE.Box3().setFromObject(fittedGarment);
-      const fittedCenter = fittedBox.getCenter(new currentScene.THREE.Vector3());
-      const targetCenter = new currentScene.THREE.Vector3(
-        (bodyRegion.minX + bodyRegion.maxX) / 2,
-        targetY,
-        (bodyRegion.minZ + bodyRegion.maxZ) / 2,
-      );
-      fittedGarment.position.add(targetCenter.sub(fittedCenter));
-
-      garment.traverse((object) => {
-        const mesh = object as import("three").Mesh;
-        if (mesh.isMesh) {
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-        }
-      });
-      productGroup.add(fittedGarment);
-    };
-
-    const loads: Promise<void>[] = [];
-    if (selectedTopAsset || selectedBottomAsset) setViewerError("");
-    if (selectedTopAsset) {
-      loads.push(attachProduct(selectedTopAsset.path, selectedTopAsset));
-    }
-    if (selectedBottomAsset) {
-      loads.push(attachProduct(selectedBottomAsset.path, selectedBottomAsset));
-    }
-
-    void Promise.allSettled(loads).then((results) => {
-      if (cancelled) return;
-      if (results.some((result) => result.status === "rejected")) {
-        setViewerError("Một sản phẩm 3D chưa tải được. Hãy thử chọn lại sản phẩm.");
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      currentScene.avatarRoot.remove(productGroup);
-      disposeGroup();
-    };
-  }, [viewerReady, selectedTopAsset?.path, selectedBottomAsset?.path]);
-
   function resetCamera() {
-    controlsRef.current?.reset();
+    const currentScene = sceneStateRef.current;
+    if (!currentScene) return;
+    currentScene.avatarRoot.rotation.set(0, 0, 0);
+    currentScene.controls.reset();
+    currentScene.controls.update();
+    currentScene.renderer.render(currentScene.scene, currentScene.camera);
+    autoRotateRef.current = false;
+    setAutoRotate(false);
+  }
+
+  async function captureHumanImage(): Promise<Blob> {
+    const currentScene = sceneStateRef.current;
+    if (!currentScene) throw new Error("Mannequin 3D chưa sẵn sàng.");
+
+    // Always send a front-facing, full-body view to IDM-VTON.
+    autoRotateRef.current = false;
+    setAutoRotate(false);
+    currentScene.avatarRoot.rotation.set(0, 0, 0);
+    currentScene.controls.reset();
+    currentScene.controls.update();
+    currentScene.renderer.render(currentScene.scene, currentScene.camera);
+    await waitForAnimationFrame();
+    await waitForAnimationFrame();
+    currentScene.renderer.render(currentScene.scene, currentScene.camera);
+
+    const webglCanvas = currentScene.renderer.domElement;
+    // Required 3D-to-2D capture. preserveDrawingBuffer is enabled above.
+    const mannequinPng = webglCanvas.toDataURL("image/png");
+    const sourceImage = new window.Image();
+    sourceImage.src = mannequinPng;
+    await sourceImage.decode();
+
+    // Convert the wide scene frame into a centred 3:4 full-body portrait.
+    const portraitCanvas = document.createElement("canvas");
+    portraitCanvas.width = 768;
+    portraitCanvas.height = 1024;
+    const context = portraitCanvas.getContext("2d");
+    if (!context) throw new Error("Không thể tạo ảnh đầu vào cho phòng thử đồ.");
+
+    const targetAspect = 3 / 4;
+    const sourceAspect = sourceImage.width / sourceImage.height;
+    let sx = 0;
+    let sy = 0;
+    let sw = sourceImage.width;
+    let sh = sourceImage.height;
+    if (sourceAspect > targetAspect) {
+      sw = sourceImage.height * targetAspect;
+      sx = (sourceImage.width - sw) / 2;
+    } else {
+      sh = sourceImage.width / targetAspect;
+      sy = (sourceImage.height - sh) / 2;
+    }
+
+    context.fillStyle = "#f7efed";
+    context.fillRect(0, 0, portraitCanvas.width, portraitCanvas.height);
+    context.drawImage(sourceImage, sx, sy, sw, sh, 0, 0, portraitCanvas.width, portraitCanvas.height);
+    return dataUrlToBlob(portraitCanvas.toDataURL("image/png"));
+  }
+
+  async function handleTryOn() {
+    if (!selectedGarment || isGenerating || !viewerReady) return;
+
+    setIsGenerating(true);
+    setViewerError("");
+    setGenerationStatus("Đang chụp mannequin 3D thành ảnh 2D...");
+    setResultImageUrl(null);
+    setShowResult(false);
+
+    try {
+      const [humanBlob, garmentResponse] = await Promise.all([
+        captureHumanImage(),
+        fetch(selectedGarment.image, { credentials: "same-origin" }),
+      ]);
+      if (!garmentResponse.ok) throw new Error("Không thể tải ảnh sản phẩm đã chọn.");
+
+      const garmentBlob = await garmentResponse.blob();
+      if (!garmentBlob.type.startsWith("image/")) {
+        throw new Error("Ảnh sản phẩm không đúng định dạng. Hãy chọn ảnh JPG, PNG hoặc WebP.");
+      }
+
+      const formData = new FormData();
+      formData.append("human_img", humanBlob, "mannequin.png");
+      formData.append(
+        "garm_img",
+        garmentBlob,
+        selectedGarment.image.split("/").pop() || "garment-image",
+      );
+      formData.append("garment_des", selectedGarment.name);
+      formData.append("category", getGarmentCategory(selectedGarment));
+      formData.append("crop", "true");
+
+      setGenerationStatus("Đang gửi ảnh đến IDM-VTON...");
+      const createResponse = await fetch("/api/virtual-try-on", {
+        method: "POST",
+        body: formData,
+      });
+      const createData = await createResponse.json();
+      if (!createResponse.ok) throw new Error(createData.error || "Không thể khởi tạo lượt thử đồ.");
+
+      const predictionId = createData.predictionId as string | undefined;
+      if (!predictionId) throw new Error("API không trả về mã xử lý ảnh.");
+
+      let completedImageUrl: string | null = null;
+      for (let attempt = 0; attempt < 90; attempt += 1) {
+        setGenerationStatus(
+          attempt < 3
+            ? "IDM-VTON đang khởi tạo..."
+            : "AI đang xử lý và ghép trang phục lên mannequin...",
+        );
+        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+
+        const statusResponse = await fetch(
+          "/api/virtual-try-on?predictionId=" + encodeURIComponent(predictionId),
+          { cache: "no-store" },
+        );
+        const statusData = await statusResponse.json();
+        if (!statusResponse.ok) {
+          throw new Error(statusData.error || "Không thể kiểm tra trạng thái thử đồ.");
+        }
+
+        const status = statusData.status as PredictionStatus;
+        if (status === "succeeded" && typeof statusData.imageUrl === "string") {
+          completedImageUrl = statusData.imageUrl;
+          break;
+        }
+        if (status === "failed" || status === "canceled") {
+          throw new Error(statusData.error || "IDM-VTON không thể tạo ảnh thử đồ lần này.");
+        }
+      }
+
+      if (!completedImageUrl) throw new Error("Quá thời gian chờ kết quả. Vui lòng thử lại sau.");
+      setResultImageUrl(completedImageUrl);
+      setShowResult(true);
+      setGenerationStatus("Đã tạo ảnh thử đồ thành công.");
+    } catch (error) {
+      setViewerError(error instanceof Error ? error.message : "Đã xảy ra lỗi khi thử đồ.");
+      setGenerationStatus("");
+    } finally {
+      setIsGenerating(false);
+    }
   }
 
   return (
@@ -504,46 +432,77 @@ export function VirtualTryOnStudio() {
       <div className={styles.viewerCard}>
         <div className={styles.viewerTopbar}>
           <div>
-            <span className={styles.overline}>3D FITTING PREVIEW</span>
-            <strong>{activeShape.name}</strong>
+            <span className={styles.overline}>{showResult ? "AI VIRTUAL TRY-ON RESULT" : "3D MANNEQUIN PREVIEW"}</span>
+            <strong>{showResult ? "Outfit preview" : activeShape.name}</strong>
           </div>
           <div className={styles.viewerActions}>
-            <button
-              type="button"
-              className={autoRotate ? styles.activeToggle : styles.secondaryToggle}
-              onClick={() => setAutoRotate((current) => !current)}
-            >
-              {autoRotate ? "Tạm dừng xoay" : "Xoay 360°"}
-            </button>
-            <button type="button" className={styles.iconButton} onClick={resetCamera} aria-label="Đặt lại góc nhìn">
-              ↺
-            </button>
+            {showResult && resultImageUrl ? (
+              <button type="button" className={styles.secondaryToggle} onClick={() => setShowResult(false)}>
+                Xem lại mannequin
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={autoRotate ? styles.activeToggle : styles.secondaryToggle}
+                  onClick={() => {
+                    const next = !autoRotate;
+                    autoRotateRef.current = next;
+                    setAutoRotate(next);
+                  }}
+                >
+                  {autoRotate ? "Tạm dừng xoay" : "Xoay 360°"}
+                </button>
+                <button type="button" className={styles.iconButton} onClick={resetCamera} aria-label="Đưa mannequin về chính diện">
+                  ↺
+                </button>
+              </>
+            )}
           </div>
         </div>
 
         <div className={styles.viewport}>
-          <div ref={canvasHostRef} className={styles.canvasHost} />
+          <div
+            ref={canvasHostRef}
+            className={showResult && resultImageUrl ? styles.canvasHostHidden : styles.canvasHost}
+          />
+          {showResult && resultImageUrl && (
+            <div className={styles.resultImageWrap}>
+              <img src={resultImageUrl} alt="Ảnh mannequin sau khi thử trang phục bằng AI" />
+            </div>
+          )}
           {isLoading && (
             <div className={styles.loadingCover}>
               <span className={styles.spinner} />
-              <strong>Đang dựng phòng thử đồ 3D</strong>
-              <p>Model có dung lượng lớn nên lần tải đầu có thể cần thêm chút thời gian.</p>
+              <strong>Đang dựng mannequin 3D</strong>
+              <p>Hãy chờ mô hình tải xong trước khi bắt đầu thử đồ.</p>
+            </div>
+          )}
+          {isGenerating && (
+            <div className={styles.generationCover}>
+              <span className={styles.spinner} />
+              <strong>Đang tạo ảnh thử đồ</strong>
+              <p>{generationStatus}</p>
+              <small>Quá trình AI có thể mất một lúc. Đừng đóng trang trong khi xử lý.</small>
             </div>
           )}
         </div>
 
         <div className={styles.viewerFoot}>
-          <span><i /> Kéo để xoay</span>
-          <span>Dùng con lăn để phóng to / thu nhỏ</span>
+          <span><i /> {showResult ? "Ảnh kết quả từ IDM-VTON" : "Kéo để xoay mannequin"}</span>
+          <span>{showResult ? "Kết quả là ảnh 2D" : "Dùng con lăn để phóng to / thu nhỏ"}</span>
         </div>
-        {viewerError && <p className={styles.viewerNotice}>{viewerError}</p>}
+        {generationStatus && !isGenerating && (
+          <p className={styles.viewerSuccess} role="status">{generationStatus}</p>
+        )}
+        {viewerError && <p className={styles.viewerNotice} role="alert">{viewerError}</p>}
       </div>
 
       <aside className={styles.controlPanel}>
         <div className={styles.panelSection}>
           <div className={styles.sectionHeading}>
             <span className={styles.overline}>01 / BODY PROFILE</span>
-            <a href="/measurements">Sửa số đo ↗</a>
+            <Link href="/measurements">Sửa số đo ↗</Link>
           </div>
 
           {measurements ? (
@@ -565,7 +524,11 @@ export function VirtualTryOnStudio() {
                 <button
                   type="button"
                   className={styles.recommendButton}
-                  onClick={() => setSelectedShapeId(suggestedShapeId!)}
+                  onClick={() => {
+                    setSelectedShapeId(suggestedShapeId!);
+                    setResultImageUrl(null);
+                    setShowResult(false);
+                  }}
                 >
                   Dùng dáng được đề xuất
                 </button>
@@ -575,7 +538,7 @@ export function VirtualTryOnStudio() {
             <div className={styles.profilePrompt}>
               <strong>Chưa có số đo của bạn</strong>
               <p>Nhập chiều cao, cân nặng và các vòng đo để chọn mannequin gần với vóc dáng của bạn hơn.</p>
-              <a href="/measurements">Nhập số đo →</a>
+              <Link href="/measurements">Nhập số đo →</Link>
             </div>
           )}
 
@@ -585,7 +548,11 @@ export function VirtualTryOnStudio() {
                 type="button"
                 key={shape.id}
                 className={shape.id === selectedShapeId ? styles.shapeSelected : styles.shapeButton}
-                onClick={() => setSelectedShapeId(shape.id)}
+                onClick={() => {
+                  setSelectedShapeId(shape.id);
+                  setResultImageUrl(null);
+                  setShowResult(false);
+                }}
                 aria-pressed={shape.id === selectedShapeId}
               >
                 <span>{shape.name}</span>
@@ -599,7 +566,7 @@ export function VirtualTryOnStudio() {
 
         <div className={styles.panelSection}>
           <div className={styles.sectionHeading}>
-            <span className={styles.overline}>02 / PRODUCTS IN YOUR ROOM</span>
+            <span className={styles.overline}>02 / 2D GARMENT PHOTOS</span>
             {tryOnItems.length > 0 && (
               <button type="button" className={styles.clearProductsButton} onClick={clearTryOn}>
                 Clear all
@@ -607,39 +574,40 @@ export function VirtualTryOnStudio() {
             )}
           </div>
 
-          {supportedTryOnItems.length > 0 ? (
+          {supportedGarments.length > 0 ? (
             <div className={styles.tryOnProductList}>
-              {supportedTryOnItems.map((product) => {
-                const asset = getWomenTryOnAsset(product);
-                if (!asset) return null;
-                const isActive = asset.placement === "top"
-                  ? selectedTopId === product.id
-                  : selectedBottomId === product.id;
+              {supportedGarments.map((product) => {
+                const isSelected = selectedGarmentId === product.id;
                 return (
-                  <div className={styles.tryOnProduct} key={product.id}>
-                    <Link href={`/product/${product.slug}`} className={styles.tryOnProductImage}>
-                      <Image src={product.image} alt={product.name} fill sizes="76px" />
-                    </Link>
-                    <div className={styles.tryOnProductInfo}>
-                      <span>{asset.placement === "top" ? "TOP · ÁO" : "BOTTOM · VÁY / QUẦN"}</span>
-                      <Link href={`/product/${product.slug}`}>{product.name}</Link>
-                      {product.price != null && (
-                        <small>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: product.currency || "VND" }).format(product.price)}</small>
-                      )}
-                      <button
-                        type="button"
-                        className={isActive ? styles.activeTryOnButton : styles.tryOnButton}
-                        onClick={() => asset.placement === "top" ? setSelectedTopId(product.id) : setSelectedBottomId(product.id)}
-                        aria-pressed={isActive}
-                      >
-                        {isActive ? "Đang thử trên mannequin" : "Thử sản phẩm này"}
-                      </button>
-                    </div>
+                  <div className={isSelected ? styles.garmentSelected : styles.tryOnProduct} key={product.id}>
+                    <button
+                      type="button"
+                      className={styles.garmentSelectButton}
+                      onClick={() => {
+                        setSelectedGarmentId(product.id);
+                        setResultImageUrl(null);
+                        setShowResult(false);
+                        setGenerationStatus("");
+                      }}
+                      aria-pressed={isSelected}
+                    >
+                      <span className={styles.tryOnProductImage}>
+                        <Image src={product.image} alt={product.name} fill sizes="60px" />
+                      </span>
+                      <span className={styles.tryOnProductInfo}>
+                        <span>{product.subcategory.toUpperCase()}</span>
+                        <strong>{product.name}</strong>
+                        {product.price != null && (
+                          <small>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: product.currency || "VND" }).format(product.price)}</small>
+                        )}
+                        <em>{isSelected ? "Đã chọn ảnh này" : "Chọn ảnh trang phục"}</em>
+                      </span>
+                    </button>
                     <button
                       type="button"
                       className={styles.removeProductButton}
                       onClick={() => removeFromTryOn(product.id)}
-                      aria-label={`Remove ${product.name} from fitting room`}
+                      aria-label={"Remove " + product.name + " from fitting room"}
                       title="Remove from fitting room"
                     >
                       ×
@@ -650,22 +618,31 @@ export function VirtualTryOnStudio() {
             </div>
           ) : (
             <div className={styles.noTryOnProducts}>
-              <strong>Phòng thử đồ đang trống</strong>
-              <p>Vào trang chi tiết một sản phẩm Women có model 3D và nhấn “Add to fitting room”.</p>
-              <Link href="/shop">Khám phá Women →</Link>
+              <strong>Chưa có ảnh trang phục 2D</strong>
+              <p>Mở trang chi tiết một sản phẩm Women và nhấn “Add to fitting room” để đưa ảnh vào đây.</p>
+              <Link href="/shop">Khám phá sản phẩm →</Link>
             </div>
           )}
+
+          <button
+            type="button"
+            className={styles.tryOnActionButton}
+            disabled={!selectedGarment || !viewerReady || isLoading || isGenerating}
+            onClick={() => void handleTryOn()}
+          >
+            {isGenerating ? "Đang xử lý..." : "Thử đồ"}
+          </button>
           <p className={styles.outfitNote}>
-            Chọn một mẫu áo và một mẫu váy/quần để phối cùng mannequin. Model 3D được căn chỉnh tự động
-            theo tỷ lệ mannequin; đây là bản xem trước trực quan, chưa mô phỏng vật lý vải.
+            Hệ thống chụp mannequin 3D thành ảnh PNG 2D, sau đó gửi cùng ảnh trang phục 2D tới IDM-VTON.
+            Ảnh kết quả được tạo bằng AI, không còn ghép mesh quần áo 3D trực tiếp.
           </p>
         </div>
 
         <div className={styles.fitDisclaimer}>
-          <strong>Về trải nghiệm thử đồ</strong>
+          <strong>Lưu ý về ảnh thử đồ AI</strong>
           <p>
-            Sản phẩm 3D bạn chọn được căn chỉnh và phủ lên mannequin để xem trước.
-            Đây là lớp model cố định, chưa mô phỏng chuyển động hoặc độ rũ vật lý của vải.
+            Kết quả là ảnh 2D được AI sinh từ mannequin và ảnh sản phẩm đã chọn. Độ chính xác màu sắc,
+            phom dáng và chi tiết vải có thể khác ảnh gốc; đây là bản xem trước, không phải cam kết vừa size.
           </p>
         </div>
       </aside>
