@@ -398,17 +398,27 @@ export function VirtualTryOnStudio() {
       const originalBox = new currentScene.THREE.Box3().setFromObject(garment);
       const originalSize = originalBox.getSize(new currentScene.THREE.Vector3());
       if (originalSize.z > originalSize.x * 1.15) {
-        garment.rotation.y = Math.PI / 2;
+        // The supplied garment GLBs have their front facing local +X while
+        // the mannequin faces +Z. A negative quarter-turn maps garment front
+        // to mannequin front; the previous positive turn put every outfit
+        // on the mannequin's back.
+        garment.rotation.y = -Math.PI / 2;
       }
 
       garment.updateMatrixWorld(true);
       const sourceBox = new currentScene.THREE.Box3().setFromObject(garment);
       const sourceSize = sourceBox.getSize(new currentScene.THREE.Vector3());
       const targetY = currentScene.bodySize.y * fit.centerYRatio;
+      // For skirts/trousers, fit the width to the upper hip line rather than
+      // the narrower thigh at the garment's vertical centre. Otherwise the
+      // waistband cannot cover the mannequin's hips/under-shorts.
+      const profileSampleY = fit.placement === "bottom"
+        ? targetY + currentScene.bodySize.y * fit.heightRatio * 0.3
+        : targetY;
       const bodyRegion = getBodyRegionBounds(
         currentScene.bodyProfile,
-        targetY,
-        fit.placement === "top" ? 0.12 : 0.10,
+        profileSampleY,
+        fit.placement === "top" ? 0.12 : 0.14,
       ) ?? {
         minX: currentScene.bodyCenter.x - currentScene.bodySize.x / 2,
         maxX: currentScene.bodyCenter.x + currentScene.bodySize.x / 2,
@@ -425,9 +435,11 @@ export function VirtualTryOnStudio() {
       // roughly 20 cm in front of the waist/hip region.
       const targetWidth = Math.min(
         currentScene.bodySize.x * fit.widthRatio,
-        regionWidth * 1.04,
+        regionWidth * 1.08,
       );
-      const targetDepth = regionDepth * 1.06;
+      // A small ease allowance keeps the garment outside the mannequin mesh
+      // from all four views instead of letting the base outfit poke through.
+      const targetDepth = regionDepth * 1.12;
 
       // Keep rotation on the GLB itself, then scale through a neutral parent.
       // The parent axes now match the mannequin's X/Y/Z axes, so width and
