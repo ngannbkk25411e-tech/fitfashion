@@ -3936,3 +3936,24 @@ main.story-clean .story-clean-mission p {
   .faq-contact-card p,
   .faq-contact-card small { grid-column: auto; }
 }
+
+
+/* Add a product to the virtual fitting-room list */
+.detail-tryon-button {
+  display: flex;
+  width: 100%;
+  min-height: 43px;
+  margin-top: 10px;
+  justify-content: center;
+}
+.detail-tryon-message {
+  margin: 10px 0 0;
+  color: #477d68;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.detail-tryon-message a {
+  color: #b86f7f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
