@@ -24,14 +24,15 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
     let active = true;
     setStockBySize(initialStock);
 
-    if (!productId || !supabase) {
+    const supabaseClient = supabase;
+    if (!productId || !supabaseClient) {
       setStockLoading(false);
       return () => { active = false; };
     }
 
     setStockLoading(true);
     const loadStock = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('product_variants')
         .select('size, stock_quantity')
         .eq('product_id', productId)
