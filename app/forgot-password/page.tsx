@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { MailCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { getAuthRedirectUrl } from '@/lib/auth-redirect';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -22,7 +23,7 @@ export default function ForgotPasswordPage() {
 
     setSubmitting(true);
     try {
-      const redirectTo = window.location.origin + '/update-password';
+      const redirectTo = getAuthRedirectUrl('/update-password');
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo });
       if (error) throw error;
       setSent(true);
