@@ -366,10 +366,10 @@ export function VirtualTryOnStudio() {
         </div>
 
         <div className={styles.fitDisclaimer}>
-          <strong>Về độ chính xác</strong>
+          <strong>Về trải nghiệm thử đồ</strong>
           <p>
-            Đây là bản xem trước 3D theo mannequin đại diện. Trang phục được căn chỉnh
-            theo tỷ lệ mô hình, chưa phải mô phỏng vải hoặc phép đo độ vừa chính xác.
+            Mannequin 3D đang hiển thị outfit được tích hợp sẵn. Sản phẩm bạn thêm được
+            lưu trong danh sách phòng thử đồ; hiện chưa được phủ tự động lên cơ thể 3D.
           </p>
         </div>
       </aside>
