@@ -130,7 +130,7 @@ export function FAQChatbot() {
     ) {
       addMessage(createMessage(
         'bot',
-        'Dạ em đã ghi nhận yêu cầu kết nối nhân viên hỗ trợ. Trong giờ hành chính (8h00 - 21h00), tư vấn viên sẽ phản hồi anh/chị trong ít phút tới. Hoặc anh/chị có thể gọi trực tiếp Hotline: 0985144746 để được hỗ trợ gấp ạ! Em cảm ơn anh/chị.',
+        'Dạ em đã ghi nhận yêu cầu của anh/chị. Hiện tại khung chat chưa kết nối trực tiếp với tư vấn viên; anh/chị vui lòng gọi Hotline 0985144746 trong giờ hỗ trợ (8h00 - 21h00) hoặc gửi email fitfashion.cskh@gmail.com để được hỗ trợ nhé ạ. Em cảm ơn anh/chị.',
         [
           { label: 'Call 0985144746', href: 'tel:+84985144746' },
           { label: 'Email customer care', href: 'mailto:fitfashion.cskh@gmail.com' }
@@ -141,6 +141,14 @@ export function FAQChatbot() {
 
     if (/kiểm tra đơn|trạng thái đơn|đơn hàng.*đâu|theo dõi đơn|tra cứu đơn|order id|mã đơn/.test(normalized)) {
       askForOrderId();
+      return;
+    }
+
+    if (normalized === 'giao hàng và phí ship' || normalized === 'giao hàng & phí ship') {
+      addMessage(createMessage(
+        'bot',
+        'Dạ phí vận chuyển sẽ tùy thuộc vào phương thức giao hàng ạ. Giao hàng tiêu chuẩn thì mức phí sẽ là 35.000 VNĐ, còn hỏa tốc thì 50.000 VNĐ.\\n\\nThời gian giao hàng dự kiến:\\n• Nội thành: 1-2 ngày\\n• Tỉnh/Thành khác: 3-5 ngày\\n• Bên em có hỗ trợ ĐỒNG KIỂM khi nhận hàng nhé anh/chị!'
+      ));
       return;
     }
 
@@ -171,7 +179,7 @@ export function FAQChatbot() {
     if (/đổi trả|đổi hàng|trả hàng|hàng bị lỗi|lỗi sản xuất|giao sai|đổi size/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Dạ bên em hỗ trợ đổi trả trong vòng 7 ngày kể từ khi nhận hàng nếu sản phẩm có lỗi từ nhà sản xuất hoặc giao sai mẫu ạ. Anh/chị vui lòng chụp hình/quay video sản phẩm lỗi và gửi kèm mã đơn hàng vào đây, nhân viên CSKH sẽ liên hệ hỗ trợ mình ngay ạ!',
+        'Dạ bên em hỗ trợ đổi trả trong vòng 7 ngày kể từ khi nhận hàng nếu sản phẩm có lỗi từ nhà sản xuất hoặc giao sai mẫu ạ. Anh/chị vui lòng chụp hình/quay video sản phẩm lỗi và gửi kèm mã đơn hàng qua email fitfashion.cskh@gmail.com, nhân viên CSKH sẽ liên hệ hỗ trợ mình ngay ạ!',
         [
           { label: 'Call customer care', href: 'tel:+84985144746' },
           { label: 'Read return policy', href: '/policies#returns' }
@@ -231,9 +239,15 @@ export function FAQChatbot() {
               {message.actions && (
                 <div className="faq-chat-actions">
                   {message.actions.map((action) => (
-                    <Link href={action.href} key={action.label} className="faq-chat-action-link">
-                      {action.label}<ArrowRight size={13}/>
-                    </Link>
+                    action.href.startsWith('/') ? (
+                      <Link href={action.href} key={action.label} className="faq-chat-action-link">
+                        {action.label}<ArrowRight size={13}/>
+                      </Link>
+                    ) : (
+                      <a href={action.href} key={action.label} className="faq-chat-action-link">
+                        {action.label}<ArrowRight size={13}/>
+                      </a>
+                    )
                   ))}
                 </div>
               )}
