@@ -1,5 +1,7 @@
 'use client';
 
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BODY_PROFILE_EVENT,
@@ -9,19 +11,8 @@ import {
   type BodyMeasurements,
   type BodyShapeId,
 } from "@/lib/body-profile";
+import { useStore } from "@/components/store-provider";
 import styles from "./virtual-try-on.module.css";
-
-const garmentOptions = {
-  top: [
-    { id: "shirt", label: "Áo mẫu 3D", path: "/products/shirt.glb" },
-  ],
-  bottom: [
-    { id: "pants", label: "Quần mẫu 3D · kiểu 1", path: "/products/pants.glb" },
-    { id: "pants-2", label: "Quần mẫu 3D · kiểu 2", path: "/products/pants%20(2).glb" },
-  ],
-} as const;
-
-type GarmentId = (typeof garmentOptions.top)[number]["id"] | (typeof garmentOptions.bottom)[number]["id"];
 
 const shapeById = (id: BodyShapeId) => BODY_SHAPES.find((shape) => shape.id === id) ?? BODY_SHAPES[4];
 
@@ -29,19 +20,16 @@ export function VirtualTryOnStudio() {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<{ reset: () => void } | null>(null);
   const autoRotateRef = useRef(true);
+  const { tryOnItems, removeFromTryOn, clearTryOn } = useStore();
 
   const [measurements, setMeasurements] = useState<BodyMeasurements | null>(null);
   const [selectedShapeId, setSelectedShapeId] = useState<BodyShapeId>("short-balanced");
-  const [selectedTop, setSelectedTop] = useState<string>("shirt");
-  const [selectedBottom, setSelectedBottom] = useState<string>("pants");
   const [autoRotate, setAutoRotate] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [viewerError, setViewerError] = useState("");
 
   const activeShape = useMemo(() => shapeById(selectedShapeId), [selectedShapeId]);
   const suggestedShapeId = measurements ? recommendBodyShape(measurements) : null;
-  const selectedTopOption = garmentOptions.top.find((item) => item.id === selectedTop);
-  const selectedBottomOption = garmentOptions.bottom.find((item) => item.id === selectedBottom);
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
@@ -179,54 +167,6 @@ export function VirtualTryOnStudio() {
         });
 
         avatarRoot.add(mannequin);
-        const bodyBox = new THREE.Box3().setFromObject(mannequin);
-        const bodySize = bodyBox.getSize(new THREE.Vector3());
-        const bodyCenter = bodyBox.getCenter(new THREE.Vector3());
-
-        const attachGarment = async (path: string, placement: "top" | "bottom") => {
-          const garmentGltf = await loader.loadAsync(path);
-          if (cancelled || !avatarRoot) return;
-
-          const garment = garmentGltf.scene;
-          const sourceBox = new THREE.Box3().setFromObject(garment);
-          const sourceSize = sourceBox.getSize(new THREE.Vector3());
-          const targetHeight = bodySize.y * (placement === "top" ? 0.31 : 0.48);
-          const targetWidth = bodySize.x * (placement === "top" ? 0.7 : 0.72);
-          const scaleByHeight = targetHeight / Math.max(sourceSize.y, 0.001);
-          const scaleByWidth = targetWidth / Math.max(sourceSize.x, 0.001);
-          const scale = Math.min(scaleByHeight, scaleByWidth);
-          garment.scale.setScalar(scale);
-
-          const fittedBox = new THREE.Box3().setFromObject(garment);
-          const fittedCenter = fittedBox.getCenter(new THREE.Vector3());
-          const targetCenter = new THREE.Vector3(
-            bodyCenter.x,
-            bodySize.y * (placement === "top" ? 0.72 : 0.28),
-            bodyCenter.z + 0.025,
-          );
-          garment.position.add(targetCenter.sub(fittedCenter));
-          garment.traverse((object) => {
-            const mesh = object as import("three").Mesh;
-            if (mesh.isMesh) {
-              mesh.castShadow = true;
-              mesh.receiveShadow = true;
-            }
-          });
-          avatarRoot.add(garment);
-        };
-
-        const garmentLoads: Promise<void>[] = [];
-        if (selectedTopOption) garmentLoads.push(attachGarment(selectedTopOption.path, "top"));
-        if (selectedBottomOption) garmentLoads.push(attachGarment(selectedBottomOption.path, "bottom"));
-
-        const garmentResults = await Promise.allSettled(garmentLoads);
-        if (cancelled) return;
-
-        const failedGarment = garmentResults.some((result) => result.status === "rejected");
-        if (failedGarment) {
-          setViewerError("Một mẫu trang phục chưa tải được. Bạn có thể chọn lại mẫu khác.");
-        }
-
         const resize = () => {
           if (!renderer) return;
           const width = Math.max(host.clientWidth, 320);
@@ -272,7 +212,7 @@ export function VirtualTryOnStudio() {
       renderer?.dispose();
       host.replaceChildren();
     };
-  }, [activeShape.path, selectedTop, selectedBottom, selectedTopOption, selectedBottomOption]);
+  }, [activeShape.path]);
 
   function resetCamera() {
     controlsRef.current?.reset();
@@ -377,25 +317,52 @@ export function VirtualTryOnStudio() {
         <div className={styles.panelDivider} />
 
         <div className={styles.panelSection}>
-          <span className={styles.overline}>02 / YOUR OUTFIT</span>
-          <label className={styles.selectLabel}>
-            Áo
-            <select value={selectedTop} onChange={(event) => setSelectedTop(event.target.value)}>
-              <option value="">Không chọn áo</option>
-              {garmentOptions.top.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
+          <div className={styles.sectionHeading}>
+            <span className={styles.overline}>02 / PRODUCTS IN YOUR ROOM</span>
+            {tryOnItems.length > 0 && (
+              <button type="button" className={styles.clearProductsButton} onClick={clearTryOn}>
+                Clear all
+              </button>
+            )}
+          </div>
+
+          {tryOnItems.length > 0 ? (
+            <div className={styles.tryOnProductList}>
+              {tryOnItems.map((product) => (
+                <div className={styles.tryOnProduct} key={product.id}>
+                  <Link href={`/product/${product.slug}`} className={styles.tryOnProductImage}>
+                    <Image src={product.image} alt={product.name} fill sizes="76px" />
+                  </Link>
+                  <div className={styles.tryOnProductInfo}>
+                    <span>{product.category} · {product.subcategory}</span>
+                    <Link href={`/product/${product.slug}`}>{product.name}</Link>
+                    {product.price != null && (
+                      <small>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: product.currency || "VND" }).format(product.price)}</small>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.removeProductButton}
+                    onClick={() => removeFromTryOn(product.id)}
+                    aria-label={`Remove ${product.name} from fitting room`}
+                    title="Remove from fitting room"
+                  >
+                    ×
+                  </button>
+                </div>
               ))}
-            </select>
-          </label>
-          <label className={styles.selectLabel}>
-            Quần
-            <select value={selectedBottom} onChange={(event) => setSelectedBottom(event.target.value)}>
-              <option value="">Không chọn quần</option>
-              {garmentOptions.bottom.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
+            </div>
+          ) : (
+            <div className={styles.noTryOnProducts}>
+              <strong>No products added yet</strong>
+              <p>Browse the shop and add a product from its detail page to keep it here while you explore your mannequin.</p>
+              <Link href="/shop">Browse products →</Link>
+            </div>
+          )}
+          <p className={styles.outfitNote}>
+            Your mannequin uses its own built-in outfit. Products added here are saved to your fitting-room list;
+            they are not digitally draped onto the 3D model yet.
+          </p>
         </div>
 
         <div className={styles.fitDisclaimer}>
