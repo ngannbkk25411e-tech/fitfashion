@@ -295,3 +295,134 @@
   font-size: 10px;
   line-height: 1.55;
 }
+
+
+.canvasHostHidden {
+  display: none;
+}
+
+.resultImageWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+  background: #f7efed;
+}
+
+.resultImageWrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.generationCover {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 25px;
+  background: rgba(247, 239, 237, .94);
+  text-align: center;
+}
+
+.generationCover strong {
+  color: #263d52;
+  font: 600 20px 'Cormorant Garamond', serif;
+}
+
+.generationCover p {
+  max-width: 320px;
+  margin: 0;
+  color: #687985;
+  font: 12px/1.65 Arial, sans-serif;
+}
+
+.generationCover small {
+  max-width: 320px;
+  color: #929ba1;
+  font: 10px/1.5 Arial, sans-serif;
+}
+
+.viewerSuccess {
+  margin: 0;
+  padding: 0 18px 14px;
+  color: #548764;
+  font: 11px/1.6 Arial, sans-serif;
+}
+
+.garmentSelected {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid #d88b99;
+  border-radius: 10px;
+  background: #fff5f3;
+  box-shadow: inset 0 0 0 1px #d88b9930;
+}
+
+.garmentSelectButton {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.garmentSelectButton:focus-visible {
+  outline: 2px solid #bd7c89;
+  outline-offset: 3px;
+  border-radius: 7px;
+}
+
+.tryOnProductInfo strong {
+  overflow: hidden;
+  color: #344b5d;
+  font: 600 13px/1.25 'Cormorant Garamond', serif;
+  text-overflow: ellipsis;
+}
+
+.tryOnProductInfo em {
+  color: #b56f7f;
+  font: normal 9px Arial, sans-serif;
+}
+
+.tryOnActionButton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 11px 16px;
+  border: 1px solid #263d52;
+  border-radius: 24px;
+  background: #263d52;
+  color: #fff;
+  font: 600 12px Arial, sans-serif;
+  transition: .2s ease;
+}
+
+.tryOnActionButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #344f68;
+}
+
+.tryOnActionButton:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
