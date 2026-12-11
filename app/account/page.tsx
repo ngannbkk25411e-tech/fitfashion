@@ -7,6 +7,7 @@ import type { User } from '@supabase/supabase-js';
 import { ArrowRight, Clock3, LogOut, Package, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { formatVnd } from '@/lib/vouchers';
+import { getAuthRedirectUrl } from '@/lib/auth-redirect';
 
 type OrderLine = {
   product_name: string;
@@ -60,13 +61,19 @@ export default function AccountPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState('');
+  const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [redirectTarget, setRedirectTarget] = useState('/account');
   const [orders, setOrders] = useState<OrderHistoryItem[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState('');
 
   useEffect(() => {
-    const requestedNext = new URLSearchParams(window.location.search).get('next');
+    const queryParams = new URLSearchParams(window.location.search);
+    if (queryParams.get('confirmed') === '1') {
+      setSuccessMessage('Your email has been confirmed. You can now sign in to your Fitfashion account.');
+    }
+    const requestedNext = queryParams.get('next');
     if (requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//')) {
       setRedirectTarget(requestedNext);
     }
@@ -151,7 +158,7 @@ export default function AccountPage() {
           password,
           options: {
             data: { full_name: fullName, phone },
-            emailRedirectTo: window.location.origin + '/account'
+            emailRedirectTo: getAuthRedirectUrl('/account?confirmed=1')
           }
         });
         if (error) throw error;
@@ -162,11 +169,18 @@ export default function AccountPage() {
           router.refresh();
         } else {
           setMode('signin');
-          setSuccessMessage('Your account has been created. Please check your inbox and confirm your email before signing in.');
+          setUnconfirmedEmail(email);
+          setSuccessMessage('Your account has been created. Please check your inbox and confirm your email before signing in. The confirmation link will return you to Fitfashion.');
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          if (error.message.toLowerCase().includes('email not confirmed')) {
+            setUnconfirmedEmail(email);
+          }
+          throw error;
+        }
+        setUnconfirmedEmail('');
         setUser(data.user);
         router.replace(redirectTarget);
         router.refresh();
@@ -175,6 +189,28 @@ export default function AccountPage() {
       setErrorMessage(error instanceof Error ? error.message : 'We could not complete your request. Please try again.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const resendConfirmation = async () => {
+    if (!supabase || !unconfirmedEmail) return;
+    setResendingConfirmation(true);
+    setErrorMessage('');
+    setSuccessMessage('');
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: unconfirmedEmail,
+        options: {
+          emailRedirectTo: getAuthRedirectUrl('/account?confirmed=1')
+        }
+      });
+      if (error) throw error;
+      setSuccessMessage('A new confirmation email has been sent. Open the newest email and use its confirmation button to return to Fitfashion.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'We could not resend the confirmation email. Please try again later.');
+    } finally {
+      setResendingConfirmation(false);
     }
   };
 
@@ -227,6 +263,11 @@ export default function AccountPage() {
 
               {errorMessage && <p className="account-form-error" role="alert">{errorMessage}</p>}
               {successMessage && <p className="account-form-success" role="status">{successMessage}</p>}
+              {unconfirmedEmail && mode === 'signin' && (
+                <button type="button" className="account-resend-confirmation" onClick={resendConfirmation} disabled={resendingConfirmation}>
+                  {resendingConfirmation ? 'Sending confirmation email…' : 'Resend confirmation email'}
+                </button>
+              )}
 
               <button className="button button-dark full" type="submit" disabled={submitting}>
                 {submitting ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
