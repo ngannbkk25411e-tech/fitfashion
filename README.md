@@ -27,6 +27,8 @@ The first catalogue upload contains 28 product images across Women, Men, Girls, 
 
 - Checkout is a front-end demo; it does not create real orders or process payments.
 - Authentication is not connected to Supabase Auth yet.
-- Virtual Try-On now includes a browser-based Three.js viewer with eight female mannequin presets and selectable 3D garment assets. It is a visual preview, not a cloth-physics or exact-fit simulation.
+- Virtual Try-On uses a Three.js viewer for the eight female mannequin presets, captures the mannequin canvas as a 3:4 PNG, and submits that image with the selected 2D product image to IDM-VTON on Replicate. The generated 2D result is shown in the fitting room; garments are no longer overlaid as 3D meshes.
+- Set `REPLICATE_API_TOKEN` in `.env.local` and in the Vercel project environment before using AI try-on. The token is read only by the server API route and is never exposed to the browser.
+- The pinned `cuuupid/idm-vton` model is listed by Replicate as non-commercial use only. This integration is suitable for a prototype/demo unless separate commercial permission is obtained.
 - Body measurements are saved in the visitor’s browser local storage and used to recommend a mannequin preset; they are not sent to a database.
 - Product prices, sizes, and detailed descriptions have not been supplied and are therefore not invented.
