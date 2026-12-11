@@ -239,7 +239,6 @@ export function VirtualTryOnStudio() {
       controls?.dispose();
       controlsRef.current = null;
       sceneStateRef.current = null;
-      setViewerReady(false);
       disposeScene();
       renderer?.dispose();
       host.replaceChildren();
@@ -312,6 +311,7 @@ export function VirtualTryOnStudio() {
     };
 
     const loads: Promise<void>[] = [];
+    if (selectedTopAsset || selectedBottomAsset) setViewerError("");
     if (selectedTopAsset) {
       loads.push(attachProduct(selectedTopAsset.path, selectedTopAsset));
     }
