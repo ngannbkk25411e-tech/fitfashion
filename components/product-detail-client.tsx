@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Heart, ArrowLeft, ShoppingBag, Shirt } from 'lucide-react';
 import type { Product } from '@/lib/products';
-import { getWomenTryOnAsset } from '@/lib/women-try-on-assets';
 import { useStore } from '@/components/store-provider';
 import { supabase } from '@/lib/supabase';
 import { ProductCard } from '@/components/product-card';
@@ -57,7 +56,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
 
   const saved = wishlist.includes(product.id);
   const alreadyInTryOn = tryOnItems.some((item) => item.id === product.id);
-  const tryOnAvailable = Boolean(getWomenTryOnAsset(product));
+  const tryOnAvailable = product.category === 'Women' && Boolean(product.image);
   const isKids = product.category === 'Girls' || product.category === 'Boys';
   const sizeOptions = product.sizes?.length
     ? product.sizes
@@ -158,14 +157,14 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
             disabled={!tryOnAvailable}
             onClick={() => {
               addToTryOn(product);
-              setTryOnMessage('This product is ready to preview on your mannequin.');
+              setTryOnMessage('This product photo is ready for AI virtual try-on.');
             }}
           >
             <Shirt size={15}/>{alreadyInTryOn ? 'Added to fitting room' : 'Add to fitting room'}
           </button>
           {!tryOnAvailable && (
             <p className="detail-tryon-unavailable" role="status">
-              3D try-on is currently available for selected Women products only.
+              AI image try-on is available for Women products with a product photo.
             </p>
           )}
           {tryOnMessage && (
