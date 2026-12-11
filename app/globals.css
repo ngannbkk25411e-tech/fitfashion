@@ -3638,3 +3638,85 @@ main.story-clean .story-clean-mission p {
     white-space: normal;
   }
 }
+
+
+/* Center Profile and Order History headings and their eyebrow tags */
+.account-profile-header {
+  position: relative;
+  display: block;
+  min-height: 164px;
+  padding: 0 190px;
+  text-align: center;
+}
+.account-profile-heading-copy {
+  width: 100%;
+  text-align: center;
+}
+.account-profile-heading-copy .eyebrow,
+.account-orders-heading-copy .eyebrow {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+.account-profile-heading-copy h1,
+.account-profile-heading-copy p {
+  width: 100%;
+  text-align: center;
+}
+.account-profile-header .account-signout {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+}
+.account-section-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.account-orders-heading-copy {
+  width: 100%;
+  text-align: center;
+}
+.account-orders-heading-copy h2 {
+  text-align: center;
+}
+.account-order-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  padding: 7px 14px;
+  border: 1px solid #ead8dc;
+  border-radius: 999px;
+  background: #fff7f6;
+  color: #92747b;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .account-profile-header {
+    min-height: 0;
+    padding: 0;
+    padding-bottom: 62px;
+    text-align: center;
+  }
+  .account-profile-header .account-signout {
+    right: 50%;
+    bottom: 0;
+    transform: translateX(50%);
+  }
+  .account-section-heading {
+    gap: 10px;
+  }
+}
+@media (max-width: 650px) {
+  .account-profile-header {
+    align-items: initial;
+    flex-direction: initial;
+  }
+  .account-profile-heading-copy h1 {
+    text-align: center;
+  }
+}
