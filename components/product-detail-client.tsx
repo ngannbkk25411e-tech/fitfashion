@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Heart, ArrowLeft, ShoppingBag } from 'lucide-react';
+import { Heart, ArrowLeft, ShoppingBag, Shirt } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
 import { supabase } from '@/lib/supabase';
@@ -12,9 +12,10 @@ import { ProductCard } from '@/components/product-card';
 
 export default function ProductDetailClient({ product, relatedProducts = [] }: { product: Product | null; relatedProducts?: Product[] }) {
   const router = useRouter();
-  const { wishlist, toggleWishlist, addToCart } = useStore();
+  const { wishlist, toggleWishlist, addToCart, tryOnItems, addToTryOn } = useStore();
   const [selectedSize, setSelectedSize] = useState('');
   const [cartMessage, setCartMessage] = useState('');
+  const [tryOnMessage, setTryOnMessage] = useState('');
   const [stockBySize, setStockBySize] = useState<Record<string, number> | undefined>(product?.stockBySize);
   const [stockLoading, setStockLoading] = useState(true);
   const productId = product?.id;
@@ -54,6 +55,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
   if (!product) return <div className="page-shell narrow"><div className="empty-state"><h2>We couldn’t find that style.</h2><Link href="/shop" className="button button-dark">Back to the shop</Link></div></div>;
 
   const saved = wishlist.includes(product.id);
+  const alreadyInTryOn = tryOnItems.some((item) => item.id === product.id);
   const isKids = product.category === 'Girls' || product.category === 'Boys';
   const sizeOptions = product.sizes?.length
     ? product.sizes
@@ -148,6 +150,21 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
               Buy now
             </button>
           </div>
+          <button
+            type="button"
+            className="button button-outline detail-tryon-button"
+            onClick={() => {
+              addToTryOn(product);
+              setTryOnMessage('This product is in your virtual fitting room.');
+            }}
+          >
+            <Shirt size={15}/>{alreadyInTryOn ? 'Added to fitting room' : 'Add to fitting room'}
+          </button>
+          {tryOnMessage && (
+            <p className="detail-tryon-message" role="status">
+              {tryOnMessage} <Link href="/virtual-try-on">Open fitting room →</Link>
+            </p>
+          )}
           {cartMessage && <p className="detail-cart-message" role="status">{cartMessage} {cartMessage.startsWith('Product added') && <Link href="/cart">View bag</Link>}</p>}
         </div>
 
