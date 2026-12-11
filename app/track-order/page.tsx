@@ -13,10 +13,10 @@ type TrackedOrder = {
 };
 
 const stages = [
-  { key: 'pending', label: 'Chờ xác nhận', description: 'Fitfashion has received your order.', icon: Circle },
-  { key: 'confirmed', label: 'Chờ lấy hàng', description: 'Your order is confirmed and waiting for pickup.', icon: PackageCheck },
-  { key: 'shipping', label: 'Chờ giao hàng', description: 'Your package is on its way to you.', icon: Truck },
-  { key: 'delivered', label: 'Giao thành công', description: 'Your order has been delivered successfully.', icon: Check }
+  { key: 'pending', label: 'Pending confirmation', description: 'Fitfashion has received your order.', icon: Circle },
+  { key: 'confirmed', label: 'Awaiting pickup', description: 'Your order is confirmed and waiting for pickup.', icon: PackageCheck },
+  { key: 'shipping', label: 'Out for delivery', description: 'Your package is on its way to you.', icon: Truck },
+  { key: 'delivered', label: 'Delivered successfully', description: 'Your order has been delivered successfully.', icon: Check }
 ];
 
 function getStageIndex(status: string) {
