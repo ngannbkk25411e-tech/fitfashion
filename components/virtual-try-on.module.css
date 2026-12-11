@@ -266,3 +266,32 @@
 .noTryOnProducts p { margin: 0; color: #8a959d; font: 10px/1.65 Arial, sans-serif; }
 .noTryOnProducts a { color: #b56f7f; font: 600 10px Arial, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .outfitNote { margin: 0; color: #929ba1; font: 9px/1.65 Arial, sans-serif; }
+
+
+.tryOnButton,
+.activeTryOnButton {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 6px 9px;
+  border: 1px solid #e8ced2;
+  border-radius: 18px;
+  background: #fff;
+  color: #a65e70;
+  font: 600 9px Arial, sans-serif;
+}
+.activeTryOnButton {
+  border-color: #263d52;
+  background: #263d52;
+  color: #fff;
+}
+.tryOnButton:hover { background: #fff4f3; border-color: #d88b99; }
+.detail-tryon-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+.detail-tryon-unavailable {
+  margin: 9px 0 0;
+  color: #8b9298;
+  font-size: 10px;
+  line-height: 1.55;
+}
