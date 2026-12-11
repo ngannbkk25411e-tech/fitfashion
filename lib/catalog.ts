@@ -15,7 +15,6 @@ export async function getProducts(): Promise<Product[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  // Keep the JSON catalogue as a safe fallback when Supabase is not configured.
   if (!url || !publishableKey) return fallbackProducts;
 
   const supabase = createClient<Database>(url, publishableKey, {
@@ -33,6 +32,26 @@ export async function getProducts(): Promise<Product[]> {
     return fallbackProducts;
   }
 
+  const productIds = (data ?? []).map((row) => row.id);
+  const { data: variants, error: variantsError } = productIds.length
+    ? await supabase
+        .from('product_variants')
+        .select('product_id, size, stock_quantity')
+        .in('product_id', productIds)
+        .eq('is_active', true)
+    : { data: [], error: null };
+
+  if (variantsError) {
+    console.error('Supabase inventory query failed:', variantsError.message);
+  }
+
+  const stockByProduct = new Map<string, Record<string, number>>();
+  for (const variant of variants ?? []) {
+    const stock = stockByProduct.get(variant.product_id) ?? {};
+    stock[variant.size] = variant.stock_quantity;
+    stockByProduct.set(variant.product_id, stock);
+  }
+
   return (data ?? []).map((row) => {
     const localDetails = fallbackBySlug.get(row.slug);
     return {
@@ -43,11 +62,11 @@ export async function getProducts(): Promise<Product[]> {
       category: categoryNames[row.category_slug] ?? 'Women',
       subcategory: row.subcategory,
       image: row.image_path,
-      // Prefer the spreadsheet-backed local product copy and specifications.
       description: localDetails?.description ?? row.description,
       price: localDetails?.price ?? row.price,
       currency: localDetails?.currency ?? row.currency,
       status: localDetails?.status ?? row.status,
+      stockBySize: stockByProduct.get(row.id),
     };
   });
 }
