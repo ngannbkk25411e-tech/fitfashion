@@ -52,12 +52,36 @@ Deno.serve(async (req: Request) => {
     if (!body.payload || typeof body.payload !== "object" || Array.isArray(body.payload)) {
       return jsonResponse({ error: "Missing order details." }, 400);
     }
+
+    const accessToken = (req.headers.get("authorization") ?? "").match(/^Bearer\\s+(.+)$/i)?.[1];
+    if (!accessToken) {
+      return jsonResponse({ error: "Please sign in before placing an order." }, 401);
+    }
+
+    // Validate the caller's access token with Supabase Auth. Never trust a user ID sent by the browser.
+    const authResponse = await fetch(supabaseUrl + "/auth/v1/user", {
+      method: "GET",
+      headers: {
+        "apikey": publishableKey,
+        "Authorization": "Bearer " + accessToken
+      }
+    });
+    if (!authResponse.ok) {
+      return jsonResponse({ error: "Your session has expired. Please sign in again." }, 401);
+    }
+
+    const authenticatedUser = await authResponse.json().catch(() => null);
+    if (!authenticatedUser || typeof authenticatedUser.id !== "string") {
+      return jsonResponse({ error: "We could not verify your account. Please sign in again." }, 401);
+    }
+
     const payload = body.payload as Record<string, unknown>;
     if (!Array.isArray(payload.p_items) || payload.p_items.length === 0 || payload.p_items.length > 30) {
       return jsonResponse({ error: "Invalid order items." }, 400);
     }
+
     functionName = "place_fitfashion_order";
-    args = payload;
+    args = { ...payload, p_user_id: authenticatedUser.id };
   } else if (action === "track-order") {
     const orderNumber = typeof body.orderNumber === "string" ? body.orderNumber.trim().toUpperCase() : "";
     if (!/^FF-\d{8}-[A-F0-9]{12}$/.test(orderNumber)) {
