@@ -26,7 +26,7 @@ export function SiteFooter() {
           <h4 id="footer-contact">Contact Fitfashion ♡</h4>
           <a href="mailto:fitfashion.cskh@gmail.com">Email: fitfashion.cskh@gmail.com</a>
           <a href="tel:+84985144746">Phone: 0985144746</a>
-          <Link href="/policies">FAQ</Link>
+          <Link href="/faq">FAQ</Link>
         </section>
       </div>
       <div className="footer-bottom">
