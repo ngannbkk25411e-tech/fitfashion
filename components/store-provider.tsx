@@ -10,6 +10,7 @@ type Store = {
   addCustomToCart:(customization:CustomizationConfig,size:string)=>void;
   removeFromCart:(id:string,size:string)=>void;
   updateQuantity:(id:string,size:string,qty:number)=>void;
+  clearCart:()=>void;
   toggleWishlist:(id:string)=>void;
   collectVoucher:(id:string)=>void;
   cartCount:number;
@@ -65,6 +66,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    ]),
    removeFromCart:(id,size)=>setCart(old=>old.filter(x=>!(x.productId===id&&x.size===size))),
    updateQuantity:(id,size,qty)=>setCart(old=>old.map(x=>x.productId===id&&x.size===size?{...x,quantity:Math.max(1,qty)}:x)),
+   clearCart:()=>setCart([]),
    toggleWishlist:id=>setWishlist(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]),
    collectVoucher:id=>setCollectedVouchers(old=>old.includes(id)?old:[...old,id]),
    cartCount:cart.reduce((n,x)=>n+x.quantity,0),
