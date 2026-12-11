@@ -289,7 +289,7 @@ export default function AccountPage() {
   return (
     <div className="page-shell account-page">
       <div className="account-profile-header">
-        <div>
+        <div className="account-profile-heading-copy">
           <span className="eyebrow">YOUR FITFASHION ACCOUNT</span>
           <h1>My <i>Profile.</i></h1>
           <p>Manage your account and find every order you have placed.</p>
@@ -310,7 +310,7 @@ export default function AccountPage() {
 
       <section className="account-orders-section">
         <div className="account-section-heading">
-          <div>
+          <div className="account-orders-heading-copy">
             <span className="eyebrow">YOUR PURCHASES</span>
             <h2>Order <i>history.</i></h2>
           </div>
