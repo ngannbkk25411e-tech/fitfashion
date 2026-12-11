@@ -11,13 +11,12 @@ import complaintResolutionIcon from '@/lib/complaint_resolution.png';
 
 type PolicySectionProps = {
   id: string;
-  number: string;
   title: string;
   icon: StaticImageData;
   children: ReactNode;
 };
 
-function PolicySection({ id, number, title, icon, children }: PolicySectionProps) {
+function PolicySection({ id, title, icon, children }: PolicySectionProps) {
   return (
     <section className="policy-card" id={id}>
       <details className="policy-details">
@@ -25,7 +24,7 @@ function PolicySection({ id, number, title, icon, children }: PolicySectionProps
           <span className="policy-icon-wrap">
             <Image src={icon} alt="" aria-hidden="true" width={60} height={60} className="policy-icon-image" />
           </span>
-          <span className="policy-summary-title"><span className="policy-number">{number}.</span> {title}</span>
+          <span className="policy-summary-title">{title}</span>
           <span className="policy-toggle" aria-hidden="true" />
         </summary>
         <div className="policy-content">{children}</div>
@@ -38,18 +37,13 @@ export default function PoliciesPage() {
   return (
     <main className="policy-page">
       <div className="policy-page-inner">
-        <nav className="policy-breadcrumb" aria-label="Breadcrumb">
-          <span>FITFASHION</span><span className="policy-breadcrumb-separator">/</span><span>SUPPORT &amp; POLICIES</span>
-        </nav>
-
         <div className="page-intro">
           <h1>Support &amp; <i>Policies.</i></h1>
           <p>Everything you need to know for a more confident and comfortable shopping experience with Fitfashion.</p>
-          <span className="policy-intro-underline" aria-hidden="true" />
         </div>
 
         <div className="policy-accordion">
-        <PolicySection id="pricing" number="01" title="Pricing Policy" icon={pricingPolicyIcon}>
+        <PolicySection id="pricing" title="Pricing Policy" icon={pricingPolicyIcon}>
           <h3>Currency</h3>
           <p>All product prices listed on the Fitfashion website are calculated in Vietnamese Dong (VND).</p>
 
@@ -61,7 +55,7 @@ export default function PoliciesPage() {
           </ul>
         </PolicySection>
 
-        <PolicySection id="privacy" number="02" title="Privacy Policy" icon={privacyPolicyIcon}>
+        <PolicySection id="privacy" title="Privacy Policy" icon={privacyPolicyIcon}>
           <h3>1. Purpose and Scope of Information Collection</h3>
           <p>We only collect necessary information to process orders and provide customer care, including:</p>
           <p>Full name, phone number, email, and shipping address. Customers are solely responsible for the accuracy of the provided information.</p>
@@ -92,7 +86,7 @@ export default function PoliciesPage() {
           <p>We are committed to never selling, sharing, or exchanging customers' personal information with any third party, except for providing the name, phone number, and address to the shipping carrier to execute delivery, or upon request by competent legal authorities.</p>
         </PolicySection>
 
-        <PolicySection id="payment" number="03" title="Payment Policy" icon={paymentPolicyIcon}>
+        <PolicySection id="payment" title="Payment Policy" icon={paymentPolicyIcon}>
           <p>Customers shopping at Fitfashion can choose one of the following payment methods:</p>
 
           <h3>1. Cash on Delivery (COD)</h3>
@@ -108,7 +102,7 @@ export default function PoliciesPage() {
           <p>All online payment transactions are processed through intermediary payment gateways that meet international security standards. The website does not store customers' card numbers or CVV codes.</p>
         </PolicySection>
 
-        <PolicySection id="returns" number="04" title="Return &amp; Refund Policy" icon={returnRefundPolicyIcon}>
+        <PolicySection id="returns" title="Return &amp; Refund Policy" icon={returnRefundPolicyIcon}>
           <h3>1. Return/Exchange Period</h3>
           <p>Customers are supported with product exchanges within 7 days from the date of successful delivery (based on the shipping carrier's tracking status).</p>
 
@@ -123,7 +117,7 @@ export default function PoliciesPage() {
           <p>Customers message their order details via Chatbot or call the hotline [Phone Number] along with an unboxing video and photos of the product for verification. The shop only issues refunds if the product is defective and out of stock for exchange, or if a prepaid order is out of stock. Refunds via bank transfer take 1 - 3 business days from the date the shop receives the returned goods.</p>
         </PolicySection>
 
-        <PolicySection id="shipping" number="05" title="Shipping Policy" icon={shippingPolicyIcon}>
+        <PolicySection id="shipping" title="Shipping Policy" icon={shippingPolicyIcon}>
           <h3>1. Delivery Scope</h3>
           <p>Nationwide delivery through reputable shipping partners: Giao Hang Nhanh (GHN), Giao Hang Tiet Kiem (GHTK), and Viettel Post.</p>
 
@@ -143,7 +137,7 @@ export default function PoliciesPage() {
           <p>The shipping carrier is responsible for providing complete delivery documents (waybill code, delivery note). In case of delivery delays beyond the estimated timeframe, the shop will proactively notify the customer; customers will receive a voucher or discount offer if the delivery is delayed by more than 5 days compared to the initial commitment.</p>
         </PolicySection>
 
-        <PolicySection id="conditions" number="06" title="Conditions &amp; Restrictions" icon={conditionsRestrictionsIcon}>
+        <PolicySection id="conditions" title="Conditions &amp; Restrictions" icon={conditionsRestrictionsIcon}>
           <h3>1. Inspection Regulations (Co-inspection)</h3>
           <ul>
             <li>The shop encourages customers to visually inspect the package alongside the delivery staff (checking for the correct model, color, size, and quantity).</li>
@@ -160,7 +154,7 @@ export default function PoliciesPage() {
           <p>The actual color of the clothing may differ by approximately 3% - 5% compared to the images on the website due to lighting conditions during photography and the screen resolution of the viewer's device.</p>
         </PolicySection>
 
-        <PolicySection id="complaints" number="07" title="Complaint Resolution" icon={complaintResolutionIcon}>
+        <PolicySection id="complaints" title="Complaint Resolution" icon={complaintResolutionIcon}>
           <h3>Step 1: Receiving Complaints</h3>
           <p>Customers submit feedback via Hotline [Phone Number] or Email [Support Email].</p>
           <p><strong>Working hours:</strong> 8:00 AM - 10:00 PM daily.</p>
@@ -181,7 +175,6 @@ export default function PoliciesPage() {
             <strong>Shop with confidence, feel good with Fitfashion!</strong>
             <span>We are here to make every shopping experience feel easy, thoughtful, and personal.</span>
           </div>
-          <span className="policy-bottom-ribbon" aria-hidden="true" />
         </div>
       </div>
     </main>
