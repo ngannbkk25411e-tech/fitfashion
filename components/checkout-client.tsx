@@ -108,6 +108,10 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Capture the form and its values before the first await.
+    // React's event.currentTarget is only valid during the synchronous handler.
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
     setOrderError('');
     setSubmitting(true);
 
@@ -122,7 +126,6 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
         return;
       }
 
-      const formData = new FormData(event.currentTarget);
       const orderItems = cartLines.map((item) => ({
         productId: item.customization ? null : item.productId,
         size: item.size,
