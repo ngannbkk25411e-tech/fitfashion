@@ -2,10 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Check, Copy, TicketPercent, Truck } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
+import { useRouter } from 'next/navigation';
+import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { formatVnd, vouchers } from '@/lib/vouchers';
 import bankTransferQr from '@/lib/qr_code.png';
@@ -26,6 +28,31 @@ type PlacedOrder = {
 
 export default function CheckoutClient({ products }: { products: Product[] }) {
   const { cart, collectedVouchers, clearCart } = useStore();
+  const router = useRouter();
+  const [authLoading, setAuthLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setCurrentUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setCurrentUser(data.session?.user ?? null);
+      setAuthLoading(false);
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('standard');
   const [selectedVoucherId, setSelectedVoucherId] = useState('');
@@ -87,6 +114,12 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
     try {
       if (!supabase) {
         throw new Error('Checkout is not connected to the order database. Please try again later.');
+      }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        router.push('/account?next=/checkout');
+        setOrderError('Please sign in or create an account before placing an order.');
+        return;
       }
 
       const formData = new FormData(event.currentTarget);
@@ -162,6 +195,27 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
     }
   };
 
+  if (authLoading) {
+    return <div className="page-shell"><div className="empty-state"><h2>Checking your account…</h2><p>Please wait while we verify your sign-in status.</p></div></div>;
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="page-shell narrow account-checkout-gate">
+        <div className="page-intro">
+          <span className="eyebrow">YOUR FITFASHION ACCOUNT</span>
+          <h1>Sign in to <i>checkout.</i></h1>
+          <p>You need a Fitfashion account to place an order. Sign in or create an account to continue securely.</p>
+        </div>
+        <div className="account-checkout-gate-card">
+          <p>Your bag will be saved while you sign in.</p>
+          <Link href="/account?next=/checkout" className="button button-dark">Sign in / Create account</Link>
+          <Link href="/cart" className="account-checkout-back">Return to bag</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (placedOrder) {
     return (
       <div className="page-shell narrow checkout-success-page">
@@ -203,6 +257,7 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
 
           <div className="order-success-actions">
             <Link href={'/track-order?orderId=' + encodeURIComponent(placedOrder.orderNumber)} className="button button-pink">Track this order</Link>
+            <Link href="/account" className="button button-outline">View my account</Link>
             <Link href="/shop" className="button button-outline">Continue shopping</Link>
           </div>
         </div>
@@ -230,8 +285,8 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
         <div className="form-card checkout-form-card">
           <h2>Shipping information</h2>
           <div className="form-grid">
-            <label>Full name<input name="fullName" required placeholder="Full name" autoComplete="name"/></label>
-            <label>Email address<input name="email" required type="email" placeholder="Email address" autoComplete="email"/></label>
+            <label>Full name<input name="fullName" required placeholder="Full name" autoComplete="name" defaultValue={typeof currentUser?.user_metadata?.full_name === 'string' ? currentUser.user_metadata.full_name : ''}/></label>
+            <label>Email address<input name="email" required type="email" placeholder="Email address" autoComplete="email" defaultValue={currentUser?.email ?? ''}/></label>
             <label>Phone number<input name="phone" required placeholder="Phone number" autoComplete="tel"/></label>
             <label>City / Province<input name="province" required placeholder="City or province" autoComplete="address-level1"/></label>
             <label>District<input name="district" placeholder="District" autoComplete="address-level2"/></label>
