@@ -54,9 +54,14 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="product-quick-add">
             <span className="product-quick-add-label">Choose a size to add to your bag</span>
             <div className="product-quick-sizes">
-              {sizeOptions.map((size) => (
-                <button key={size} type="button" onClick={() => handleQuickAdd(size)}>{size}</button>
-              ))}
+              {sizeOptions.map((size) => {
+                const outOfStock = product.stockBySize?.[size] === 0;
+                return (
+                  <button key={size} type="button" disabled={outOfStock} title={outOfStock ? 'Out of stock' : undefined} onClick={() => handleQuickAdd(size)}>
+                    {size}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
