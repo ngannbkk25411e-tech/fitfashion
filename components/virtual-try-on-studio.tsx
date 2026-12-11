@@ -58,7 +58,7 @@ type GradioQueueStatus = {
 
 function getGradioImageUrl(value: unknown): string | null {
   if (typeof value === "string") {
-    if (/^https?:\\/\\//i.test(value)) return value;
+    if (value.startsWith("http://") || value.startsWith("https://")) return value;
     if (value.startsWith("/file=")) return new URL(value, OOTD_SPACE_ORIGIN).toString();
     if (value.startsWith("/tmp/gradio/")) {
       return new URL(`/file=${value}`, OOTD_SPACE_ORIGIN).toString();
