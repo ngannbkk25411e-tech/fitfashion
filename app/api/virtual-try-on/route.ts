@@ -109,8 +109,29 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Không thể kết nối Replicate.";
     console.error("IDM-VTON prediction creation failed:", message);
-    if (message.includes("REPLICATE_API_TOKEN")) return jsonError(message, 503);
-    return jsonError("Không thể khởi tạo IDM-VTON. Hãy kiểm tra API token và hạn mức Replicate.", 502);
+
+    if (message.includes("REPLICATE_API_TOKEN")) {
+      return jsonError(message, 503);
+    }
+
+    // Replicate returns HTTP 402 when the account has no remaining credit.
+    // Surface the actual billing issue instead of asking users to debug a
+    // token that is already authenticating successfully.
+    if (message.includes("Insufficient credit") || /status 402\\b/.test(message)) {
+      return jsonError(
+        "Tài khoản Replicate đã kết nối thành công nhưng không đủ credit để chạy IDM-VTON. Hãy nạp credit tại https://replicate.com/account/billing#billing rồi thử lại.",
+        402,
+      );
+    }
+
+    if (/status 401\\b|status 403\\b/.test(message)) {
+      return jsonError(
+        "Replicate từ chối API token. Hãy kiểm tra REPLICATE_API_TOKEN trong Vercel Environment Variables.",
+        401,
+      );
+    }
+
+    return jsonError("Không thể khởi tạo IDM-VTON. Vui lòng kiểm tra kết nối Replicate và thử lại.", 502);
   }
 }
 
