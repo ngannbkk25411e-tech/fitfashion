@@ -22,6 +22,7 @@ export function SiteFooter() {
           <Link href="/policies">FAQ &amp; Help Center</Link>
           <Link href="/policies#shipping">Shipping Policy</Link>
           <Link href="/policies#returns">Returns &amp; Exchanges</Link>
+          <Link href="/track-order">Track an order</Link>
         </section>
 
         <section className="footer-column footer-contact" aria-labelledby="footer-contact">
