@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Client, handle_file } from "@gradio/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BODY_PROFILE_EVENT,
@@ -42,7 +43,88 @@ type ViewerScene = {
   bodySize: import("three").Vector3;
 };
 
-type PredictionStatus = "starting" | "processing" | "succeeded" | "failed" | "canceled";
+const OOTD_SPACE_ID = "levihsu/OOTDiffusion";
+const OOTD_SPACE_ORIGIN = "https://levihsu-ootdiffusion.hf.space";
+
+type GradioQueueStatus = {
+  stage?: "pending" | "generating" | "complete" | "error";
+  position?: number;
+  size?: number;
+  eta?: number;
+  message?: string;
+  success?: boolean;
+  code?: string;
+};
+
+function getGradioImageUrl(value: unknown): string | null {
+  if (typeof value === "string") {
+    if (/^https?:\\/\\//i.test(value)) return value;
+    if (value.startsWith("/file=")) return new URL(value, OOTD_SPACE_ORIGIN).toString();
+    if (value.startsWith("/tmp/gradio/")) {
+      return new URL(`/file=${value}`, OOTD_SPACE_ORIGIN).toString();
+    }
+    return null;
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const url = getGradioImageUrl(item);
+      if (url) return url;
+    }
+    return null;
+  }
+
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    // OOTDiffusion's /process_dc returns a Gradio Gallery:
+    // [{ image: FileData, caption: null }].
+    for (const key of ["url", "image", "path", "data", "output", "images"]) {
+      const url = getGradioImageUrl(record[key]);
+      if (url) return url;
+    }
+  }
+
+  return null;
+}
+
+function getQueueStatusMessage(status: GradioQueueStatus): string {
+  if (status.stage === "pending") {
+    const position = typeof status.position === "number"
+      ? ` · vị trí hàng đợi #${status.position + 1}`
+      : "";
+    const eta = typeof status.eta === "number" && status.eta > 0
+      ? ` · dự kiến ${Math.ceil(status.eta)} giây`
+      : "";
+    return `Đang chờ GPU Hugging Face xử lý${position}${eta}...`;
+  }
+  if (status.stage === "generating") {
+    return status.message || "GPU đang tạo ảnh thử đồ...";
+  }
+  if (status.stage === "complete") return "Đã tạo ảnh xong, đang tải kết quả...";
+  if (status.stage === "error") {
+    throw new Error(status.message || "Hugging Face Space gặp lỗi khi xử lý ảnh.");
+  }
+  return status.message || "Đang xử lý ảnh trên Hugging Face...";
+}
+
+function formatGradioError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  const lower = message.toLowerCase();
+
+  if (/429|503|overload|overloaded|queue.{0,20}(full|busy)|too many requests|capacity|rate limit|zerogpu|gpu quota/.test(lower)) {
+    return "Hugging Face Space đang quá tải hoặc đã hết lượt GPU tạm thời. Ảnh chưa được tạo; hãy đợi một chút rồi thử lại.";
+  }
+  if (/sleeping|waking|building|starting/.test(lower)) {
+    return "Hugging Face Space đang khởi động. Hãy đợi Space sẵn sàng rồi thử lại.";
+  }
+  if (/failed to fetch|networkerror|websocket|sse|connection/.test(lower)) {
+    return "Không thể kết nối tới Hugging Face Space. Có thể Space đang ngủ, đang khởi động hoặc mạng bị gián đoạn.";
+  }
+  if (/not found|404|process_dc/.test(lower)) {
+    return "Không tìm thấy endpoint full-body /process_dc của OOTDiffusion. Hãy kiểm tra trạng thái Space hoặc API của Space đã thay đổi.";
+  }
+  return message || "Đã xảy ra lỗi khi kết nối Hugging Face Space.";
+}
 
 function getGarmentCategory(product: Product): "upper_body" | "lower_body" | "dresses" {
   const subcategory = product.subcategory.toLowerCase();
@@ -389,6 +471,8 @@ export function VirtualTryOnStudio() {
     setResultImageUrl(null);
     setShowResult(false);
 
+    let timedOut = false;
+
     try {
       const [humanBlob, garmentResponse] = await Promise.all([
         captureHumanImage(),
@@ -401,68 +485,90 @@ export function VirtualTryOnStudio() {
         throw new Error("Ảnh sản phẩm không đúng định dạng. Hãy chọn ảnh JPG, PNG hoặc WebP.");
       }
 
-      const formData = new FormData();
-      formData.append("human_img", humanBlob, "mannequin.png");
-      formData.append(
-        "garm_img",
-        garmentBlob,
-        selectedGarment.image.split("/").pop() || "garment-image",
+      const humanFile = new File([humanBlob], "mannequin.png", { type: "image/png" });
+      const garmentFile = new File(
+        [garmentBlob],
+        selectedGarment.image.split("/").pop() || "garment.png",
+        { type: garmentBlob.type },
       );
-      formData.append("garment_des", selectedGarment.name);
-      formData.append("category", getGarmentCategory(selectedGarment));
-      formData.append("crop", "false");
 
-      setGenerationStatus("Đang gửi ảnh đến IDM-VTON...");
-      const createResponse = await fetch("/api/virtual-try-on", {
-        method: "POST",
-        body: formData,
+      setGenerationStatus("Đang kết nối Hugging Face OOTDiffusion...");
+      const app = await Client.connect(OOTD_SPACE_ID, {
+        events: ["status", "data"],
+        status_callback: (spaceStatus) => {
+          if (spaceStatus.status === "sleeping" || spaceStatus.status === "starting") {
+            setGenerationStatus("Hugging Face Space đang khởi động...");
+          } else if (spaceStatus.status === "building") {
+            setGenerationStatus("Hugging Face Space đang cập nhật. Vui lòng chờ...");
+          } else if (spaceStatus.status === "space_error" || spaceStatus.status === "paused" || spaceStatus.status === "error") {
+            setGenerationStatus(spaceStatus.message || "Hugging Face Space hiện không sẵn sàng.");
+          } else if (spaceStatus.status === "running") {
+            setGenerationStatus("Đã kết nối GPU Hugging Face. Đang gửi ảnh...");
+          }
+        },
       });
-      const createData = await createResponse.json();
-      if (!createResponse.ok) throw new Error(createData.error || "Không thể khởi tạo lượt thử đồ.");
 
-      const predictionId = createData.predictionId as string | undefined;
-      if (!predictionId) throw new Error("API không trả về mã xử lý ảnh.");
+      const category = getGarmentCategory(selectedGarment);
+      const ootdCategory = category === "upper_body"
+        ? "Upper-body"
+        : category === "dresses"
+          ? "Dress"
+          : "Lower-body";
 
-      let completedImageUrl: string | null = null;
-      for (let attempt = 0; attempt < 90; attempt += 1) {
-        setGenerationStatus(
-          attempt < 3
-            ? "IDM-VTON đang khởi tạo..."
-            : "AI đang xử lý và ghép trang phục lên mannequin...",
-        );
-        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+      // The live OOTDiffusion Space exposes /process_dc for full-body try-on.
+      // Its exact input order is:
+      // vton_img, garm_img, category, n_samples, n_steps, image_scale, seed.
+      const job = app.submit("/process_dc", [
+        handle_file(humanFile),
+        handle_file(garmentFile),
+        ootdCategory,
+        1,    // n_samples
+        20,   // n_steps (Space minimum/default)
+        2,    // image_scale
+        -1,   // random seed
+      ]);
 
-        const statusResponse = await fetch(
-          "/api/virtual-try-on?predictionId=" + encodeURIComponent(predictionId),
-          { cache: "no-store" },
-        );
-        const statusData = await statusResponse.json();
-        if (!statusResponse.ok) {
-          throw new Error(statusData.error || "Không thể kiểm tra trạng thái thử đồ.");
+      setGenerationStatus("Đã gửi ảnh. Đang chờ vị trí trong hàng đợi GPU...");
+      let outputData: unknown = null;
+
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        job.cancel();
+      }, 12 * 60 * 1000);
+
+      try {
+        for await (const event of job) {
+          if (event.type === "status") {
+            const rawStatus = event as unknown as GradioQueueStatus & { status?: GradioQueueStatus };
+            const status = rawStatus.status ?? rawStatus;
+            setGenerationStatus(getQueueStatusMessage(status));
+          } else if (event.type === "data") {
+            outputData = (event as unknown as { data?: unknown }).data;
+          }
         }
-
-        const status = statusData.status as PredictionStatus;
-        if (status === "succeeded" && typeof statusData.imageUrl === "string") {
-          completedImageUrl = statusData.imageUrl;
-          break;
-        }
-        if (status === "failed" || status === "canceled") {
-          throw new Error(statusData.error || "IDM-VTON không thể tạo ảnh thử đồ lần này.");
-        }
+      } finally {
+        window.clearTimeout(timeoutId);
       }
 
-      if (!completedImageUrl) throw new Error("Quá thời gian chờ kết quả. Vui lòng thử lại sau.");
-      setResultImageUrl(completedImageUrl);
+      if (timedOut) {
+        throw new Error("Hugging Face đã chờ quá 12 phút. Lượt xử lý được hủy; hãy thử lại sau.");
+      }
+
+      const outputUrl = getGradioImageUrl(outputData);
+      if (!outputUrl) {
+        throw new Error("Space đã kết thúc lượt xử lý nhưng không trả về URL ảnh. Hãy thử lại hoặc kiểm tra API của Space.");
+      }
+
+      setResultImageUrl(outputUrl);
       setShowResult(true);
       setGenerationStatus("Đã tạo ảnh thử đồ thành công.");
     } catch (error) {
-      setViewerError(error instanceof Error ? error.message : "Đã xảy ra lỗi khi thử đồ.");
+      setViewerError(formatGradioError(error));
       setGenerationStatus("");
     } finally {
       setIsGenerating(false);
     }
   }
-
   return (
     <section className={styles.studio}>
       <div className={styles.viewerCard}>
