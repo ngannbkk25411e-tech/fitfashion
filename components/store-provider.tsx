@@ -1,10 +1,12 @@
 'use client';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { CartItem, CustomizationConfig } from '@/lib/types';
+import type { Product } from '@/lib/products';
 
 type Store = {
   cart: CartItem[];
   wishlist: string[];
+  tryOnItems: Product[];
   collectedVouchers: string[];
   addToCart:(id:string,size?:string)=>void;
   addCustomToCart:(customization:CustomizationConfig,size:string)=>void;
@@ -12,6 +14,9 @@ type Store = {
   updateQuantity:(id:string,size:string,qty:number)=>void;
   clearCart:()=>void;
   toggleWishlist:(id:string)=>void;
+  addToTryOn:(product:Product)=>void;
+  removeFromTryOn:(id:string)=>void;
+  clearTryOn:()=>void;
   collectVoucher:(id:string)=>void;
   cartCount:number;
   wishlistCount:number;
@@ -20,6 +25,7 @@ const StoreContext=createContext<Store|null>(null);
 export function StoreProvider({children}:{children:React.ReactNode}){
  const [cart,setCart]=useState<CartItem[]>([]);
  const [wishlist,setWishlist]=useState<string[]>([]);
+ const [tryOnItems,setTryOnItems]=useState<Product[]>([]);
  const [collectedVouchers,setCollectedVouchers]=useState<string[]>([]);
  const [ready,setReady]=useState(false);
 
@@ -27,9 +33,11 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    try {
      const storedCart = JSON.parse(localStorage.getItem('ff-cart') || '[]');
      const storedWishlist = JSON.parse(localStorage.getItem('ff-wishlist') || '[]');
+     const storedTryOnItems = JSON.parse(localStorage.getItem('ff-try-on') || '[]');
      const storedVouchers = JSON.parse(localStorage.getItem('ff-vouchers') || '[]');
      if (Array.isArray(storedCart)) setCart(storedCart);
      if (Array.isArray(storedWishlist)) setWishlist(storedWishlist);
+     if (Array.isArray(storedTryOnItems)) setTryOnItems(storedTryOnItems.filter((item): item is Product => Boolean(item && typeof item.id === 'string' && typeof item.slug === 'string' && typeof item.name === 'string' && typeof item.image === 'string')));
      if (Array.isArray(storedVouchers)) setCollectedVouchers(storedVouchers.filter((item): item is string => typeof item === 'string'));
    } catch {
      // Keep an empty local store if previously saved data is malformed.
@@ -41,13 +49,15 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    if(ready){
      localStorage.setItem('ff-cart',JSON.stringify(cart));
      localStorage.setItem('ff-wishlist',JSON.stringify(wishlist));
+     localStorage.setItem('ff-try-on',JSON.stringify(tryOnItems));
      localStorage.setItem('ff-vouchers',JSON.stringify(collectedVouchers));
    }
- },[cart,wishlist,collectedVouchers,ready]);
+ },[cart,wishlist,tryOnItems,collectedVouchers,ready]);
 
  const value=useMemo<Store>(()=>({
    cart,
    wishlist,
+   tryOnItems,
    collectedVouchers,
    addToCart:(id,size='One size')=>setCart(old=>{
      const found=old.find(x=>x.productId===id&&x.size===size);
@@ -68,10 +78,13 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    updateQuantity:(id,size,qty)=>setCart(old=>old.map(x=>x.productId===id&&x.size===size?{...x,quantity:Math.max(1,qty)}:x)),
    clearCart:()=>setCart([]),
    toggleWishlist:id=>setWishlist(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]),
+   addToTryOn:product=>setTryOnItems(old=>old.some(item=>item.id===product.id)?old:[...old,product]),
+   removeFromTryOn:id=>setTryOnItems(old=>old.filter(item=>item.id!==id)),
+   clearTryOn:()=>setTryOnItems([]),
    collectVoucher:id=>setCollectedVouchers(old=>old.includes(id)?old:[...old,id]),
    cartCount:cart.reduce((n,x)=>n+x.quantity,0),
    wishlistCount:wishlist.length
- }),[cart,wishlist,collectedVouchers]);
+ }),[cart,wishlist,tryOnItems,collectedVouchers]);
 
  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
