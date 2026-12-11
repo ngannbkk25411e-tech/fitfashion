@@ -56,11 +56,14 @@ export default function TrackOrderPage() {
     setOrder(null);
 
     try {
-      const { data, error } = await supabase.rpc('track_fitfashion_order', {
-        p_order_number: normalizedOrderId
+      const { data, error } = await supabase.functions.invoke('order-api', {
+        body: {
+          action: 'track-order',
+          orderNumber: normalizedOrderId
+        }
       });
       if (error) throw error;
-      const records = Array.isArray(data) ? data as TrackedOrder[] : data ? [data as TrackedOrder] : [];
+      const records = Array.isArray(data?.orders) ? data.orders as TrackedOrder[] : [];
       setOrder(records[0] ?? null);
       setSearched(true);
       if (!records.length) setErrorMessage('We could not find an order with that ID. Please check it and try again.');
