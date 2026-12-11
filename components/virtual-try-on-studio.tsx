@@ -410,7 +410,7 @@ export function VirtualTryOnStudio() {
       );
       formData.append("garment_des", selectedGarment.name);
       formData.append("category", getGarmentCategory(selectedGarment));
-      formData.append("crop", "true");
+      formData.append("crop", "false");
 
       setGenerationStatus("Đang gửi ảnh đến IDM-VTON...");
       const createResponse = await fetch("/api/virtual-try-on", {
