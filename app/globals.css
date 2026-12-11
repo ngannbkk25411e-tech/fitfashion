@@ -2856,3 +2856,358 @@ main.story-clean .story-clean-mission p {
     text-align: center !important;
   }
 }
+
+
+/* Inventory availability on product selectors */
+.detail-size-option:disabled,
+.product-quick-sizes button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+.detail-stock-message {
+  margin: 8px 0 0;
+  color: #6f8b79;
+  font: 12px/1.5 Arial, sans-serif;
+}
+
+/* Checkout order confirmation and bank-transfer QR */
+.checkout-success-page {
+  max-width: 760px !important;
+}
+.order-success-card {
+  padding: clamp(24px, 5vw, 46px);
+  border: 1px solid #f0dfe0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 14px 42px #263d520d;
+  text-align: center;
+}
+.order-success-card .success-mark {
+  margin: 0 auto 18px;
+}
+.order-success-card h1 {
+  margin: 8px 0 10px;
+  color: var(--navy);
+  font: 500 clamp(37px, 5vw, 48px)/1.1 'Cormorant Garamond', serif;
+}
+.order-success-card h1 i { color: #d77f91; }
+.order-success-card > p {
+  max-width: 550px;
+  margin: 0 auto 22px;
+  color: #78838c;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.order-id-panel {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 22px 0 15px;
+  padding: 18px;
+  border: 1px dashed #dfacb5;
+  border-radius: 13px;
+  background: #fff7f6;
+}
+.order-id-panel > span,
+.bank-transfer-reference > span {
+  color: #9d7c82;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+.order-id-panel > strong {
+  color: var(--navy);
+  font: 700 clamp(19px, 4vw, 27px)/1.35 Arial, sans-serif;
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
+}
+.order-copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #bd7484;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.order-confirm-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 2px;
+  border-bottom: 1px solid #f0e7e5;
+  color: #71808b;
+  font-size: 13px;
+}
+.order-confirm-total strong {
+  color: var(--navy);
+  font-size: 19px;
+}
+.bank-transfer-panel {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 24px 18px;
+  border-radius: 15px;
+  background: #fff8f6;
+}
+.bank-transfer-panel h2 {
+  margin: 0;
+  color: var(--navy);
+  font: 600 25px 'Cormorant Garamond', serif;
+}
+.bank-transfer-panel > p {
+  max-width: 520px;
+  margin: 0;
+  color: #78838c;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.bank-transfer-qr {
+  width: min(280px, 78vw);
+  height: auto;
+  padding: 10px;
+  border: 1px solid #eee2df;
+  border-radius: 12px;
+  background: white;
+  object-fit: contain;
+}
+.bank-qr-download { margin-top: 3px; }
+.bank-transfer-reference {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 8px;
+  padding: 13px;
+  border-radius: 10px;
+  background: white;
+}
+.bank-transfer-reference strong {
+  color: var(--navy);
+  font: 700 16px Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.bank-transfer-reference small {
+  color: #7c8790;
+  font-size: 11px;
+  line-height: 1.55;
+  text-align: center;
+}
+.bank-transfer-amount {
+  color: var(--navy) !important;
+  font-size: 14px !important;
+}
+.bank-transfer-amount strong { font-size: 18px; }
+.order-success-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 23px;
+}
+.checkout-order-error {
+  margin: 15px 0;
+  padding: 12px 14px;
+  border: 1px solid #efc9c9;
+  border-radius: 9px;
+  background: #fff5f4;
+  color: #a64d55;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.checkout-place-order { width: 100%; min-height: 46px; }
+.checkout-place-order:disabled { opacity: .6; cursor: wait; }
+.checkout-demo-note {
+  margin: 10px 0 0;
+  color: #939da4;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Customer order tracking */
+.order-tracking-page { max-width: 840px !important; }
+.order-tracking-page .page-intro { margin-bottom: 26px; }
+.order-tracking-page .page-intro h1 { color: var(--navy); }
+.tracking-search-card,
+.tracking-result-card {
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid #eee0df;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 30px #263d5209;
+}
+.tracking-search-form > label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tracking-search-control {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.tracking-search-control input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e8dedd;
+  border-radius: 8px;
+  padding: 12px 14px;
+  outline-color: #d88b99;
+  color: var(--navy);
+  font: 13px Arial, sans-serif;
+}
+.tracking-search-control button { white-space: nowrap; }
+.tracking-search-form > small {
+  display: block;
+  margin-top: 8px;
+  color: #929ba2;
+  font-size: 10px;
+}
+.tracking-error {
+  margin: 14px 0 0;
+  color: #ae5964;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.tracking-result-card { margin-top: 18px; }
+.tracking-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f0e7e5;
+}
+.tracking-result-heading h2 {
+  margin: 6px 0 0;
+  color: var(--navy);
+  font: 700 19px/1.4 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.tracking-status-chip {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: #f9e8e9;
+  color: #a75f70;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tracking-timeline {
+  display: grid;
+  gap: 0;
+  padding: 18px 0 7px;
+}
+.tracking-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-height: 76px;
+  color: #aab2b8;
+}
+.tracking-stage:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  bottom: 0;
+  width: 2px;
+  background: #e8e9e9;
+}
+.tracking-stage.completed:not(:last-child)::after { background: #d88d9b; }
+.tracking-stage-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e6e7e7;
+  border-radius: 50%;
+  background: white;
+}
+.tracking-stage.completed .tracking-stage-marker {
+  border-color: #e5a5af;
+  background: #fae9eb;
+  color: #b96f80;
+}
+.tracking-stage.current .tracking-stage-marker {
+  box-shadow: 0 0 0 4px #f9edef;
+}
+.tracking-stage-copy {
+  display: grid;
+  gap: 4px;
+  padding-top: 2px;
+}
+.tracking-stage-copy strong {
+  color: #87939b;
+  font-size: 13px;
+}
+.tracking-stage.completed .tracking-stage-copy strong { color: var(--navy); }
+.tracking-stage-copy span {
+  color: #929da4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.tracking-order-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #f0e7e5;
+  color: #85919a;
+  font-size: 11px;
+}
+.tracking-order-meta strong {
+  color: var(--navy);
+  text-align: right;
+}
+.tracking-payment-note,
+.tracking-cancelled-note {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #fff8ee;
+  color: #8b6b45;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.tracking-help-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  color: #7e8a92;
+  font-size: 12px;
+}
+.tracking-help-note p { margin: 0; }
+.tracking-help-note a {
+  color: #bb7180;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media(max-width:650px) {
+  .order-success-card { padding: 24px 16px; }
+  .order-id-panel { padding: 14px 10px; }
+  .order-id-panel > strong { font-size: 17px; }
+  .bank-transfer-panel { padding: 20px 12px; }
+  .order-success-actions { display: grid; }
+  .order-success-actions .button { width: 100%; }
+  .tracking-search-control { flex-direction: column; }
+  .tracking-search-control button { width: 100%; }
+  .tracking-result-heading { align-items: flex-start; flex-direction: column; }
+  .tracking-order-meta { align-items: flex-start; flex-direction: column; }
+}
