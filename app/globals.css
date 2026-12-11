@@ -2813,3 +2813,46 @@ main.story-clean .story-clean-mission p {
 .policy-bottom-ribbon::after {
   display: none !important;
 }
+
+
+/* Explicit centered heading layout for Support & Policies */
+.policy-page .policy-page-heading {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 auto 29px !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+.policy-page .policy-page-heading h1 {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 auto 10px !important;
+  text-align: center !important;
+}
+.policy-page .policy-page-heading p {
+  display: block !important;
+  width: 100% !important;
+  max-width: 820px !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+}
+@media (max-width: 650px) {
+  .policy-page .policy-page-heading {
+    width: 100% !important;
+    margin: 0 auto 20px !important;
+  }
+  .policy-page .policy-page-heading h1 {
+    width: 100% !important;
+    text-align: center !important;
+  }
+  .policy-page .policy-page-heading p {
+    width: 100% !important;
+    max-width: 100% !important;
+    text-align: center !important;
+  }
+}
