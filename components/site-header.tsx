@@ -11,7 +11,7 @@ export function SiteHeader() {
   return <header className="site-header"><div className="header-inner">
     <Link href="/" className="brand" aria-label="Fitfashion home"><Image src="/products/Analysis%20output%201.png?v=flower-lineart-1" alt="Fitfashion — Find Your Fit · Meet Your Style" width={312} height={89} priority className="brand-logo"/></Link>
     <nav className={open ? 'main-nav nav-open' : 'main-nav'}>
-      <Link href="/">Home</Link><Link href="/about">Our Story</Link><Link href="/shop">Shop</Link><Link href="/customize">Customize</Link><Link href="/virtual-try-on">Virtual Try-On</Link><Link href="/policies">Support</Link>
+      <Link href="/">Home</Link><Link href="/about">Our Story</Link><Link href="/shop">Shop</Link><Link href="/customize">Customize</Link><Link href="/virtual-try-on">Virtual Try-On</Link><Link href="/faq">Support</Link>
     </nav>
     <div className="header-actions">
       <Link href="/wishlist" className="header-action-link" aria-label={`Wishlist, ${wishlistCount} items`}>
