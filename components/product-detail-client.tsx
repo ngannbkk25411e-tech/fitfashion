@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Heart, ArrowLeft, ShoppingBag } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
+import { supabase } from '@/lib/supabase';
 import { ProductCard } from '@/components/product-card';
 
 export default function ProductDetailClient({ product, relatedProducts = [] }: { product: Product | null; relatedProducts?: Product[] }) {
@@ -14,6 +15,40 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
   const { wishlist, toggleWishlist, addToCart } = useStore();
   const [selectedSize, setSelectedSize] = useState('');
   const [cartMessage, setCartMessage] = useState('');
+  const [stockBySize, setStockBySize] = useState<Record<string, number> | undefined>(product?.stockBySize);
+  const [stockLoading, setStockLoading] = useState(true);
+  const productId = product?.id;
+  const initialStock = product?.stockBySize;
+
+  useEffect(() => {
+    let active = true;
+    setStockBySize(initialStock);
+
+    if (!productId || !supabase) {
+      setStockLoading(false);
+      return () => { active = false; };
+    }
+
+    setStockLoading(true);
+    const loadStock = async () => {
+      const { data, error } = await supabase
+        .from('product_variants')
+        .select('size, stock_quantity')
+        .eq('product_id', productId)
+        .eq('is_active', true);
+
+      if (!active) return;
+      if (!error) {
+        const latestStock: Record<string, number> = {};
+        for (const variant of data ?? []) latestStock[variant.size] = variant.stock_quantity;
+        setStockBySize(latestStock);
+      }
+      setStockLoading(false);
+    };
+
+    void loadStock();
+    return () => { active = false; };
+  }, [productId, initialStock]);
 
   if (!product) return <div className="page-shell narrow"><div className="empty-state"><h2>We couldn’t find that style.</h2><Link href="/shop" className="button button-dark">Back to the shop</Link></div></div>;
 
@@ -28,7 +63,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
       setCartMessage('Please select a size before purchasing.');
       return;
     }
-    if (product.stockBySize?.[selectedSize] === 0) {
+    if (stockBySize?.[selectedSize] === 0) {
       setCartMessage('This size is currently out of stock.');
       return;
     }
@@ -76,28 +111,33 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
         <div className="detail-purchase-panel">
           <div className="detail-size-heading">
             <span className="detail-size-label">SELECT SIZE</span>
+            <span className="detail-size-stock-caption">Available stock by size</span>
           </div>
-          <div className="detail-size-options" role="group" aria-label="Select a size">
-            {sizeOptions.map((size) => (
-              <button
-                key={size}
-                type="button"
-                className={'detail-size-option' + (selectedSize === size ? ' selected' : '')}
-                aria-pressed={selectedSize === size}
-                disabled={product.stockBySize?.[size] === 0}
-                title={product.stockBySize?.[size] === 0 ? 'Out of stock' : undefined}
-                onClick={() => { setSelectedSize(size); setCartMessage(''); }}
-              >
-                {size}
-              </button>
-            ))}
+          <div className="detail-size-options" role="group" aria-label="Select a size and view available stock">
+            {sizeOptions.map((size) => {
+              const stock = stockBySize?.[size];
+              const stockLabel = stock === undefined
+                ? stockLoading ? 'Loading…' : 'Unavailable'
+                : stock === 0 ? 'Out of stock' : stock + ' left';
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  className={'detail-size-option' + (selectedSize === size ? ' selected' : '') + (stock === 0 ? ' sold-out' : '')}
+                  aria-pressed={selectedSize === size}
+                  aria-label={size + ', ' + stockLabel}
+                  disabled={stock === 0}
+                  title={stock === 0 ? 'Out of stock' : stock === undefined ? 'Stock information unavailable' : stock + ' units available'}
+                  onClick={() => { setSelectedSize(size); setCartMessage(''); }}
+                >
+                  <span className="detail-size-value">{size}</span>
+                  <span className="detail-size-stock">{stockLabel}</span>
+                </button>
+              );
+            })}
           </div>
-          {selectedSize && product.stockBySize?.[selectedSize] != null && (
-            <p className="detail-stock-message" role="status">
-              {product.stockBySize[selectedSize] === 0
-                ? 'Out of stock'
-                : String(product.stockBySize[selectedSize]) + ' available in size ' + selectedSize}
-            </p>
+          {stockBySize === undefined && !stockLoading && (
+            <p className="detail-stock-unavailable" role="status">Live stock information is temporarily unavailable. Stock will be checked again at checkout.</p>
           )}
           <div className="detail-purchase-actions">
             <button type="button" className="button button-dark" onClick={() => addSelectedToCart(false)}>
