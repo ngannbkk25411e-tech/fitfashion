@@ -220,7 +220,7 @@ export type Database = {
           subtotal: number
           total_amount: number
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -267,7 +267,7 @@ export type Database = {
           subtotal?: number
           total_amount?: number
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
