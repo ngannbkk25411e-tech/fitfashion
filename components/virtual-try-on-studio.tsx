@@ -17,10 +17,110 @@ import styles from "./virtual-try-on.module.css";
 
 const shapeById = (id: BodyShapeId) => BODY_SHAPES.find((shape) => shape.id === id) ?? BODY_SHAPES[4];
 
+type BodyProfileSlice = {
+  y: number;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+};
+
+const BODY_PROFILE_BINS = 88;
+
+function measureBodyProfile(
+  THREE: typeof import("three"),
+  avatarRoot: import("three").Group,
+  mannequin: import("three").Group,
+  bodyHeight: number,
+): BodyProfileSlice[] {
+  const bins = Array.from({ length: BODY_PROFILE_BINS }, () => ({
+    count: 0,
+    minX: Number.POSITIVE_INFINITY,
+    maxX: Number.NEGATIVE_INFINITY,
+    minZ: Number.POSITIVE_INFINITY,
+    maxZ: Number.NEGATIVE_INFINITY,
+  }));
+
+  avatarRoot.updateMatrixWorld(true);
+  const inverseAvatarWorld = avatarRoot.matrixWorld.clone().invert();
+  const point = new THREE.Vector3();
+
+  mannequin.traverse((object) => {
+    const mesh = object as import("three").Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+
+    const positions = mesh.geometry.getAttribute("position");
+    if (!positions) return;
+
+    // Convert every sampled mannequin vertex into avatarRoot-local coordinates.
+    // This keeps the measurements valid even when a GLB has nested transforms.
+    const meshToAvatar = inverseAvatarWorld.clone().multiply(mesh.matrixWorld);
+    const step = Math.max(1, Math.floor(positions.count / 90000));
+
+    for (let index = 0; index < positions.count; index += step) {
+      point.fromBufferAttribute(positions, index).applyMatrix4(meshToAvatar);
+      const binIndex = Math.max(
+        0,
+        Math.min(BODY_PROFILE_BINS - 1, Math.floor((point.y / bodyHeight) * BODY_PROFILE_BINS)),
+      );
+      const bin = bins[binIndex];
+      bin.count += 1;
+      bin.minX = Math.min(bin.minX, point.x);
+      bin.maxX = Math.max(bin.maxX, point.x);
+      bin.minZ = Math.min(bin.minZ, point.z);
+      bin.maxZ = Math.max(bin.maxZ, point.z);
+    }
+  });
+
+  const binHeight = bodyHeight / BODY_PROFILE_BINS;
+  return bins.flatMap((bin, index) =>
+    bin.count > 0
+      ? [{
+          y: (index + 0.5) * binHeight,
+          minX: bin.minX,
+          maxX: bin.maxX,
+          minZ: bin.minZ,
+          maxZ: bin.maxZ,
+        }]
+      : [],
+  );
+}
+
+function getBodyRegionBounds(
+  profile: BodyProfileSlice[],
+  centerY: number,
+  halfHeight: number,
+) {
+  const slices = profile.filter((slice) => Math.abs(slice.y - centerY) <= halfHeight);
+  if (slices.length === 0) return null;
+
+  return slices.reduce(
+    (bounds, slice) => ({
+      minX: Math.min(bounds.minX, slice.minX),
+      maxX: Math.max(bounds.maxX, slice.maxX),
+      minZ: Math.min(bounds.minZ, slice.minZ),
+      maxZ: Math.max(bounds.maxZ, slice.maxZ),
+    }),
+    {
+      minX: Number.POSITIVE_INFINITY,
+      maxX: Number.NEGATIVE_INFINITY,
+      minZ: Number.POSITIVE_INFINITY,
+      maxZ: Number.NEGATIVE_INFINITY,
+    },
+  );
+}
+
 export function VirtualTryOnStudio() {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<{ reset: () => void } | null>(null);
-  const sceneStateRef = useRef<{ THREE: typeof import("three"); loader: import("three/examples/jsm/loaders/GLTFLoader.js").GLTFLoader; avatarRoot: import("three").Group; bodySize: import("three").Vector3; bodyCenter: import("three").Vector3 } | null>(null);
+  const sceneStateRef = useRef<{
+    THREE: typeof import("three");
+    loader: import("three/examples/jsm/loaders/GLTFLoader.js").GLTFLoader;
+    avatarRoot: import("three").Group;
+    bodySize: import("three").Vector3;
+    bodyCenter: import("three").Vector3;
+    bodyProfile: BodyProfileSlice[];
+  } | null>(null);
   const autoRotateRef = useRef(true);
   const { tryOnItems, removeFromTryOn, clearTryOn } = useStore();
 
@@ -200,7 +300,8 @@ export function VirtualTryOnStudio() {
         const bodyBox = new THREE.Box3().setFromObject(mannequin);
         const bodySize = bodyBox.getSize(new THREE.Vector3());
         const bodyCenter = bodyBox.getCenter(new THREE.Vector3());
-        sceneStateRef.current = { THREE, loader, avatarRoot, bodySize, bodyCenter };
+        const bodyProfile = measureBodyProfile(THREE, avatarRoot, mannequin, bodySize.y);
+        sceneStateRef.current = { THREE, loader, avatarRoot, bodySize, bodyCenter, bodyProfile };
         setViewerReady(true);
 
         const resize = () => {
@@ -278,7 +379,12 @@ export function VirtualTryOnStudio() {
 
     const attachProduct = async (
       path: string,
-      fit: { heightRatio: number; widthRatio: number; centerYRatio: number },
+      fit: {
+        heightRatio: number;
+        widthRatio: number;
+        centerYRatio: number;
+        placement: "top" | "bottom";
+      },
     ) => {
       const gltf = await currentScene.loader.loadAsync(path);
       if (cancelled) return;
@@ -298,24 +404,51 @@ export function VirtualTryOnStudio() {
       garment.updateMatrixWorld(true);
       const sourceBox = new currentScene.THREE.Box3().setFromObject(garment);
       const sourceSize = sourceBox.getSize(new currentScene.THREE.Vector3());
+      const targetY = currentScene.bodySize.y * fit.centerYRatio;
+      const bodyRegion = getBodyRegionBounds(
+        currentScene.bodyProfile,
+        targetY,
+        fit.placement === "top" ? 0.12 : 0.10,
+      ) ?? {
+        minX: currentScene.bodyCenter.x - currentScene.bodySize.x / 2,
+        maxX: currentScene.bodyCenter.x + currentScene.bodySize.x / 2,
+        minZ: currentScene.bodyCenter.z - currentScene.bodySize.z / 2,
+        maxZ: currentScene.bodyCenter.z + currentScene.bodySize.z / 2,
+      };
+
+      const regionWidth = Math.max(bodyRegion.maxX - bodyRegion.minX, 0.001);
+      const regionDepth = Math.max(bodyRegion.maxZ - bodyRegion.minZ, 0.001);
       const targetHeight = currentScene.bodySize.y * fit.heightRatio;
-      const targetWidth = currentScene.bodySize.x * fit.widthRatio;
-      const scale = Math.min(
-        targetHeight / Math.max(sourceSize.y, 0.001),
-        targetWidth / Math.max(sourceSize.x, 0.001),
+
+      // Fit against the mannequin's local torso/hip cross-section, not its
+      // full-body bounding box. The old global +Z offset moved the garments
+      // roughly 20 cm in front of the waist/hip region.
+      const targetWidth = Math.min(
+        currentScene.bodySize.x * fit.widthRatio,
+        regionWidth * 1.04,
       );
+      const targetDepth = regionDepth * 1.06;
 
-      garment.scale.setScalar(scale);
-      garment.updateMatrixWorld(true);
+      // Keep rotation on the GLB itself, then scale through a neutral parent.
+      // The parent axes now match the mannequin's X/Y/Z axes, so width and
+      // depth are scaled independently without swapping after a 90° rotation.
+      const fittedGarment = new currentScene.THREE.Group();
+      fittedGarment.add(garment);
+      fittedGarment.scale.set(
+        targetWidth / Math.max(sourceSize.x, 0.001),
+        targetHeight / Math.max(sourceSize.y, 0.001),
+        targetDepth / Math.max(sourceSize.z, 0.001),
+      );
+      fittedGarment.updateMatrixWorld(true);
 
-      const fittedBox = new currentScene.THREE.Box3().setFromObject(garment);
+      const fittedBox = new currentScene.THREE.Box3().setFromObject(fittedGarment);
       const fittedCenter = fittedBox.getCenter(new currentScene.THREE.Vector3());
       const targetCenter = new currentScene.THREE.Vector3(
-        currentScene.bodyCenter.x,
-        currentScene.bodySize.y * fit.centerYRatio,
-        currentScene.bodyCenter.z + Math.max(currentScene.bodySize.z * 0.52, 0.035),
+        (bodyRegion.minX + bodyRegion.maxX) / 2,
+        targetY,
+        (bodyRegion.minZ + bodyRegion.maxZ) / 2,
       );
-      garment.position.add(targetCenter.sub(fittedCenter));
+      fittedGarment.position.add(targetCenter.sub(fittedCenter));
 
       garment.traverse((object) => {
         const mesh = object as import("three").Mesh;
@@ -324,7 +457,7 @@ export function VirtualTryOnStudio() {
           mesh.receiveShadow = true;
         }
       });
-      productGroup.add(garment);
+      productGroup.add(fittedGarment);
     };
 
     const loads: Promise<void>[] = [];
