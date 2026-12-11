@@ -1,13 +1,14 @@
 import ProductDetailClient from '@/components/product-detail-client';
-import { getProductBySlug, getProducts } from '@/lib/catalog';
+import { getProducts } from '@/lib/catalog';
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 type PageProps = { params: Promise<{ slug: string }> };
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const [product, products] = await Promise.all([getProductBySlug(slug), getProducts()]);
+  const products = await getProducts();
+  const product = products.find((item) => item.slug === slug) ?? null;
   const relatedProducts = product
     ? products
         .filter((item) => item.id !== product.id)
