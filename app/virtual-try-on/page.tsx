@@ -1,3 +1,17 @@
-import Link from 'next/link';
-import { Camera, UserRound, Sparkles, Shirt } from 'lucide-react';
-export default function TryOn(){return <div className="page-shell"><div className="page-intro"><span className="eyebrow">THE FUTURE OF FIT</span><h1>See it. Try it.<br/><i>Feel the fit.</i></h1><p>Discover the idea behind a more personal way to explore fashion.</p><Link href="/customize" className="button button-pink">Create your own design <Sparkles size={15}/></Link></div><div className="tool-grid"><div className="tool-card"><div className="tool-icon"><Camera/></div><h2>3D Virtual Try-On</h2><p>Preview how a look could work for you with a personalised 3D fitting experience.</p></div><div className="tool-card"><div className="tool-icon"><UserRound/></div><h2>Your Body Profile</h2><p>Create a body profile with your measurements to support a more informed fit selection.</p><Link href="/measurements" className="text-link">Set up measurements →</Link></div><div className="tool-card"><div className="tool-icon"><Shirt/></div><h2>Garment Customization</h2><p>Choose a garment colour, add patterns and personalise it with your own text.</p><Link href="/customize" className="text-link">Open customization studio →</Link></div></div></div>}
+import { VirtualTryOnStudio } from "@/components/virtual-try-on-studio";
+
+export default function VirtualTryOnPage() {
+  return (
+    <div className="page-shell">
+      <div className="page-intro">
+        <span className="eyebrow">THE FITTING ROOM</span>
+        <h1>See your style. <i>Find your fit.</i></h1>
+        <p>
+          Choose a body profile, preview 3D garments and rotate your look from
+          every angle before deciding what to wear.
+        </p>
+      </div>
+      <VirtualTryOnStudio />
+    </div>
+  );
+}
