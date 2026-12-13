@@ -9,10 +9,11 @@ import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
 import { supabase } from '@/lib/supabase';
 import { ProductCard } from '@/components/product-card';
+import { hasTryOnModel } from '@/lib/try-on-assets';
 
 export default function ProductDetailClient({ product, relatedProducts = [] }: { product: Product | null; relatedProducts?: Product[] }) {
   const router = useRouter();
-  const { wishlist, toggleWishlist, addToCart, tryOnItems, addToTryOn } = useStore();
+  const { wishlist, toggleWishlist, addToCart, addToTryOn } = useStore();
   const [selectedSize, setSelectedSize] = useState('');
   const [cartMessage, setCartMessage] = useState('');
   const [tryOnMessage, setTryOnMessage] = useState('');
@@ -55,25 +56,39 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
   if (!product) return <div className="page-shell narrow"><div className="empty-state"><h2>We couldn’t find that style.</h2><Link href="/shop" className="button button-dark">Back to the shop</Link></div></div>;
 
   const saved = wishlist.includes(product.id);
-  const alreadyInTryOn = tryOnItems.some((item) => item.id === product.id);
-  const tryOnAvailable = product.category === 'Women' && Boolean(product.image);
+  const modelAvailable = hasTryOnModel(product);
+  const allSizesOutOfStock = Boolean(
+    stockBySize && Object.keys(stockBySize).length > 0 &&
+    Object.values(stockBySize).every((quantity) => quantity <= 0)
+  );
+  const isOutOfStock = !modelAvailable || allSizesOutOfStock;
   const isKids = product.category === 'Girls' || product.category === 'Boys';
   const sizeOptions = product.sizes?.length
     ? product.sizes
     : isKids ? ['100', '110', '120', '130', '140', '150'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
   const addSelectedToCart = (goToCart = false) => {
-    if (!selectedSize) {
-      setCartMessage('Please select a size before purchasing.');
+    if (isOutOfStock || (selectedSize && stockBySize?.[selectedSize] === 0)) {
+      setCartMessage('Sản phẩm hiện đã hết hàng.');
       return;
     }
-    if (stockBySize?.[selectedSize] === 0) {
-      setCartMessage('This size is currently out of stock.');
+    if (!selectedSize) {
+      setCartMessage('Please select a size before purchasing.');
       return;
     }
     addToCart(product.id, selectedSize);
     setCartMessage('Product added to your bag.');
     if (goToCart) router.push('/cart');
+  };
+
+  const openVirtualFittingRoom = () => {
+    setTryOnMessage('');
+    if (isOutOfStock) {
+      setTryOnMessage('Sản phẩm hiện đã hết hàng.');
+      return;
+    }
+    addToTryOn(product);
+    router.push('/virtual-try-on');
   };
 
   return <div className="page-shell product-detail-page">
@@ -127,20 +142,26 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
                 <button
                   key={size}
                   type="button"
-                  className={'detail-size-option' + (selectedSize === size ? ' selected' : '') + (stock === 0 ? ' sold-out' : '')}
+                  className={'detail-size-option' + (selectedSize === size ? ' selected' : '') + (stock === 0 || !modelAvailable ? ' sold-out' : '')}
                   aria-pressed={selectedSize === size}
-                  aria-label={size + ', ' + stockLabel}
-                  disabled={stock === 0}
-                  title={stock === 0 ? 'Out of stock' : stock === undefined ? 'Stock information unavailable' : stock + ' units available'}
-                  onClick={() => { setSelectedSize(size); setCartMessage(''); }}
+                  aria-label={size + ', ' + (isOutOfStock ? 'Out of stock' : stockLabel)}
+                  onClick={() => {
+                    if (isOutOfStock || stock === 0) {
+                      setCartMessage('Sản phẩm hiện đã hết hàng.');
+                      return;
+                    }
+                    setSelectedSize(size);
+                    setCartMessage('');
+                  }}
                 >
                   <span className="detail-size-value">{size}</span>
-                  <span className="detail-size-stock">{stockLabel}</span>
+                  <span className="detail-size-stock">{isOutOfStock ? 'Out of stock' : stockLabel}</span>
                 </button>
               );
             })}
           </div>
-          {stockBySize === undefined && !stockLoading && (
+          {isOutOfStock && <p className="detail-stock-unavailable" role="status">Sản phẩm hiện đã hết hàng.</p>}
+          {stockBySize === undefined && !stockLoading && !isOutOfStock && (
             <p className="detail-stock-unavailable" role="status">Live stock information is temporarily unavailable. Stock will be checked again at checkout.</p>
           )}
           <div className="detail-purchase-actions">
@@ -154,24 +175,11 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
           <button
             type="button"
             className="button button-outline detail-tryon-button"
-            disabled={!tryOnAvailable}
-            onClick={() => {
-              addToTryOn(product);
-              setTryOnMessage('This product photo is ready for AI virtual try-on.');
-            }}
+            onClick={openVirtualFittingRoom}
           >
-            <Shirt size={15}/>{alreadyInTryOn ? 'Added to fitting room' : 'Add to fitting room'}
+            <Shirt size={15}/> Thử đồ 3D
           </button>
-          {!tryOnAvailable && (
-            <p className="detail-tryon-unavailable" role="status">
-              AI image try-on is available for Women products with a product photo.
-            </p>
-          )}
-          {tryOnMessage && (
-            <p className="detail-tryon-message" role="status">
-              {tryOnMessage} <Link href="/virtual-try-on">Open fitting room →</Link>
-            </p>
-          )}
+          {tryOnMessage && <p className="detail-tryon-unavailable" role="status">{tryOnMessage}</p>}
           {cartMessage && <p className="detail-cart-message" role="status">{cartMessage} {cartMessage.startsWith('Product added') && <Link href="/cart">View bag</Link>}</p>}
         </div>
 

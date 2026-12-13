@@ -37,7 +37,12 @@ export function StoreProvider({children}:{children:React.ReactNode}){
      const storedVouchers = JSON.parse(localStorage.getItem('ff-vouchers') || '[]');
      if (Array.isArray(storedCart)) setCart(storedCart);
      if (Array.isArray(storedWishlist)) setWishlist(storedWishlist);
-     if (Array.isArray(storedTryOnItems)) setTryOnItems(storedTryOnItems.filter((item): item is Product => Boolean(item && typeof item.id === 'string' && typeof item.slug === 'string' && typeof item.name === 'string' && typeof item.image === 'string')));
+     if (Array.isArray(storedTryOnItems)) {
+       const latestItem = storedTryOnItems.slice(-1).find((item): item is Product =>
+         Boolean(item && typeof item.id === 'string' && typeof item.slug === 'string' && typeof item.name === 'string' && typeof item.image === 'string')
+       );
+       setTryOnItems(latestItem ? [latestItem] : []);
+     }
      if (Array.isArray(storedVouchers)) setCollectedVouchers(storedVouchers.filter((item): item is string => typeof item === 'string'));
    } catch {
      // Keep an empty local store if previously saved data is malformed.
@@ -49,7 +54,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    if(ready){
      localStorage.setItem('ff-cart',JSON.stringify(cart));
      localStorage.setItem('ff-wishlist',JSON.stringify(wishlist));
-     localStorage.setItem('ff-try-on',JSON.stringify(tryOnItems));
+     localStorage.setItem('ff-try-on',JSON.stringify(tryOnItems.slice(0,1)));
      localStorage.setItem('ff-vouchers',JSON.stringify(collectedVouchers));
    }
  },[cart,wishlist,tryOnItems,collectedVouchers,ready]);
@@ -57,7 +62,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
  const value=useMemo<Store>(()=>({
    cart,
    wishlist,
-   tryOnItems,
+   tryOnItems: tryOnItems.slice(0,1),
    collectedVouchers,
    addToCart:(id,size='One size')=>setCart(old=>{
      const found=old.find(x=>x.productId===id&&x.size===size);
@@ -78,8 +83,9 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    updateQuantity:(id,size,qty)=>setCart(old=>old.map(x=>x.productId===id&&x.size===size?{...x,quantity:Math.max(1,qty)}:x)),
    clearCart:()=>setCart([]),
    toggleWishlist:id=>setWishlist(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]),
-   addToTryOn:product=>setTryOnItems(old=>[...old.filter(item=>item.id!==product.id),product]),
-   removeFromTryOn:id=>setTryOnItems(old=>old.filter(item=>item.id!==id)),
+   // The fitting room is intentionally a single-item session. Selecting a new product replaces the old one.
+   addToTryOn:product=>setTryOnItems([product]),
+   removeFromTryOn:id=>setTryOnItems(old=>old.filter(x=>x.id!==id)),
    clearTryOn:()=>setTryOnItems([]),
    collectVoucher:id=>setCollectedVouchers(old=>old.includes(id)?old:[...old,id]),
    cartCount:cart.reduce((n,x)=>n+x.quantity,0),

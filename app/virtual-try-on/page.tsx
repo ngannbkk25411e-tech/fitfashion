@@ -1,17 +1,22 @@
 import { VirtualTryOnStudio } from "@/components/virtual-try-on-studio";
+import { getProducts } from "@/lib/catalog";
 
-export default function VirtualTryOnPage() {
+export const revalidate = 0;
+
+export default async function VirtualTryOnPage() {
+  const products = await getProducts();
+
   return (
     <div className="page-shell">
       <div className="page-intro">
         <span className="eyebrow">THE FITTING ROOM</span>
-        <h1>See your style. <i>Find your fit.</i></h1>
+        <h1>Your fit, <i>in 3D.</i></h1>
         <p>
-          Choose a body profile and a 2D garment photo. The mannequin is converted
-          into a portrait image, then IDM-VTON generates your virtual try-on result.
+          Nhập số đo cơ thể để xem model đã mặc sẵn sản phẩm bạn chọn và nhận gợi ý size
+          dựa trên bảng kích thước của chính sản phẩm đó.
         </p>
       </div>
-      <VirtualTryOnStudio />
+      <VirtualTryOnStudio products={products} />
     </div>
   );
 }

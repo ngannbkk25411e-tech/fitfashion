@@ -18,12 +18,11 @@ type MeasurementField = {
 };
 
 const fields: MeasurementField[] = [
-  { key: "height", label: "Height", unit: "cm", min: 100, max: 220, step: "1" },
-  { key: "bust", label: "Bust", unit: "cm", min: 40, max: 180, step: "0.5" },
-  { key: "waist", label: "Waist", unit: "cm", min: 35, max: 180, step: "0.5" },
-  { key: "hips", label: "Hips", unit: "cm", min: 40, max: 190, step: "0.5" },
-  { key: "shoulder", label: "Shoulder width", unit: "cm", min: 20, max: 70, step: "0.5" },
-  { key: "weight", label: "Weight", unit: "kg", min: 20, max: 250, step: "0.1" },
+  { key: "height", label: "Height", unit: "cm", min: 80, max: 230, step: "1" },
+  { key: "weight", label: "Weight", unit: "kg", min: 8, max: 250, step: "0.1" },
+  { key: "bust", label: "Bust", unit: "cm", min: 30, max: 180, step: "0.5" },
+  { key: "waist", label: "Waist", unit: "cm", min: 30, max: 180, step: "0.5" },
+  { key: "hips", label: "Hips", unit: "cm", min: 30, max: 190, step: "0.5" },
 ];
 
 type FormValues = Record<keyof BodyMeasurements, string>;
@@ -33,7 +32,6 @@ const emptyValues: FormValues = {
   bust: "",
   waist: "",
   hips: "",
-  shoulder: "",
   weight: "",
 };
 
@@ -50,7 +48,6 @@ export default function Measurements() {
       bust: String(profile.bust),
       waist: String(profile.waist),
       hips: String(profile.hips),
-      shoulder: String(profile.shoulder),
       weight: String(profile.weight),
     });
   }, []);
@@ -76,7 +73,7 @@ export default function Measurements() {
         <span className="eyebrow">YOUR PERSONAL FIT PROFILE</span>
         <h1>Made to fit <i>you.</i></h1>
         <p>
-          Add your measurements to select a mannequin with similar proportions.
+          Add your height, weight and three body circumferences to find a similar model.
           Your profile stays in this browser and can be updated whenever you need.
         </p>
       </div>
@@ -105,7 +102,7 @@ export default function Measurements() {
         </div>
 
         <p className="muted">
-          These measurements are used to recommend a visual mannequin preset.
+          These measurements select a visual model and recommend a size from the selected product's guide.
           They do not create an exact body scan or guarantee garment fit.
         </p>
 

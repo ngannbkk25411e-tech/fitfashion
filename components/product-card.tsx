@@ -2,16 +2,25 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Check, Heart, ShoppingBag } from 'lucide-react';
+import { Check, Heart, ShoppingBag, Shirt } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
+import { hasTryOnModel } from '@/lib/try-on-assets';
 
 export function ProductCard({ product }: { product: Product }) {
-  const { wishlist, toggleWishlist, addToCart } = useStore();
+  const router = useRouter();
+  const { wishlist, toggleWishlist, addToCart, addToTryOn } = useStore();
   const [showSizePicker, setShowSizePicker] = useState(false);
   const [addedSize, setAddedSize] = useState('');
+  const [actionMessage, setActionMessage] = useState('');
   const saved = wishlist.includes(product.id);
+  const modelAvailable = hasTryOnModel(product);
+  const isOutOfStock = !modelAvailable || Boolean(
+    product.stockBySize && Object.keys(product.stockBySize).length > 0 &&
+    Object.values(product.stockBySize).every((quantity) => quantity <= 0)
+  );
   const formattedPrice = product.price == null
     ? null
     : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: product.currency || 'VND', maximumFractionDigits: 0 }).format(product.price);
@@ -21,9 +30,25 @@ export function ProductCard({ product }: { product: Product }) {
     : isKids ? ['100', '110', '120', '130', '140', '150'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
   const handleQuickAdd = (size: string) => {
+    if (isOutOfStock || product.stockBySize?.[size] === 0) {
+      setActionMessage('Sản phẩm hiện đã hết hàng.');
+      setShowSizePicker(false);
+      return;
+    }
     addToCart(product.id, size);
     setAddedSize(size);
     setShowSizePicker(false);
+    setActionMessage('');
+  };
+
+  const handleTryOn = () => {
+    setActionMessage('');
+    if (isOutOfStock) {
+      setActionMessage('Sản phẩm hiện đã hết hàng hoặc chưa có model 3D để thử.');
+      return;
+    }
+    addToTryOn(product);
+    router.push('/virtual-try-on');
   };
 
   return (
@@ -45,11 +70,23 @@ export function ProductCard({ product }: { product: Product }) {
             type="button"
             className="button button-pink product-buy-button"
             aria-expanded={showSizePicker}
-            onClick={() => { setShowSizePicker((open) => !open); setAddedSize(''); }}
+            onClick={() => {
+              setActionMessage('');
+              if (isOutOfStock) {
+                setActionMessage('Sản phẩm hiện đã hết hàng.');
+                setShowSizePicker(false);
+                return;
+              }
+              setShowSizePicker((open) => !open);
+              setAddedSize('');
+            }}
           >
-            <ShoppingBag size={13} /> Add to bag
+            <ShoppingBag size={13} /> {isOutOfStock ? 'Out of stock' : 'Add to bag'}
           </button>
         </div>
+        <button type="button" className="button button-outline product-tryon-button" onClick={handleTryOn}>
+          <Shirt size={13}/> Thử đồ 3D
+        </button>
         {showSizePicker && (
           <div className="product-quick-add">
             <span className="product-quick-add-label">Choose a size to add to your bag</span>
@@ -71,6 +108,7 @@ export function ProductCard({ product }: { product: Product }) {
             <Link href="/cart">View bag</Link>
           </p>
         )}
+        {actionMessage && <p className="product-added-message product-action-warning" role="status">{actionMessage}</p>}
       </div>
     </article>
   );
