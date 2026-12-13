@@ -109,6 +109,12 @@ type ViewerState = {
     reset: () => void;
     saveState: () => void;
     target: import("three").Vector3;
+    enableDamping: boolean;
+    dampingFactor: number;
+    enablePan: boolean;
+    minDistance: number;
+    maxDistance: number;
+    maxPolarAngle: number;
   };
   model: import("three").Object3D;
 };
