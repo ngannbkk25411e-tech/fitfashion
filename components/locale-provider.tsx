@@ -976,32 +976,43 @@ Object.assign(vietnamese, {
 
 });
 
+
+
+// Exact full-sentence translations for the Vietnamese storefront. Avoid translating
+// isolated words inside English sentences; unmatched copy stays in its source language.
+Object.assign(vietnamese, {
+  "Sign in or create an account to manage your orders, find your Order IDs, and keep your Fitfashion journey together.": "Đăng nhập hoặc tạo tài khoản để quản lý đơn hàng, tra cứu mã đơn hàng và theo dõi mọi hoạt động mua sắm tại Fitfashion.",
+  "Enter your measurements to see the selected product on a pre-dressed model and get a size recommendation based on that product’s own size guide.": "Nhập số đo cơ thể để xem sản phẩm đã chọn trên mẫu mặc sẵn và nhận gợi ý kích cỡ dựa trên bảng kích cỡ riêng của sản phẩm.",
+  "STEP 01 · YOUR MEASUREMENTS": "BƯỚC 01 · SỐ ĐO CỦA BẠN",
+  "Enter your height, weight, bust, waist and hips. Shoulder width is optional and can improve the match for children’s models.": "Nhập chiều cao, cân nặng, vòng ngực, vòng eo và vòng hông. Số đo ngang vai không bắt buộc nhưng có thể giúp chọn mẫu phù hợp hơn cho trẻ em.",
+  "Your measurements select an illustrative 3D model and help compare the product size guide; this is not an exact body scan.": "Số đo của bạn được dùng để chọn mẫu 3D minh họa và đối chiếu với bảng kích cỡ sản phẩm; đây không phải là bản quét cơ thể chính xác.",
+  "Feminine · Modern · Versatile": "Nữ tính · Hiện đại · Linh hoạt",
+  "Casual · Refined · Timeless": "Năng động · Tinh tế · Vượt thời gian",
+  "Sweet · Playful · Creative": "Ngọt ngào · Vui tươi · Sáng tạo",
+  "Active · Cool · Comfortable": "Năng động · Cá tính · Thoải mái",
+  "Styles for every age, every mood, every you.": "Phong cách dành cho mọi độ tuổi, mọi tâm trạng và mọi cá tính.",
+  "Explore a more thoughtful shopping experience with virtual fitting tools and custom body measurements.": "Khám phá trải nghiệm mua sắm tiện lợi hơn với công cụ thử đồ ảo và tính năng tùy chỉnh theo số đo cơ thể.",
+  "Discover pieces selected for the Fitfashion wardrobe.": "Khám phá những thiết kế được tuyển chọn dành riêng cho tủ đồ Fitfashion.",
+  "Discover the experience": "Khám phá trải nghiệm",
+  "SHOULDER WIDTH": "NGANG VAI",
+  "Shop by Category": "Mua sắm theo danh mục",
+});
+
 const entries = Object.entries(vietnamese).sort((a, b) => b[0].length - a[0].length);
 const textRecords = new WeakMap<Text, { original: string; rendered: string }>();
 const attributeRecords = new WeakMap<Element, Map<string, { original: string; rendered: string }>>();
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
-}
-
 function translateText(source: string, locale: Locale) {
   if (locale === 'en') return source;
-  const leading = source.match(/^\s*/)?.[0] ?? '';
-  const trailing = source.match(/\s*$/)?.[0] ?? '';
+  const leading = source.match(/^\\s*/)?.[0] ?? '';
+  const trailing = source.match(/\\s*$/)?.[0] ?? '';
   const core = source.slice(leading.length, source.length - trailing.length);
   if (!core) return source;
-  if (vietnamese[core]) return leading + vietnamese[core] + trailing;
 
-  let translated = core;
-  for (const [english, vietnameseText] of entries) {
-    // Translate exact text nodes above, then only use multi-word phrases as
-    // fallbacks. Replacing single words inside longer sentences creates mixed
-    // language output (for example, "your password reset link").
-    if (english.length <= 2 || !/\s/.test(english)) continue;
-    const pattern = new RegExp(escapeRegExp(english), 'gi');
-    translated = translated.replace(pattern, vietnameseText);
-  }
-  return leading + translated + trailing;
+  // Translate a complete text node only. Never replace fragments or individual
+  // words inside a sentence: that is what caused the mixed English/Vietnamese UI.
+  const translated = vietnamese[core];
+  return translated ? leading + translated + trailing : source;
 }
 
 function applyLocale(root: HTMLElement, locale: Locale) {
