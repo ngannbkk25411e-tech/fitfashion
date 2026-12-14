@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, RotateCcw, Rotate3D, ShoppingBag } from "lucide-react";
 import type { Product, ProductCategory } from "@/lib/products";
 import { useStore } from "@/components/store-provider";
+import { useLocale } from "@/components/locale-provider";
 import {
   getBodyShapeLabel,
   readBodyProfile,
@@ -148,6 +149,8 @@ type ViewerState = {
 
 export function VirtualTryOnStudio({ products }: { products: Product[] }) {
   const router = useRouter();
+  const { locale } = useLocale();
+  const isVietnamese = locale === "vi";
   const { tryOnItems, addToCart, clearTryOn } = useStore();
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<ViewerState | null>(null);
@@ -158,6 +161,16 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     ? products.find((item) => item.id === storedSelection.id) ?? storedSelection
     : null;
   const supported = Boolean(product && hasTryOnModel(product));
+  const categoryLabel = product
+    ? isVietnamese
+      ? ({ Women: "Nữ", Men: "Nam", Girls: "Bé gái", Boys: "Bé trai" } as const)[product.category]
+      : product.category
+    : "";
+  const subcategoryLabel = product
+    ? isVietnamese
+      ? ({ Tops: "Áo", Bottoms: "Quần", Skirts: "Chân váy" } as const)[product.subcategory as "Tops" | "Bottoms" | "Skirts"] ?? product.subcategory
+      : product.subcategory
+    : "";
 
   const [formValues, setFormValues] = useState<FormValues>(emptyValues);
   const [formError, setFormError] = useState("");
@@ -426,7 +439,9 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     const invalidShoulder = measurements.shoulder != null
       && (!Number.isFinite(measurements.shoulder) || measurements.shoulder < 15 || measurements.shoulder > 60);
     if (invalidRequired || invalidShoulder) {
-      setFormError("Please enter all required measurements and a valid shoulder width when provided.");
+      setFormError(isVietnamese
+        ? "Vui lòng nhập đầy đủ các số đo bắt buộc và số đo ngang vai hợp lệ nếu bạn cung cấp thông tin này."
+        : "Please enter all required measurements and a valid shoulder width when provided.");
       return;
     }
 
@@ -452,7 +467,9 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
       return;
     }
     if (recommendedStock <= 0) {
-      setPurchaseMessage(`Size ${recommendedSize} is currently out of stock.`);
+      setPurchaseMessage(isVietnamese
+        ? `Kích cỡ ${recommendedSize} hiện đã hết hàng.`
+        : `Size ${recommendedSize} is currently out of stock.`);
       return;
     }
     addToCart(product.id, recommendedSize);
@@ -475,7 +492,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
         <strong>This product is out of stock, so virtual try-on is currently unavailable.</strong>
         <div className={styles.unavailableProduct}>
           <Image src={product.image} alt={product.name} width={76} height={92} />
-          <div><b>{product.name}</b><small>{product.category} · {product.subcategory}</small></div>
+          <div><b>{product.name}</b><small>{categoryLabel} · {subcategoryLabel}</small></div>
         </div>
         <Link href="/shop" className="button button-dark" onClick={clearTryOn}>Return to Shop</Link>
       </section>
@@ -489,7 +506,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
         <p>Please choose another item from the catalogue to use the virtual fitting room.</p>
         <div className={styles.unavailableProduct}>
           <Image src={product.image} alt={product.name} width={76} height={92}/>
-          <div><b>{product.name}</b><small>{product.category} · {product.subcategory}</small></div>
+          <div><b>{product.name}</b><small>{categoryLabel} · {subcategoryLabel}</small></div>
         </div>
         <Link href="/shop" className="button button-dark" onClick={clearTryOn}>Choose another product</Link>
       </section>
@@ -508,7 +525,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
             </div>
             <div className={styles.formProductSummary}>
               <Image src={product.image} alt={product.name} width={64} height={78} />
-              <div><small>PRODUCT SELECTED</small><strong>{product.name}</strong><span>{product.category} · {product.subcategory}</span></div>
+              <div><small>PRODUCT SELECTED</small><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span></div>
             </div>
             {isApproximateTryOnAsset(product) && (
               <p className={styles.approximateNotice}>This is an approximate 3D preview using a similar product model. Colour and garment details may differ from the selected item.</p>
@@ -549,7 +566,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
               <span className={styles.overline}>YOUR SELECTED ITEM</span>
               <div className={styles.selectedItemCard}>
                 <Image src={product.image} alt={product.name} width={104} height={126}/>
-                <div><strong>{product.name}</strong><span>{product.category} · {product.subcategory}</span><small>{product.fit ?? "Ready-to-wear"}</small></div>
+                <div><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><small>{product.fit ?? "Ready-to-wear"}</small></div>
               </div>
               <p className={styles.outfitNote}>You are trying on one product in this session. To switch items, return to the Shop and choose another product.</p>
               <Link href="/shop" className={styles.changeProductLink} onClick={clearTryOn}>Change product</Link>
@@ -590,12 +607,12 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
                 <span>Wearing: {product.name}</span>
               </div>
               <div className={styles.measurementPills}>
-                <span>Height {formatMeasurement(submittedMeasurements!.height)} cm</span>
-                <span>Weight {formatMeasurement(submittedMeasurements!.weight)} kg</span>
-                <span>Bust {formatMeasurement(submittedMeasurements!.bust)} cm</span>
-                <span>Waist {formatMeasurement(submittedMeasurements!.waist)} cm</span>
-                <span>Hips {formatMeasurement(submittedMeasurements!.hips)} cm</span>
-                {submittedMeasurements!.shoulder != null && <span>Shoulder {formatMeasurement(submittedMeasurements!.shoulder)} cm</span>}
+                <span>{isVietnamese ? "Chiều cao" : "Height"} {formatMeasurement(submittedMeasurements!.height)} cm</span>
+                <span>{isVietnamese ? "Cân nặng" : "Weight"} {formatMeasurement(submittedMeasurements!.weight)} kg</span>
+                <span>{isVietnamese ? "Vòng ngực" : "Bust"} {formatMeasurement(submittedMeasurements!.bust)} cm</span>
+                <span>{isVietnamese ? "Vòng eo" : "Waist"} {formatMeasurement(submittedMeasurements!.waist)} cm</span>
+                <span>{isVietnamese ? "Vòng hông" : "Hips"} {formatMeasurement(submittedMeasurements!.hips)} cm</span>
+                {submittedMeasurements!.shoulder != null && <span>{isVietnamese ? "Ngang vai" : "Shoulder"} {formatMeasurement(submittedMeasurements!.shoulder)} cm</span>}
               </div>
               <div className={styles.sizeRecommendation}>
                 <small>RECOMMENDED SIZE</small>
@@ -603,13 +620,13 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
                 {recommendedStock === undefined
                   ? <span>Stock information for this size is unavailable.</span>
                   : recommendedStock > 0
-                    ? <span className={styles.stockAvailable}><Check size={13}/> {recommendedStock} items available</span>
+                    ? <span className={styles.stockAvailable}><Check size={13}/> {isVietnamese ? `${recommendedStock} sản phẩm còn hàng` : `${recommendedStock} items available`}</span>
                     : <span className={styles.stockEmpty}>This size is currently out of stock.</span>}
               </div>
               {product.sizeGuide?.note && <p className={styles.sizeGuideNote}>{product.sizeGuide.note}</p>}
               <div className={styles.purchaseActions}>
                 <button type="button" className="button button-pink full" onClick={buyRecommendedSize} disabled={!recommendedSize || recommendedStock === undefined || recommendedStock <= 0}>
-                  <ShoppingBag size={15}/> Buy size {recommendedSize ?? ""}
+                  <ShoppingBag size={15}/> {isVietnamese ? `Chọn mua cỡ ${recommendedSize ?? ""}` : `Buy size ${recommendedSize ?? ""}`}
                 </button>
                 {purchaseMessage && <p className={styles.formError} role="status">{purchaseMessage}</p>}
                 <button type="button" className="button button-outline full" onClick={() => {setShowPreview(false); setPurchaseMessage("");}}>
