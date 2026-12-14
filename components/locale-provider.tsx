@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 
 export type Locale = 'en' | 'vi';
 type LocaleContextValue = { locale: Locale; setLocale: (locale: Locale) => void };
@@ -929,6 +930,48 @@ Object.assign(vietnamese, {
   'Get 30,000₫ off orders from 350,000₫.': 'Giảm 30.000₫ cho đơn hàng từ 350.000₫.',
   'Save 15% on orders from 800,000₫. Maximum discount 120,000₫.': 'Giảm 15% cho đơn hàng từ 800.000₫. Mức giảm tối đa 120.000₫.',
   'Get 100,000₫ off orders from 1,200,000₫.': 'Giảm 100.000₫ cho đơn hàng từ 1.200.000₫.'
+  ,
+  // Remaining account recovery, help-centre, policy and page metadata strings
+  'Out for delivery': 'Đang giao hàng',
+  'The password recovery service is not configured. Please contact Fitfashion support.': 'Dịch vụ khôi phục mật khẩu chưa được cấu hình. Vui lòng liên hệ bộ phận hỗ trợ Fitfashion.',
+  'The password recovery service is not configured.': 'Dịch vụ khôi phục mật khẩu chưa được cấu hình.',
+  'We could not send the reset email. Please try again.': 'Không thể gửi email đặt lại mật khẩu. Vui lòng thử lại.',
+  'Your new password must contain at least 8 characters.': 'Mật khẩu mới phải có ít nhất 8 ký tự.',
+  'The passwords do not match.': 'Hai mật khẩu không khớp.',
+  'We could not update your password. Please request a new reset link.': 'Không thể cập nhật mật khẩu. Vui lòng yêu cầu một liên kết đặt lại mới.',
+  'Enter your new password again': 'Nhập lại mật khẩu mới',
+  'Update password': 'Cập nhật mật khẩu',
+  'Send reset link': 'Gửi liên kết đặt lại mật khẩu',
+  'Pricing Policy': 'Chính sách giá',
+  'Privacy Policy': 'Chính sách bảo mật',
+  'Payment Policy': 'Chính sách thanh toán',
+  'Return &amp; Refund Policy': 'Chính sách đổi trả và hoàn tiền',
+  'Shipping Policy': 'Chính sách vận chuyển',
+  'Conditions &amp; Restrictions': 'Điều kiện và hạn chế',
+  'Complaint Resolution': 'Quy trình giải quyết khiếu nại',
+  'FAQ & Help Center | Fitfashion': 'Câu hỏi thường gặp & Trung tâm hỗ trợ | Fitfashion',
+  'Get help with promotions, delivery, returns, order tracking and customer support at Fitfashion.': 'Nhận hỗ trợ về khuyến mãi, giao hàng, đổi trả, theo dõi đơn và chăm sóc khách hàng tại Fitfashion.',
+  'Fitfashion | Find Your Fit, Meet Your Style': 'Fitfashion | Tìm đúng phom dáng, thể hiện phong cách',
+  'Discover a style that feels like you with Fitfashion.': 'Khám phá phong cách mang dấu ấn riêng của bạn cùng Fitfashion.',
+  'Fitfashion — Find Your Fit · Meet Your Style': 'Fitfashion — Tìm đúng phom dáng · Thể hiện phong cách',
+  'STEP 02 · 3D OUTFIT PREVIEW': 'BƯỚC 02 · XEM TRƯỚC TRANG PHỤC 3D',
+  '3D OUTFIT PREVIEW': 'XEM TRƯỚC TRANG PHỤC 3D',
+  'Wishlist, ': 'Danh sách yêu thích, ',
+  'Shopping bag, ': 'Giỏ hàng, ',
+  ' items': ' sản phẩm',
+  ' item': ' sản phẩm',
+  'Minimum order:': 'Đơn hàng tối thiểu:',
+  'Return & Refund Policy': 'Chính sách đổi trả và hoàn tiền',
+  'Conditions & Restrictions': 'Điều kiện và hạn chế',
+  'Support & Policies | Fitfashion': 'Hỗ trợ & Chính sách | Fitfashion',
+  'My account | Fitfashion': 'Tài khoản của tôi | Fitfashion',
+  'Shopping bag | Fitfashion': 'Giỏ hàng | Fitfashion',
+  'Wishlist | Fitfashion': 'Danh sách yêu thích | Fitfashion',
+  'Shop | Fitfashion': 'Cửa hàng | Fitfashion',
+  'Customize | Fitfashion': 'Tùy chỉnh | Fitfashion',
+  'Virtual Try-On | Fitfashion': 'Thử đồ ảo | Fitfashion',
+  'Track an order | Fitfashion': 'Theo dõi đơn hàng | Fitfashion'
+
 });
 
 const entries = Object.entries(vietnamese).sort((a, b) => b[0].length - a[0].length);
@@ -988,6 +1031,7 @@ function applyLocale(root: HTMLElement, locale: Locale) {
 }
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [locale, setLocaleState] = useState<Locale>('en');
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -1002,6 +1046,22 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       if (stored === 'en' || stored === 'vi') setLocaleState(stored);
     } catch { /* use English by default */ }
   }, []);
+
+  useEffect(() => {
+    const pageTitles: Record<string, string> = {
+      '/faq': 'FAQ & Help Center | Fitfashion',
+      '/policies': 'Support & Policies | Fitfashion',
+      '/account': 'My account | Fitfashion',
+      '/cart': 'Shopping bag | Fitfashion',
+      '/wishlist': 'Wishlist | Fitfashion',
+      '/shop': 'Shop | Fitfashion',
+      '/customize': 'Customize | Fitfashion',
+      '/virtual-try-on': 'Virtual Try-On | Fitfashion',
+      '/track-order': 'Track an order | Fitfashion',
+    };
+    const englishTitle = pageTitles[pathname] ?? 'Fitfashion | Find Your Fit, Meet Your Style';
+    document.title = locale === 'vi' ? (vietnamese[englishTitle] ?? englishTitle) : englishTitle;
+  }, [locale, pathname]);
 
   useEffect(() => {
     const root = rootRef.current;
