@@ -12,8 +12,8 @@ export default async function VirtualTryOnPage() {
         <span className="eyebrow">THE FITTING ROOM</span>
         <h1>Your fit, <i>in 3D.</i></h1>
         <p>
-          Nhập số đo cơ thể để xem model đã mặc sẵn sản phẩm bạn chọn và nhận gợi ý size
-          dựa trên bảng kích thước của chính sản phẩm đó.
+          Enter your measurements to see the selected product on a pre-dressed model and get a size recommendation
+          based on that product’s own size guide.
         </p>
       </div>
       <VirtualTryOnStudio products={products} />

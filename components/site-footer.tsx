@@ -26,6 +26,7 @@ export function SiteFooter() {
           <h4 id="footer-contact">Contact Fitfashion ♡</h4>
           <a href="mailto:fitfashion.cskh@gmail.com">Email: fitfashion.cskh@gmail.com</a>
           <a href="tel:+84985144746">Phone: 0985144746</a>
+          <p>Address: 818/19 Xô Viết Nghệ Tĩnh Street, Thạnh Mỹ Tây Ward, Ho Chi Minh City, Vietnam.</p>
           <Link href="/faq">FAQ</Link>
         </section>
       </div>

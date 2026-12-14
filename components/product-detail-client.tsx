@@ -69,7 +69,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
 
   const addSelectedToCart = (goToCart = false) => {
     if (isOutOfStock || (selectedSize && stockBySize?.[selectedSize] === 0)) {
-      setCartMessage('Sản phẩm hiện đã hết hàng.');
+      setCartMessage('This product is currently out of stock.');
       return;
     }
     if (!selectedSize) {
@@ -84,7 +84,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
   const openVirtualFittingRoom = () => {
     setTryOnMessage('');
     if (isOutOfStock) {
-      setTryOnMessage('Sản phẩm hiện đã hết hàng.');
+      setTryOnMessage('This product is currently out of stock.');
       return;
     }
     addToTryOn(product);
@@ -147,7 +147,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
                   aria-label={size + ', ' + (isOutOfStock ? 'Out of stock' : stockLabel)}
                   onClick={() => {
                     if (isOutOfStock || stock === 0) {
-                      setCartMessage('Sản phẩm hiện đã hết hàng.');
+                      setCartMessage('This product is currently out of stock.');
                       return;
                     }
                     setSelectedSize(size);
@@ -160,7 +160,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
               );
             })}
           </div>
-          {isOutOfStock && <p className="detail-stock-unavailable" role="status">Sản phẩm hiện đã hết hàng.</p>}
+          {isOutOfStock && <p className="detail-stock-unavailable" role="status">This product is currently out of stock.</p>}
           {stockBySize === undefined && !stockLoading && !isOutOfStock && (
             <p className="detail-stock-unavailable" role="status">Live stock information is temporarily unavailable. Stock will be checked again at checkout.</p>
           )}
@@ -177,7 +177,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
             className="button button-outline detail-tryon-button"
             onClick={openVirtualFittingRoom}
           >
-            <Shirt size={15}/> Thử đồ 3D
+            <Shirt size={15}/> Try on in 3D
           </button>
           {tryOnMessage && <p className="detail-tryon-unavailable" role="status">{tryOnMessage}</p>}
           {cartMessage && <p className="detail-cart-message" role="status">{cartMessage} {cartMessage.startsWith('Product added') && <Link href="/cart">View bag</Link>}</p>}

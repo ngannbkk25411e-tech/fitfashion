@@ -31,6 +31,17 @@ type OrderHistoryItem = {
   order_items: OrderLine[];
 };
 
+type SavedAddress = {
+  id: string;
+  recipient_name: string;
+  phone: string;
+  address_line: string;
+  ward: string | null;
+  district: string | null;
+  province: string;
+  is_default: boolean;
+};
+
 type AuthMode = 'signin' | 'signup';
 
 const statusLabels: Record<string, string> = {
@@ -67,6 +78,11 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<OrderHistoryItem[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState('');
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [addressesLoading, setAddressesLoading] = useState(false);
+  const [addressMessage, setAddressMessage] = useState('');
+  const [addressError, setAddressError] = useState('');
+  const [addressSubmitting, setAddressSubmitting] = useState(false);
 
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
@@ -131,6 +147,105 @@ export default function AccountPage() {
 
     return () => { active = false; };
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!user || !supabase) {
+      setAddresses([]);
+      setAddressesLoading(false);
+      return;
+    }
+    let active = true;
+    setAddressesLoading(true);
+    setAddressError('');
+    void supabase
+      .from('addresses')
+      .select('id, recipient_name, phone, address_line, ward, district, province, is_default')
+      .eq('user_id', user.id)
+      .order('is_default', { ascending: false })
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          setAddressError('We could not load your saved addresses. Please refresh and try again.');
+          setAddresses([]);
+        } else {
+          setAddresses((data ?? []) as SavedAddress[]);
+        }
+        setAddressesLoading(false);
+      });
+    return () => { active = false; };
+  }, [user?.id]);
+
+  const refreshAddresses = async () => {
+    if (!supabase || !user) return;
+    const { data, error } = await supabase
+      .from('addresses')
+      .select('id, recipient_name, phone, address_line, ward, district, province, is_default')
+      .eq('user_id', user.id)
+      .order('is_default', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (error) {
+      setAddressError('We could not refresh your saved addresses.');
+      return;
+    }
+    setAddresses((data ?? []) as SavedAddress[]);
+  };
+
+  const handleAddAddress = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    setAddressError('');
+    setAddressMessage('');
+    setAddressSubmitting(true);
+    const { error } = await supabase.from('addresses').insert({
+      user_id: user.id,
+      recipient_name: String(formData.get('recipientName') ?? '').trim(),
+      phone: String(formData.get('phone') ?? '').trim(),
+      address_line: String(formData.get('addressLine') ?? '').trim(),
+      ward: String(formData.get('ward') ?? '').trim() || null,
+      district: String(formData.get('district') ?? '').trim() || null,
+      province: String(formData.get('province') ?? '').trim(),
+      is_default: addresses.length === 0
+    });
+    if (error) {
+      setAddressError('We could not save this address. Please check the details and try again.');
+    } else {
+      setAddressMessage('Delivery address saved to your account.');
+      form.reset();
+      await refreshAddresses();
+    }
+    setAddressSubmitting(false);
+  };
+
+  const makeDefaultAddress = async (addressId: string) => {
+    if (!supabase || !user) return;
+    setAddressError('');
+    const clearResult = await supabase.from('addresses').update({ is_default: false }).eq('user_id', user.id);
+    if (clearResult.error) {
+      setAddressError('We could not update your default address.');
+      return;
+    }
+    const setResult = await supabase.from('addresses').update({ is_default: true }).eq('id', addressId).eq('user_id', user.id);
+    if (setResult.error) setAddressError('We could not update your default address.');
+    else await refreshAddresses();
+  };
+
+  const removeAddress = async (addressId: string) => {
+    if (!supabase || !user) return;
+    const addressToRemove = addresses.find((address) => address.id === addressId);
+    const { error } = await supabase.from('addresses').delete().eq('id', addressId).eq('user_id', user.id);
+    if (error) {
+      setAddressError('We could not remove this address.');
+      return;
+    }
+    const remaining = addresses.filter((address) => address.id !== addressId);
+    if (addressToRemove?.is_default && remaining[0]) {
+      await supabase.from('addresses').update({ is_default: true }).eq('id', remaining[0].id).eq('user_id', user.id);
+    }
+    await refreshAddresses();
+  };
 
   const handleAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -306,6 +421,55 @@ export default function AccountPage() {
           <small>Member since {new Date(user.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}</small>
         </div>
         <span className="account-verified"><ShieldCheck size={15}/> Account active</span>
+      </section>
+
+      <section className="account-address-section">
+        <div className="account-section-heading">
+          <div>
+            <span className="eyebrow">DELIVERY DETAILS</span>
+            <h2>Saved <i>addresses.</i></h2>
+          </div>
+          <span className="account-order-count">{addresses.length} {addresses.length === 1 ? 'address' : 'addresses'}</span>
+        </div>
+        <p className="account-address-intro">Save multiple recipient names, phone numbers and delivery addresses for faster checkout. Addresses are private to your account.</p>
+        {addressesLoading ? (
+          <div className="account-empty-orders"><Clock3 size={22}/><p>Loading your saved addresses…</p></div>
+        ) : addresses.length === 0 ? (
+          <div className="account-empty-orders"><p>You have not saved a delivery address yet. Your address will also be saved automatically after an order.</p></div>
+        ) : (
+          <div className="account-address-list">
+            {addresses.map((address) => (
+              <article className="account-address-card" key={address.id}>
+                <div className="account-address-copy">
+                  <div className="account-address-title">
+                    <strong>{address.recipient_name}</strong>
+                    {address.is_default && <span className="account-verified">Default address</span>}
+                  </div>
+                  <p>{address.phone}</p>
+                  <p>{[address.address_line, address.ward, address.district, address.province].filter(Boolean).join(', ')}</p>
+                </div>
+                <div className="account-address-actions">
+                  {!address.is_default && <button type="button" className="button button-outline" onClick={() => void makeDefaultAddress(address.id)}>Set as default</button>}
+                  <button type="button" className="account-address-remove" onClick={() => void removeAddress(address.id)}>Remove</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        <form className="account-address-form" onSubmit={handleAddAddress}>
+          <h3>Add a delivery address</h3>
+          <div className="form-grid">
+            <label>Recipient name<input name="recipientName" required maxLength={150} placeholder="Full name"/></label>
+            <label>Phone number<input name="phone" required type="tel" maxLength={30} placeholder="Phone number"/></label>
+            <label className="span-two">Street address<input name="addressLine" required maxLength={500} placeholder="House number and street"/></label>
+            <label>Ward / Commune<input name="ward" placeholder="Ward or commune"/></label>
+            <label>District<input name="district" placeholder="District"/></label>
+            <label className="span-two">City / Province<input name="province" required placeholder="City or province"/></label>
+          </div>
+          {addressError && <p className="account-form-error" role="alert">{addressError}</p>}
+          {addressMessage && <p className="account-form-success" role="status">{addressMessage}</p>}
+          <button className="button button-pink" type="submit" disabled={addressSubmitting}>{addressSubmitting ? 'Saving…' : 'Save address'}</button>
+        </form>
       </section>
 
       <section className="account-orders-section">

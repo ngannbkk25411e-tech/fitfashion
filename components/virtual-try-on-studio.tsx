@@ -321,7 +321,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
       } catch (error) {
         if (cancelled) return;
         console.error("Fitfashion 3D outfit preview failed to load:", error);
-        setViewerError("Không thể tải model 3D của sản phẩm. Bạn thử tải lại trang nhé.");
+        setViewerError("The 3D model could not be loaded. Please try again.");
         setIsLoading(false);
       }
     };
@@ -352,7 +352,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     ) as BodyMeasurements;
 
     if (Object.values(measurements).some((value) => !Number.isFinite(value) || value <= 0)) {
-      setFormError("Vui lòng nhập đầy đủ 5 số đo hợp lệ.");
+      setFormError("Please enter all five measurements with valid values.");
       return;
     }
 
@@ -374,11 +374,11 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
   function buyRecommendedSize() {
     if (!product || !recommendedSize) return;
     if (recommendedStock === undefined) {
-      setPurchaseMessage("Chưa tải được dữ liệu tồn kho. Vui lòng quay lại trang sản phẩm và thử lại.");
+      setPurchaseMessage("Stock information is unavailable. Please return to the product page and try again.");
       return;
     }
     if (recommendedStock <= 0) {
-      setPurchaseMessage(`Size ${recommendedSize} hiện đã hết hàng.`);
+      setPurchaseMessage(`Size ${recommendedSize} is currently out of stock.`);
       return;
     }
     addToCart(product.id, recommendedSize);
@@ -388,9 +388,9 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
   if (!product) {
     return (
       <section className={styles.noTryOnProducts}>
-        <strong>Phòng thử đồ đang trống.</strong>
-        <p>Hãy quay lại danh mục và chọn một sản phẩm để bắt đầu thử đồ. Mỗi lượt chỉ hỗ trợ một sản phẩm.</p>
-        <Link href="/shop" className="button button-dark">Chọn sản phẩm</Link>
+        <strong>The fitting room is empty.</strong>
+        <p>Return to the catalogue and choose a product to start trying it on. Only one product is supported per session.</p>
+        <Link href="/shop" className="button button-dark">Choose a product</Link>
       </section>
     );
   }
@@ -398,13 +398,13 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
   if (!supported || !assetPath && showPreview) {
     return (
       <section className={styles.noTryOnProducts}>
-        <strong>Sản phẩm hiện đã hết hàng.</strong>
-        <p>Sản phẩm này chưa có model 3D mặc sẵn nên Fitfashion tạm đưa toàn bộ size về 0. Bạn hãy chọn một sản phẩm khác có hỗ trợ thử đồ.</p>
+        <strong>This product is not available for virtual try-on.</strong>
+        <p>This product does not have a pre-dressed 3D model yet. Please choose another product that supports virtual try-on.</p>
         <div className={styles.unavailableProduct}>
           <Image src={product.image} alt={product.name} width={76} height={92} />
           <div><b>{product.name}</b><small>{product.category} · {product.subcategory}</small></div>
         </div>
-        <Link href="/shop" className="button button-dark" onClick={clearTryOn}>Chọn sản phẩm khác</Link>
+        <Link href="/shop" className="button button-dark" onClick={clearTryOn}>Choose another product</Link>
       </section>
     );
   }
@@ -416,8 +416,8 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
           <form className={styles.measurementCard} onSubmit={handleSubmit}>
             <div className={styles.measurementHeading}>
               <span className={styles.overline}>STEP 01 · YOUR MEASUREMENTS</span>
-              <h2>Nhập số đo cơ thể</h2>
-              <p>Chỉ cần chiều cao, cân nặng và số đo 3 vòng để tìm model có dáng gần nhất.</p>
+              <h2>Enter your measurements</h2>
+              <p>Enter your height, weight and three body measurements to find the closest matching model.</p>
             </div>
             <div className={styles.formProductSummary}>
               <Image src={product.image} alt={product.name} width={64} height={78} />
@@ -425,29 +425,29 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
             </div>
             <div className={styles.measurementGrid}>
               <label>
-                Chiều cao
-                <div className={styles.measurementInput}><input required type="number" min="80" max="230" step="1" value={formValues.height} onChange={(event) => updateField("height", event.target.value)} placeholder="Ví dụ: 165"/><span>cm</span></div>
+                Height
+                <div className={styles.measurementInput}><input required type="number" min="80" max="230" step="1" value={formValues.height} onChange={(event) => updateField("height", event.target.value)} placeholder="e.g. 165"/><span>cm</span></div>
               </label>
               <label>
-                Cân nặng
-                <div className={styles.measurementInput}><input required type="number" min="8" max="250" step="0.1" value={formValues.weight} onChange={(event) => updateField("weight", event.target.value)} placeholder="Ví dụ: 52"/><span>kg</span></div>
+                Weight
+                <div className={styles.measurementInput}><input required type="number" min="8" max="250" step="0.1" value={formValues.weight} onChange={(event) => updateField("weight", event.target.value)} placeholder="e.g. 52"/><span>kg</span></div>
               </label>
               <label>
-                Vòng ngực
+                Bust
                 <div className={styles.measurementInput}><input required type="number" min="30" max="180" step="0.5" value={formValues.bust} onChange={(event) => updateField("bust", event.target.value)} placeholder="cm"/><span>cm</span></div>
               </label>
               <label>
-                Vòng eo
+                Waist
                 <div className={styles.measurementInput}><input required type="number" min="30" max="180" step="0.5" value={formValues.waist} onChange={(event) => updateField("waist", event.target.value)} placeholder="cm"/><span>cm</span></div>
               </label>
               <label className={styles.measurementFullWidth}>
-                Vòng hông
+                Hips
                 <div className={styles.measurementInput}><input required type="number" min="30" max="190" step="0.5" value={formValues.hips} onChange={(event) => updateField("hips", event.target.value)} placeholder="cm"/><span>cm</span></div>
               </label>
             </div>
             {formError && <p className={styles.formError} role="alert">{formError}</p>}
-            <p className={styles.measurementDisclaimer}>Số đo được dùng để chọn model 3D minh họa và đối chiếu bảng size sản phẩm; kết quả không phải body scan chính xác.</p>
-            <button type="submit" className="button button-pink full">Xem thử đồ 3D <span aria-hidden="true">→</span></button>
+            <p className={styles.measurementDisclaimer}>Your measurements select an illustrative 3D model and help compare the product size guide; this is not an exact body scan.</p>
+            <button type="submit" className="button button-pink full">View your 3D try-on <span aria-hidden="true">→</span></button>
           </form>
 
           <aside className={styles.controlPanel}>
@@ -457,8 +457,8 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
                 <Image src={product.image} alt={product.name} width={104} height={126}/>
                 <div><strong>{product.name}</strong><span>{product.category} · {product.subcategory}</span><small>{product.fit ?? "Ready-to-wear"}</small></div>
               </div>
-              <p className={styles.outfitNote}>Bạn đang thử duy nhất một sản phẩm trong lượt này. Khi muốn đổi món, hãy quay lại Shop và chọn sản phẩm khác.</p>
-              <Link href="/shop" className={styles.changeProductLink} onClick={clearTryOn}>Đổi sản phẩm</Link>
+              <p className={styles.outfitNote}>You are trying on one product in this session. To switch items, return to the Shop and choose another product.</p>
+              <Link href="/shop" className={styles.changeProductLink} onClick={clearTryOn}>Change product</Link>
             </div>
           </aside>
         </>
@@ -477,20 +477,20 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
             </div>
             <div className={styles.viewport}>
               <div ref={canvasHostRef} className={styles.canvasHost}/>
-              {isLoading && <div className={styles.loadingCover}><span className={styles.spinner}/><strong>Đang tải model 3D…</strong><p>Model đã được mặc sẵn đúng sản phẩm bạn chọn.</p></div>}
-              {viewerError && <div className={styles.loadingCover}><strong>Không tải được model</strong><p>{viewerError}</p><button type="button" className="button button-outline" onClick={() => {setViewerError(""); setViewerAttempt((value) => value + 1);}}>Thử tải lại</button></div>}
+              {isLoading && <div className={styles.loadingCover}><span className={styles.spinner}/><strong>Loading 3D model…</strong><p>The selected product is already fitted on the model.</p></div>}
+              {viewerError && <div className={styles.loadingCover}><strong>Model could not be loaded</strong><p>{viewerError}</p><button type="button" className="button button-outline" onClick={() => {setViewerError(""); setViewerAttempt((value) => value + 1);}}>Try again</button></div>}
             </div>
-            <div className={styles.viewerFoot}><span><i/> Model 3D đã mặc sẵn sản phẩm</span><span>Kéo để xoay · Cuộn để phóng to/thu nhỏ</span></div>
-            <p className={styles.viewerNotice}>Tên model phản ánh nhóm dáng được chọn từ số đo; với cùng một nhóm dáng, model có thể dùng chung silhouette ở phiên bản thấp/cao.</p>
+            <div className={styles.viewerFoot}><span><i/> The 3D model is wearing the selected product</span><span>Drag to rotate · Scroll to zoom</span></div>
+            <p className={styles.viewerNotice}>The model name reflects the body-shape group selected from your measurements. Models in the same group may share a silhouette across height variants.</p>
           </div>
 
           <aside className={styles.controlPanel}>
             <div className={styles.panelSection}>
               <span className={styles.overline}>YOUR FIT RESULT</span>
               <div className={styles.recommendationCard}>
-                <small>MODEL PHÙ HỢP</small>
+                <small>MATCHING MODEL</small>
                 <strong>{modelName}</strong>
-                <span>Model đã mặc: {product.name}</span>
+                <span>Wearing: {product.name}</span>
               </div>
               <div className={styles.measurementPills}>
                 <span>Height {formatMeasurement(submittedMeasurements!.height)} cm</span>
@@ -500,24 +500,24 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
                 <span>Hips {formatMeasurement(submittedMeasurements!.hips)} cm</span>
               </div>
               <div className={styles.sizeRecommendation}>
-                <small>SIZE ĐỀ XUẤT</small>
+                <small>RECOMMENDED SIZE</small>
                 <strong>{recommendedSize ?? "—"}</strong>
                 {recommendedStock === undefined
-                  ? <span>Chưa tải được tồn kho của size này.</span>
+                  ? <span>Stock information for this size is unavailable.</span>
                   : recommendedStock > 0
-                    ? <span className={styles.stockAvailable}><Check size={13}/> Còn {recommendedStock} sản phẩm</span>
-                    : <span className={styles.stockEmpty}>Size này hiện đã hết hàng.</span>}
+                    ? <span className={styles.stockAvailable}><Check size={13}/> {recommendedStock} items available</span>
+                    : <span className={styles.stockEmpty}>This size is currently out of stock.</span>}
               </div>
               {product.sizeGuide?.note && <p className={styles.sizeGuideNote}>{product.sizeGuide.note}</p>}
               <div className={styles.purchaseActions}>
                 <button type="button" className="button button-pink full" onClick={buyRecommendedSize} disabled={!recommendedSize || recommendedStock === undefined || recommendedStock <= 0}>
-                  <ShoppingBag size={15}/> Mua size {recommendedSize ?? ""}
+                  <ShoppingBag size={15}/> Buy size {recommendedSize ?? ""}
                 </button>
                 {purchaseMessage && <p className={styles.formError} role="status">{purchaseMessage}</p>}
                 <button type="button" className="button button-outline full" onClick={() => {setShowPreview(false); setPurchaseMessage("");}}>
-                  Chỉnh sửa số đo
+                  Edit measurements
                 </button>
-                <Link href="/shop" className={styles.changeProductLink} onClick={clearTryOn}>Thử sản phẩm khác</Link>
+                <Link href="/shop" className={styles.changeProductLink} onClick={clearTryOn}>Try another product</Link>
               </div>
             </div>
           </aside>

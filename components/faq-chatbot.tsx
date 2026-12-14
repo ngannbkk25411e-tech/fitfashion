@@ -2,21 +2,16 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Headset, MessageCircle, PackageCheck, Send, UserRound } from 'lucide-react';
+import { ArrowRight, Headset, MessageCircle, Send, UserRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
-type ChatAction = {
-  label: string;
-  href: string;
-};
-
+type ChatAction = { label: string; href: string };
 type ChatMessage = {
   id: number;
   sender: 'bot' | 'customer';
   text: string;
   actions?: ChatAction[];
 };
-
 type TrackedOrder = {
   order_number: string;
   status: string;
@@ -25,11 +20,11 @@ type TrackedOrder = {
 };
 
 const quickReplies = [
-  { label: 'Giá & khuyến mãi', value: 'Giá và khuyến mãi' },
-  { label: 'Giao hàng & phí ship', value: 'Giao hàng và phí ship' },
-  { label: 'Chính sách đổi trả', value: 'Chính sách đổi trả' },
-  { label: 'Kiểm tra đơn hàng', value: 'Kiểm tra đơn hàng' },
-  { label: 'Gặp nhân viên tư vấn', value: 'Gặp nhân viên tư vấn' }
+  { label: 'Prices & promotions', value: 'Prices and promotions' },
+  { label: 'Delivery & shipping fees', value: 'Delivery and shipping fees' },
+  { label: 'Returns & exchanges', value: 'Returns and exchanges' },
+  { label: 'Track an order', value: 'Track my order' },
+  { label: 'Speak to our team', value: 'Speak to a support representative' }
 ];
 
 const deliveryStatuses: Record<string, string> = {
@@ -48,36 +43,31 @@ function createMessage(sender: ChatMessage['sender'], text: string, actions?: Ch
 
 export function FAQChatbot() {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    createMessage('bot', 'Dạ em chào anh/chị. Anh/chị cần hỗ trợ gì ạ?')
+    createMessage('bot', 'Hello! Welcome to Fitfashion. How can we help you today?')
   ]);
   const [input, setInput] = useState('');
   const [awaitingOrderId, setAwaitingOrderId] = useState(false);
   const [processing, setProcessing] = useState(false);
 
-  const addMessage = (message: ChatMessage) => {
-    setMessages((current) => [...current, message]);
-  };
+  const addMessage = (message: ChatMessage) => setMessages((current) => [...current, message]);
 
   const askForOrderId = () => {
     setAwaitingOrderId(true);
-    addMessage(createMessage(
-      'bot',
-      'Dạ anh/chị vui lòng cung cấp giúp em Mã đơn hàng, em kiểm tra tình trạng vận chuyển gửi mình ngay ạ!'
-    ));
+    addMessage(createMessage('bot', 'Please enter your Order ID and I’ll check the latest delivery status for you.'));
   };
 
   const checkOrder = async (orderId: string) => {
     if (!supabase) {
       addMessage(createMessage(
         'bot',
-        'Dạ hiện tại em chưa thể kết nối hệ thống tra cứu. Anh/chị có thể kiểm tra đơn hàng trực tiếp tại trang Tracking Order nhé ạ.',
+        'The tracking service is temporarily unavailable. You can check your order directly on the Track Order page.',
         [{ label: 'Track order', href: '/track-order?orderId=' + encodeURIComponent(orderId) }]
       ));
       return;
     }
 
     setProcessing(true);
-    addMessage(createMessage('bot', 'Dạ em đang kiểm tra đơn hàng của mình, anh/chị chờ em một chút nhé.'));
+    addMessage(createMessage('bot', 'I’m checking your order now. One moment, please.'));
     try {
       const { data, error } = await supabase.functions.invoke('order-api', {
         body: { action: 'track-order', orderNumber: orderId }
@@ -89,7 +79,7 @@ export function FAQChatbot() {
       if (!order) {
         addMessage(createMessage(
           'bot',
-          'Dạ em chưa tìm thấy đơn hàng có mã này. Anh/chị vui lòng kiểm tra lại Order ID giúp em nhé ạ, hoặc chọn Track order để thử lại.',
+          'I couldn’t find an order with that ID. Please check the Order ID and try again, or use the Track Order page.',
           [{ label: 'Track order', href: '/track-order?orderId=' + encodeURIComponent(orderId) }]
         ));
         return;
@@ -101,13 +91,13 @@ export function FAQChatbot() {
       });
       addMessage(createMessage(
         'bot',
-        'Dạ em đã tìm thấy đơn hàng ' + order.order_number + '.\nTrạng thái hiện tại: ' + status + '.\nNgày đặt hàng: ' + placedDate + '.',
+        'I found order ' + order.order_number + '.\nCurrent status: ' + status + '.\nOrder date: ' + placedDate + '.',
         [{ label: 'View full tracking', href: '/track-order?orderId=' + encodeURIComponent(order.order_number) }]
       ));
     } catch {
       addMessage(createMessage(
         'bot',
-        'Dạ hệ thống tra cứu đang tạm thời gián đoạn. Anh/chị vui lòng thử lại hoặc xem đơn hàng tại trang Tracking Order giúp em nhé ạ.',
+        'The tracking service is temporarily unavailable. Please try again or visit the Track Order page.',
         [{ label: 'Track order', href: '/track-order?orderId=' + encodeURIComponent(orderId) }]
       ));
     } finally {
@@ -117,7 +107,7 @@ export function FAQChatbot() {
 
   const replyToCustomer = async (rawText: string) => {
     const text = rawText.trim();
-    const normalized = text.toLocaleLowerCase('vi-VN');
+    const normalized = text.toLowerCase();
 
     if (awaitingOrderId) {
       setAwaitingOrderId(false);
@@ -125,12 +115,10 @@ export function FAQChatbot() {
       return;
     }
 
-    if (
-      /gặp nhân viên|tư vấn viên|hotline|nhân viên tư vấn|người thật|tư vấn trực tiếp/.test(normalized)
-    ) {
+    if (/speak to (a )?(person|representative|human)|support agent|customer service|hotline|contact support/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Dạ em đã ghi nhận yêu cầu của anh/chị. Hiện tại khung chat chưa kết nối trực tiếp với tư vấn viên; anh/chị vui lòng gọi Hotline 0985144746 trong giờ hỗ trợ (8h00 - 21h00) hoặc gửi email fitfashion.cskh@gmail.com để được hỗ trợ nhé ạ. Em cảm ơn anh/chị.',
+        'Our chat is not currently connected to a live representative. Please call 0985144746 during support hours (8:00 AM–9:00 PM) or email fitfashion.cskh@gmail.com for assistance.',
         [
           { label: 'Call 0985144746', href: 'tel:+84985144746' },
           { label: 'Email customer care', href: 'mailto:fitfashion.cskh@gmail.com' }
@@ -139,47 +127,47 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/kiểm tra đơn|trạng thái đơn|đơn hàng.*đâu|theo dõi đơn|tra cứu đơn|order id|mã đơn/.test(normalized)) {
+    if (/track.*order|order status|where is my order|order id|order number/.test(normalized)) {
       askForOrderId();
       return;
     }
 
-    if (normalized === 'giao hàng và phí ship' || normalized === 'giao hàng & phí ship') {
+    if (normalized === 'delivery and shipping fees' || normalized === 'delivery & shipping fees') {
       addMessage(createMessage(
         'bot',
-        'Dạ phí vận chuyển sẽ tùy thuộc vào phương thức giao hàng ạ. Giao hàng tiêu chuẩn thì mức phí sẽ là 35.000 VNĐ, còn hỏa tốc thì 50.000 VNĐ.\\n\\nThời gian giao hàng dự kiến:\\n• Nội thành: 1-2 ngày\\n• Tỉnh/Thành khác: 3-5 ngày\\n• Bên em có hỗ trợ ĐỒNG KIỂM khi nhận hàng nhé anh/chị!'
+        'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
       ));
       return;
     }
 
-    if (/phí ship|phí vận chuyển|ship bao nhiêu|tiền ship|giao hàng mất bao nhiêu/.test(normalized)) {
+    if (/shipping fee|delivery fee|how much.*ship|shipping cost/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Dạ phí vận chuyển sẽ tùy thuộc vào phương thức giao hàng ạ. Giao hàng tiêu chuẩn thì mức phí sẽ là 35.000 VNĐ, còn hỏa tốc thì 50.000 VNĐ.'
+        'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.'
       ));
       return;
     }
 
-    if (/bao lâu|khi nào nhận|thời gian giao|mấy ngày.*nhận|giao hàng.*ngày/.test(normalized)) {
+    if (/how long|when will.*arrive|delivery time|how many days|when can i receive/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Thời gian giao hàng dự kiến:\n• Nội thành: 1-2 ngày\n• Tỉnh/Thành khác: 3-5 ngày\n• Bên em có hỗ trợ ĐỒNG KIỂM khi nhận hàng nhé anh/chị!'
+        'Estimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
       ));
       return;
     }
 
-    if (/giao hàng|vận chuyển|đồng kiểm|ship/.test(normalized)) {
+    if (/delivery|shipping|inspect.*delivery|ship/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Dạ phí vận chuyển sẽ tùy thuộc vào phương thức giao hàng ạ. Giao hàng tiêu chuẩn thì mức phí sẽ là 35.000 VNĐ, còn hỏa tốc thì 50.000 VNĐ.\n\nThời gian giao hàng dự kiến:\n• Nội thành: 1-2 ngày\n• Tỉnh/Thành khác: 3-5 ngày\n• Bên em có hỗ trợ ĐỒNG KIỂM khi nhận hàng nhé anh/chị!'
+        'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
       ));
       return;
     }
 
-    if (/đổi trả|đổi hàng|trả hàng|hàng bị lỗi|lỗi sản xuất|giao sai|đổi size/.test(normalized)) {
+    if (/return|exchange|refund|damaged|defective|manufacturing defect|wrong item|wrong size/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Dạ bên em hỗ trợ đổi trả trong vòng 7 ngày kể từ khi nhận hàng nếu sản phẩm có lỗi từ nhà sản xuất hoặc giao sai mẫu ạ. Anh/chị vui lòng chụp hình/quay video sản phẩm lỗi và gửi kèm mã đơn hàng qua email fitfashion.cskh@gmail.com, nhân viên CSKH sẽ liên hệ hỗ trợ mình ngay ạ!',
+        'We accept returns or exchanges within 7 days of delivery for manufacturing defects or incorrect items. Please email photos or a video of the issue together with your Order ID to fitfashion.cskh@gmail.com. Our customer care team will assist you.',
         [
           { label: 'Call customer care', href: 'tel:+84985144746' },
           { label: 'Read return policy', href: '/policies#returns' }
@@ -188,10 +176,10 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/giảm giá|khuyến mãi|voucher|ưu đãi|sale|mã giảm/.test(normalized)) {
+    if (/price|discount|promotion|voucher|offer|sale|promo code|coupon/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Dạ, hiện tại Fitfashion đang có sẵn những voucher, anh/chị có thể lưu voucher và áp dụng khi mua hàng ạ',
+        'Fitfashion currently offers vouchers that signed-in members can collect and apply at checkout.',
         [{ label: 'Explore vouchers', href: '/#voucher-home' }]
       ));
       return;
@@ -199,7 +187,7 @@ export function FAQChatbot() {
 
     addMessage(createMessage(
       'bot',
-      'Dạ em chưa tìm thấy câu trả lời phù hợp cho câu hỏi này. Anh/chị vui lòng chọn một chủ đề bên dưới hoặc kết nối trực tiếp với nhân viên hỗ trợ nhé ạ.',
+      'I couldn’t find a suitable answer. Please choose one of the topics below or contact our customer care team.',
       [{ label: 'Contact an advisor', href: 'tel:+84985144746' }]
     ));
   };

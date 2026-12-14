@@ -22,14 +22,14 @@ export const BODY_PROFILE_STORAGE_KEY = "fitfashion:body-profile:v2";
 export const BODY_PROFILE_EVENT = "fitfashion:body-profile-updated";
 
 export const BODY_SHAPE_LABELS: Record<BodyShapeId, string> = {
-  "short-slim": "Thấp gầy",
-  "tall-slim": "Cao gầy",
-  "short-balanced": "Thấp cân đối",
-  "tall-balanced": "Cao cân đối",
-  "short-full": "Thấp đầy đặn",
-  "tall-full": "Cao đầy đặn",
-  pear: "Dáng quả lê",
-  "inverted-triangle": "Dáng tam giác ngược",
+  "short-slim": "Short and slim",
+  "tall-slim": "Tall and slim",
+  "short-balanced": "Short and balanced",
+  "tall-balanced": "Tall and balanced",
+  "short-full": "Short and full-figured",
+  "tall-full": "Tall and full-figured",
+  pear: "Pear-shaped",
+  "inverted-triangle": "Inverted triangle",
 };
 
 export function recommendBodyShape(

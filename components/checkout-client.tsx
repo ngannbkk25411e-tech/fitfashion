@@ -2,15 +2,25 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Check, Copy, TicketPercent, Truck } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
-import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { formatVnd, vouchers } from '@/lib/vouchers';
 import bankTransferQr from '@/lib/qr_code.png';
+
+type SavedAddress = {
+  id: string;
+  recipient_name: string;
+  phone: string;
+  address_line: string;
+  ward: string | null;
+  district: string | null;
+  province: string;
+  is_default: boolean;
+};
 
 type ShippingMethod = 'standard' | 'express';
 type PaymentMethod = 'cod' | 'bank_transfer';
@@ -28,9 +38,11 @@ type PlacedOrder = {
 
 export default function CheckoutClient({ products }: { products: Product[] }) {
   const { cart, collectedVouchers, clearCart } = useStore();
-  const router = useRouter();
   const [authLoading, setAuthLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState('');
+  const checkoutFormRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     if (!supabase) {
@@ -53,6 +65,45 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!supabase || !currentUser) {
+      setSavedAddresses([]);
+      setSelectedAddressId('');
+      return;
+    }
+    let active = true;
+    void supabase
+      .from('addresses')
+      .select('id, recipient_name, phone, address_line, ward, district, province, is_default')
+      .eq('user_id', currentUser.id)
+      .order('is_default', { ascending: false })
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (active) setSavedAddresses((data ?? []) as SavedAddress[]);
+      });
+    return () => { active = false; };
+  }, [currentUser?.id]);
+
+  const applySavedAddress = (addressId: string) => {
+    setSelectedAddressId(addressId);
+    const address = savedAddresses.find((item) => item.id === addressId);
+    const form = checkoutFormRef.current;
+    if (!form) return;
+    const values: Record<string, string> = {
+      fullName: address?.recipient_name ?? '',
+      phone: address?.phone ?? '',
+      address: address?.address_line ?? '',
+      ward: address?.ward ?? '',
+      district: address?.district ?? '',
+      province: address?.province ?? ''
+    };
+    Object.entries(values).forEach(([name, value]) => {
+      const field = form.elements.namedItem(name);
+      if (field instanceof HTMLInputElement) field.value = value;
+    });
+  };
+
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('standard');
   const [selectedVoucherId, setSelectedVoucherId] = useState('');
@@ -120,11 +171,6 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
         throw new Error('Checkout is not connected to the order database. Please try again later.');
       }
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) {
-        router.push('/account?next=/checkout');
-        setOrderError('Please sign in or create an account before placing an order.');
-        return;
-      }
 
       const orderItems = cartLines.map((item) => ({
         productId: item.customization ? null : item.productId,
@@ -149,7 +195,7 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
             p_shipping_method: shippingMethod,
             p_payment_method: paymentMethod,
             p_customer_note: String(formData.get('customerNote') ?? ''),
-            p_voucher_code: selectedVoucher?.code ?? null,
+            p_voucher_code: session?.user ? selectedVoucher?.code ?? null : null,
             p_items: orderItems
           }
         }
@@ -159,6 +205,50 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
       const order = data?.order as PlacedOrder | null;
       if (!order?.orderNumber) {
         throw new Error('The order was not returned by the server. Please contact support before trying again.');
+      }
+
+      if (session?.user) {
+        const addressValues = {
+          user_id: session.user.id,
+          recipient_name: String(formData.get('fullName') ?? '').trim(),
+          phone: String(formData.get('phone') ?? '').trim(),
+          address_line: String(formData.get('address') ?? '').trim(),
+          ward: String(formData.get('ward') ?? '').trim() || null,
+          district: String(formData.get('district') ?? '').trim() || null,
+          province: String(formData.get('province') ?? '').trim()
+        };
+        try {
+          let duplicateQuery = supabase
+            .from('addresses')
+            .select('id')
+            .eq('user_id', session.user.id)
+            .eq('recipient_name', addressValues.recipient_name)
+            .eq('phone', addressValues.phone)
+            .eq('address_line', addressValues.address_line)
+            .eq('province', addressValues.province);
+          duplicateQuery = addressValues.ward
+            ? duplicateQuery.eq('ward', addressValues.ward)
+            : duplicateQuery.is('ward', null);
+          duplicateQuery = addressValues.district
+            ? duplicateQuery.eq('district', addressValues.district)
+            : duplicateQuery.is('district', null);
+          const { data: duplicate } = await duplicateQuery.limit(1).maybeSingle();
+          if (!duplicate) {
+            const { data: firstAddress } = await supabase
+              .from('addresses')
+              .select('id')
+              .eq('user_id', session.user.id)
+              .limit(1)
+              .maybeSingle();
+            const { error: addressSaveError } = await supabase.from('addresses').insert({
+              ...addressValues,
+              is_default: !firstAddress
+            });
+            if (addressSaveError) console.warn('Could not save this delivery address:', addressSaveError);
+          }
+        } catch (addressError) {
+          console.warn('Order placed, but the delivery address could not be saved:', addressError);
+        }
       }
 
       setPlacedOrder(order);
@@ -176,7 +266,7 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
         setOrderError('One or more selected sizes no longer have enough stock. Please return to your bag and adjust the quantity or choose another size.');
       } else if (message.includes('ITEM_NOT_AVAILABLE')) {
         setOrderError('One of the selected sizes is no longer available. Please review your bag and choose another size.');
-      } else if (message.includes('VOUCHER_NOT_ELIGIBLE') || message.includes('INVALID_VOUCHER')) {
+      } else if (message.includes('VOUCHER_NOT_ELIGIBLE') || message.includes('INVALID_VOUCHER') || message.includes('VOUCHER_NOT_COLLECTED') || message.includes('GUEST_VOUCHER_NOT_ALLOWED')) {
         setOrderError('The selected voucher is no longer eligible for this order. Please remove it and try again.');
       } else if (message.includes('PRICE_UNAVAILABLE')) {
         setOrderError('A product price is currently unavailable. Please contact Fitfashion for assistance.');
@@ -200,23 +290,6 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
 
   if (authLoading) {
     return <div className="page-shell"><div className="empty-state"><h2>Checking your account…</h2><p>Please wait while we verify your sign-in status.</p></div></div>;
-  }
-
-  if (!currentUser) {
-    return (
-      <div className="page-shell narrow account-checkout-gate">
-        <div className="page-intro">
-          <span className="eyebrow">YOUR FITFASHION ACCOUNT</span>
-          <h1>Sign in to <i>checkout.</i></h1>
-          <p>You need a Fitfashion account to place an order. Sign in or create an account to continue securely.</p>
-        </div>
-        <div className="account-checkout-gate-card">
-          <p>Your bag will be saved while you sign in.</p>
-          <Link href="/account?next=/checkout" className="button button-dark">Sign in / Create account</Link>
-          <Link href="/cart" className="account-checkout-back">Return to bag</Link>
-        </div>
-      </div>
-    );
   }
 
   if (placedOrder) {
@@ -260,7 +333,9 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
 
           <div className="order-success-actions">
             <Link href={'/track-order?orderId=' + encodeURIComponent(placedOrder.orderNumber)} className="button button-pink">Track this order</Link>
-            <Link href="/account" className="button button-outline">View my account</Link>
+            {currentUser
+              ? <Link href="/account" className="button button-outline">View my account</Link>
+              : <Link href="/account" className="button button-outline">Create an account</Link>}
             <Link href="/shop" className="button button-outline">Continue shopping</Link>
           </div>
         </div>
@@ -284,13 +359,26 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
   return (
     <div className="page-shell">
       <div className="page-intro"><span className="eyebrow">ALMOST YOURS</span><h1>Secure <i>checkout.</i></h1></div>
-      <form className="checkout-layout checkout-layout-enhanced" onSubmit={handleSubmit}>
+      <form ref={checkoutFormRef} className="checkout-layout checkout-layout-enhanced" onSubmit={handleSubmit}>
         <div className="form-card checkout-form-card">
           <h2>Shipping information</h2>
+          {currentUser && savedAddresses.length > 0 && (
+            <label className="checkout-saved-address-label">
+              Use a saved address
+              <select value={selectedAddressId} onChange={(event) => applySavedAddress(event.target.value)}>
+                <option value="">Enter a new address</option>
+                {savedAddresses.map((address) => (
+                  <option key={address.id} value={address.id}>
+                    {address.recipient_name} · {address.address_line}, {address.province}{address.is_default ? ' (Default)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="form-grid">
             <label>Full name<input name="fullName" required placeholder="Full name" autoComplete="name" defaultValue={typeof currentUser?.user_metadata?.full_name === 'string' ? currentUser.user_metadata.full_name : ''}/></label>
             <label>Email address<input name="email" required type="email" placeholder="Email address" autoComplete="email" defaultValue={currentUser?.email ?? ''}/></label>
-            <label>Phone number<input name="phone" required placeholder="Phone number" autoComplete="tel"/></label>
+            <label>Phone number<input name="phone" required placeholder="Phone number" autoComplete="tel" defaultValue={typeof currentUser?.user_metadata?.phone === 'string' ? currentUser.user_metadata.phone : ''}/></label>
             <label>City / Province<input name="province" required placeholder="City or province" autoComplete="address-level1"/></label>
             <label>District<input name="district" placeholder="District" autoComplete="address-level2"/></label>
             <label>Ward / Commune<input name="ward" placeholder="Ward or commune"/></label>
@@ -315,7 +403,13 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
           </div>
 
           <h2 className="subheading">Your vouchers</h2>
-          {availableVouchers.length === 0 ? (
+          {!currentUser ? (
+            <div className="checkout-no-voucher">
+              <TicketPercent size={18}/>
+              <div><b>Vouchers are available to members</b><p>Sign in or create an account to collect and apply vouchers.</p></div>
+              <Link href="/account?next=%2Fcheckout">Sign in / Create account</Link>
+            </div>
+          ) : availableVouchers.length === 0 ? (
             <div className="checkout-no-voucher">
               <TicketPercent size={18}/>
               <div><b>No vouchers collected yet</b><p>Visit Home to collect an offer and use it here.</p></div>

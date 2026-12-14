@@ -3957,3 +3957,26 @@ main.story-clean .story-clean-mission p {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+
+/* Saved delivery address book */
+.account-address-section { margin-top: 42px; }
+.account-address-intro { max-width: 680px; margin: 0 auto 18px; color: #89949b; font-size: 12px; line-height: 1.7; text-align: center; }
+.account-address-list { display: grid; gap: 12px; margin-bottom: 22px; }
+.account-address-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid #eadedb; border-radius: 13px; background: #fff; }
+.account-address-copy { min-width: 0; display: grid; gap: 5px; }
+.account-address-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--navy); font-size: 13px; }
+.account-address-copy p { margin: 0; color: #78858f; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.account-address-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.account-address-actions .button { min-height: 34px; padding: 8px 11px; font-size: 10px; }
+.account-address-remove { border: 0; background: transparent; color: #a75e70; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.account-address-form { display: grid; gap: 15px; padding: 22px; border: 1px solid #eadedb; border-radius: 14px; background: #fffdfc; }
+.account-address-form h3 { margin: 0; color: var(--navy); font: 600 22px 'Cormorant Garamond', serif; }
+.account-address-form .form-grid { margin: 0; }
+.checkout-saved-address-label { display: grid; gap: 7px; margin: 0 0 17px; color: #596d7d; font: 600 11px Arial, sans-serif; }
+.checkout-saved-address-label select { min-height: 42px; padding: 0 12px; border: 1px solid #e8dedb; border-radius: 8px; background: #fffdfc; color: #344b5d; font: 12px Arial, sans-serif; }
+@media (max-width: 650px) {
+  .account-address-card { align-items: flex-start; flex-direction: column; padding: 16px; }
+  .account-address-actions { width: 100%; justify-content: flex-start; }
+  .account-address-form { padding: 17px; }
+}

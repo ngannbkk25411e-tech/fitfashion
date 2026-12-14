@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { CartItem, CustomizationConfig } from '@/lib/types';
 import type { Product } from '@/lib/products';
+import { supabase } from '@/lib/supabase';
 
 type Store = {
   cart: CartItem[];
@@ -17,7 +18,7 @@ type Store = {
   addToTryOn:(product:Product)=>void;
   removeFromTryOn:(id:string)=>void;
   clearTryOn:()=>void;
-  collectVoucher:(id:string)=>void;
+  collectVoucher:(id:string)=>Promise<void>;
   cartCount:number;
   wishlistCount:number;
 };
@@ -27,6 +28,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
  const [wishlist,setWishlist]=useState<string[]>([]);
  const [tryOnItems,setTryOnItems]=useState<Product[]>([]);
  const [collectedVouchers,setCollectedVouchers]=useState<string[]>([]);
+ const [authUserId,setAuthUserId]=useState<string|null>(null);
  const [ready,setReady]=useState(false);
 
  useEffect(()=>{
@@ -34,7 +36,6 @@ export function StoreProvider({children}:{children:React.ReactNode}){
      const storedCart = JSON.parse(localStorage.getItem('ff-cart') || '[]');
      const storedWishlist = JSON.parse(localStorage.getItem('ff-wishlist') || '[]');
      const storedTryOnItems = JSON.parse(localStorage.getItem('ff-try-on') || '[]');
-     const storedVouchers = JSON.parse(localStorage.getItem('ff-vouchers') || '[]');
      if (Array.isArray(storedCart)) setCart(storedCart);
      if (Array.isArray(storedWishlist)) setWishlist(storedWishlist);
      if (Array.isArray(storedTryOnItems)) {
@@ -43,19 +44,45 @@ export function StoreProvider({children}:{children:React.ReactNode}){
        );
        setTryOnItems(latestItem ? [latestItem] : []);
      }
-     if (Array.isArray(storedVouchers)) setCollectedVouchers(storedVouchers.filter((item): item is string => typeof item === 'string'));
    } catch {
      // Keep an empty local store if previously saved data is malformed.
    }
    setReady(true);
  },[]);
 
+ useEffect(() => {
+   if (!supabase) {
+     setAuthUserId(null);
+     return;
+   }
+   let active = true;
+   const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+     if (active) setAuthUserId(session?.user?.id ?? null);
+   });
+   void supabase.auth.getSession().then(({ data }) => {
+     if (active) setAuthUserId(data.session?.user?.id ?? null);
+   });
+   return () => {
+     active = false;
+     subscription.unsubscribe();
+   };
+ }, []);
+
+ useEffect(() => {
+   let active = true;
+   setCollectedVouchers([]);
+   if (!supabase || !authUserId) return () => { active = false; };
+   void supabase.from('user_vouchers').select('voucher_id').eq('user_id', authUserId).then(({ data }) => {
+     if (active) setCollectedVouchers((data ?? []).map((row) => row.voucher_id));
+   });
+   return () => { active = false; };
+ }, [authUserId]);
+
  useEffect(()=>{
    if(ready){
      localStorage.setItem('ff-cart',JSON.stringify(cart));
      localStorage.setItem('ff-wishlist',JSON.stringify(wishlist));
      localStorage.setItem('ff-try-on',JSON.stringify(tryOnItems.slice(0,1)));
-     localStorage.setItem('ff-vouchers',JSON.stringify(collectedVouchers));
    }
  },[cart,wishlist,tryOnItems,collectedVouchers,ready]);
 
@@ -87,10 +114,20 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    addToTryOn:product=>setTryOnItems([product]),
    removeFromTryOn:id=>setTryOnItems(old=>old.filter(x=>x.id!==id)),
    clearTryOn:()=>setTryOnItems([]),
-   collectVoucher:id=>setCollectedVouchers(old=>old.includes(id)?old:[...old,id]),
+   collectVoucher:async id=>{
+     if (!supabase) throw new Error('Account services are unavailable.');
+     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+     if (sessionError) throw sessionError;
+     const userId = session?.user?.id;
+     if (!userId) throw new Error('Sign in to save vouchers to your account.');
+     const { error } = await supabase.from('user_vouchers').insert({ user_id: userId, voucher_id: id });
+     if (error && error.code !== '23505') throw error;
+     setAuthUserId(userId);
+     setCollectedVouchers(old=>old.includes(id)?old:[...old,id]);
+   },
    cartCount:cart.reduce((n,x)=>n+x.quantity,0),
    wishlistCount:wishlist.length
- }),[cart,wishlist,tryOnItems,collectedVouchers]);
+ }),[cart,wishlist,tryOnItems,collectedVouchers,authUserId]);
 
  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

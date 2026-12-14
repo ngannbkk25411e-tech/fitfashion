@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   const handleQuickAdd = (size: string) => {
     if (isOutOfStock || product.stockBySize?.[size] === 0) {
-      setActionMessage('Sản phẩm hiện đã hết hàng.');
+      setActionMessage('This product is currently out of stock.');
       setShowSizePicker(false);
       return;
     }
@@ -44,7 +44,7 @@ export function ProductCard({ product }: { product: Product }) {
   const handleTryOn = () => {
     setActionMessage('');
     if (isOutOfStock) {
-      setActionMessage('Sản phẩm hiện đã hết hàng hoặc chưa có model 3D để thử.');
+      setActionMessage('This product is out of stock or does not have a 3D model available.');
       return;
     }
     addToTryOn(product);
@@ -73,7 +73,7 @@ export function ProductCard({ product }: { product: Product }) {
             onClick={() => {
               setActionMessage('');
               if (isOutOfStock) {
-                setActionMessage('Sản phẩm hiện đã hết hàng.');
+                setActionMessage('This product is currently out of stock.');
                 setShowSizePicker(false);
                 return;
               }
@@ -85,7 +85,7 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </div>
         <button type="button" className="button button-outline product-tryon-button" onClick={handleTryOn}>
-          <Shirt size={13}/> Thử đồ 3D
+          <Shirt size={13}/> Try on in 3D
         </button>
         {showSizePicker && (
           <div className="product-quick-add">
