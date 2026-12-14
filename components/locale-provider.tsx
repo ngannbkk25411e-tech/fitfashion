@@ -547,7 +547,6 @@ const vietnamese: Record<string, string> = {
 const entries = Object.entries(vietnamese).sort((a, b) => b[0].length - a[0].length);
 const textRecords = new WeakMap<Text, { original: string; rendered: string }>();
 const attributeRecords = new WeakMap<Element, Map<string, { original: string; rendered: string }>>();
-const fontRecords = new WeakMap<HTMLElement, number>();
 
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
@@ -570,39 +569,6 @@ function translateText(source: string, locale: Locale) {
     translated = translated.replace(pattern, vietnameseText);
   }
   return leading + translated + trailing;
-}
-
-function hasDirectText(element: Element) {
-  return Array.from(element.childNodes).some(
-    (node) => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim())
-  );
-}
-
-function isHeadingOrLogo(element: Element) {
-  return Boolean(element.closest('h1,h2,h3,h4,h5,h6,.brand,.brand-logo,[data-preserve-font-size="true"]'));
-}
-
-function applyFontScale(root: HTMLElement) {
-  const elements = Array.from(root.querySelectorAll<HTMLElement>('*'));
-  const scaleTargets: Array<{ element: HTMLElement; originalSize: number }> = [];
-
-  // Read every original size before applying any inline overrides, so nested
-  // labels, spans and controls are each doubled once instead of compounding.
-  for (const element of elements) {
-    if (isHeadingOrLogo(element)) continue;
-    const tag = element.tagName;
-    const isFormControl = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if (!isFormControl && !hasDirectText(element)) continue;
-    if (tag === 'OPTION' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG') continue;
-    const originalSize = fontRecords.get(element) ?? Number.parseFloat(window.getComputedStyle(element).fontSize);
-    if (!Number.isFinite(originalSize) || originalSize <= 0) continue;
-    fontRecords.set(element, originalSize);
-    scaleTargets.push({ element, originalSize });
-  }
-
-  for (const { element, originalSize } of scaleTargets) {
-    element.style.fontSize = (originalSize * 2) + 'px';
-  }
 }
 
 function applyLocale(root: HTMLElement, locale: Locale) {
@@ -632,7 +598,6 @@ function applyLocale(root: HTMLElement, locale: Locale) {
     }
     attributeRecords.set(element, records);
   });
-  applyFontScale(root);
 }
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
