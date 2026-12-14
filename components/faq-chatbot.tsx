@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Headset, MessageCircle, Send, UserRound } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
 
 type ChatAction = { label: string; href: string };
 type ChatMessage = {
@@ -11,12 +10,6 @@ type ChatMessage = {
   sender: 'bot' | 'customer';
   text: string;
   actions?: ChatAction[];
-};
-type TrackedOrder = {
-  order_number: string;
-  status: string;
-  payment_status: string;
-  created_at: string;
 };
 
 const quickReplies = [
@@ -27,16 +20,6 @@ const quickReplies = [
   { label: 'Speak to our team', value: 'Speak to a support representative' }
 ];
 
-const deliveryStatuses: Record<string, string> = {
-  pending: 'Pending confirmation',
-  confirmed: 'Awaiting pickup',
-  processing: 'Out for delivery',
-  shipped: 'Out for delivery',
-  delivered: 'Delivered successfully',
-  cancelled: 'Cancelled',
-  refunded: 'Refunded'
-};
-
 function createMessage(sender: ChatMessage['sender'], text: string, actions?: ChatAction[]): ChatMessage {
   return { id: Date.now() + Math.floor(Math.random() * 1000), sender, text, actions };
 }
@@ -46,72 +29,18 @@ export function FAQChatbot() {
     createMessage('bot', 'Hello! Welcome to Fitfashion. How can we help you today?')
   ]);
   const [input, setInput] = useState('');
-  const [awaitingOrderId, setAwaitingOrderId] = useState(false);
-  const [processing, setProcessing] = useState(false);
 
   const addMessage = (message: ChatMessage) => setMessages((current) => [...current, message]);
 
-  const askForOrderId = () => {
-    setAwaitingOrderId(true);
-    addMessage(createMessage('bot', 'Please enter your Order ID and I’ll check the latest delivery status for you.'));
-  };
+  const replyToCustomer = (rawText: string) => {
+    const normalized = rawText.trim().toLowerCase();
 
-  const checkOrder = async (orderId: string) => {
-    if (!supabase) {
+    if (/track.*order|tracking|order status|where is my order|order id|order number/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'The tracking service is temporarily unavailable. You can check your order directly on the Track Order page.',
-        [{ label: 'Track order', href: '/track-order?orderId=' + encodeURIComponent(orderId) }]
+        'To track your order, use the Track Order link in the footer. Open that page and enter your Order ID to view the latest status.',
+        [{ label: 'Open Track Order', href: '/track-order' }]
       ));
-      return;
-    }
-
-    setProcessing(true);
-    addMessage(createMessage('bot', 'I’m checking your order now. One moment, please.'));
-    try {
-      const { data, error } = await supabase.functions.invoke('order-api', {
-        body: { action: 'track-order', orderNumber: orderId }
-      });
-      if (error) throw error;
-
-      const orders = Array.isArray(data?.orders) ? data.orders as TrackedOrder[] : [];
-      const order = orders[0];
-      if (!order) {
-        addMessage(createMessage(
-          'bot',
-          'I couldn’t find an order with that ID. Please check the Order ID and try again, or use the Track Order page.',
-          [{ label: 'Track order', href: '/track-order?orderId=' + encodeURIComponent(orderId) }]
-        ));
-        return;
-      }
-
-      const status = deliveryStatuses[order.status] ?? order.status;
-      const placedDate = new Date(order.created_at).toLocaleDateString('en-GB', {
-        day: '2-digit', month: 'short', year: 'numeric'
-      });
-      addMessage(createMessage(
-        'bot',
-        'I found order ' + order.order_number + '.\nCurrent status: ' + status + '.\nOrder date: ' + placedDate + '.',
-        [{ label: 'View full tracking', href: '/track-order?orderId=' + encodeURIComponent(order.order_number) }]
-      ));
-    } catch {
-      addMessage(createMessage(
-        'bot',
-        'The tracking service is temporarily unavailable. Please try again or visit the Track Order page.',
-        [{ label: 'Track order', href: '/track-order?orderId=' + encodeURIComponent(orderId) }]
-      ));
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  const replyToCustomer = async (rawText: string) => {
-    const text = rawText.trim();
-    const normalized = text.toLowerCase();
-
-    if (awaitingOrderId) {
-      setAwaitingOrderId(false);
-      await checkOrder(text);
       return;
     }
 
@@ -124,11 +53,6 @@ export function FAQChatbot() {
           { label: 'Email customer care', href: 'mailto:fitfashion.cskh@gmail.com' }
         ]
       ));
-      return;
-    }
-
-    if (/track.*order|order status|where is my order|order id|order number/.test(normalized)) {
-      askForOrderId();
       return;
     }
 
@@ -192,19 +116,18 @@ export function FAQChatbot() {
     ));
   };
 
-  const handleQuickReply = async (value: string) => {
-    if (processing) return;
+  const handleQuickReply = (value: string) => {
     addMessage(createMessage('customer', value));
-    await replyToCustomer(value);
+    replyToCustomer(value);
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = input.trim();
-    if (!value || processing) return;
+    if (!value) return;
     setInput('');
     addMessage(createMessage('customer', value));
-    await replyToCustomer(value);
+    replyToCustomer(value);
   };
 
   return (
@@ -243,14 +166,13 @@ export function FAQChatbot() {
             {message.sender === 'customer' && <span className="faq-chat-customer-avatar"><UserRound size={14}/></span>}
           </div>
         ))}
-        {processing && <div className="faq-chat-typing">Fitfashion Assistant is checking…</div>}
       </div>
 
       <div className="faq-chat-quick-replies">
         <span>QUICK REPLIES</span>
         <div>
           {quickReplies.map((reply) => (
-            <button type="button" key={reply.value} disabled={processing} onClick={() => handleQuickReply(reply.value)}>
+            <button type="button" key={reply.value} onClick={() => handleQuickReply(reply.value)}>
               {reply.label}
             </button>
           ))}
@@ -258,20 +180,10 @@ export function FAQChatbot() {
       </div>
 
       <form className="faq-chat-input-row" onSubmit={handleSubmit}>
-        <input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder={awaitingOrderId ? 'Enter your Order ID…' : 'Type your question here…'}
-          aria-label={awaitingOrderId ? 'Enter your Order ID' : 'Type your question'}
-          disabled={processing}
-        />
-        <button type="submit" aria-label="Send message" disabled={processing || !input.trim()}>
-          <Send size={17}/>
-        </button>
+        <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Type your question here…" aria-label="Type your question"/>
+        <button type="submit" aria-label="Send message" disabled={!input.trim()}><Send size={17}/></button>
       </form>
-      <p className="faq-chat-footnote">
-        {awaitingOrderId ? 'Please enter the Order ID shown after checkout or in your Profile.' : 'Choose a quick reply or type a question to get started.'}
-      </p>
+      <p className="faq-chat-footnote">Choose a quick reply or type a question to get started.</p>
     </section>
   );
 }

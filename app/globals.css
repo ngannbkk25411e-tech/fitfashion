@@ -3980,3 +3980,33 @@ main.story-clean .story-clean-mission p {
   .account-address-actions { width: 100%; justify-content: flex-start; }
   .account-address-form { padding: 17px; }
 }
+
+
+/* EN / VI language selector */
+.header-language-select {
+  min-width: 118px;
+  max-width: 145px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff55;
+  border-radius: 20px;
+  background: #ffffff12;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+.header-language-select option { color: #263d52; background: #fff; }
+
+/* Cart item thumbnails: double the former 85 × 95 px size. */
+.cart-row .product-placeholder {
+  position: relative;
+  flex: 0 0 170px;
+  width: 170px;
+  height: 190px;
+  overflow: hidden;
+}
+.cart-row .cart-product-image { object-fit: contain; }
+.footer-contact a { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .header-language-select { min-width: 100px; max-width: 116px; }
+  .cart-row .product-placeholder { flex-basis: 140px; width: 140px; height: 156px; }
+}

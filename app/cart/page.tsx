@@ -131,7 +131,7 @@ export default function Cart() {
                   <div className="cart-row" key={item.productId + item.size}>
                     <div className="product-placeholder">
                       {product?.image ? (
-                        <Image src={product.image} alt={product.name} fill sizes="85px" className="cart-product-image" />
+                        <Image src={product.image} alt={product.name} fill sizes="170px" className="cart-product-image" />
                       ) : item.customization ? '✦' : '✿'}
                     </div>
                     <div className="cart-item-info">

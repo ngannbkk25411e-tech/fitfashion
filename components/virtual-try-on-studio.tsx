@@ -15,7 +15,12 @@ import {
   type BodyMeasurements,
   type BodyShapeId,
 } from "@/lib/body-profile";
-import { getTryOnAsset, hasTryOnModel } from "@/lib/try-on-assets";
+import {
+  getTryOnAsset,
+  hasTryOnModel,
+  isApproximateTryOnAsset,
+  isProductCompletelyOutOfStock,
+} from "@/lib/try-on-assets";
 import styles from "./virtual-try-on.module.css";
 
 type FormValues = Record<keyof BodyMeasurements, string>;
@@ -52,7 +57,28 @@ function distanceFromRange(value: number, range: ParsedRange): number {
   return 0;
 }
 
-function recommendProductSize(product: Product, measurements: BodyMeasurements): string | null {
+function recommendProductSize(
+  product: Product,
+  measurements: BodyMeasurements,
+  shape: BodyShapeId,
+): string | null {
+  const isAdult = product.category === "Women" || product.category === "Men";
+  if (isAdult) {
+    let targetSize: string;
+    if (shape.endsWith("-slim")) targetSize = "S";
+    else if (shape.endsWith("-full")) targetSize = "L";
+    else if (shape.endsWith("-balanced")) targetSize = "M";
+    else {
+      // Pear and inverted-triangle silhouettes use both entered height and weight.
+      const heightMetres = measurements.height / 100;
+      const bmi = measurements.weight / (heightMetres * heightMetres);
+      targetSize = bmi < 18.5 ? "S" : bmi < 24 ? "M" : "L";
+    }
+    const productSizes = product.sizes ?? product.sizeGuide?.rows.map((row) => String(row[0] ?? "")) ?? [];
+    return productSizes.includes(targetSize) ? targetSize : productSizes[0] ?? targetSize;
+  }
+
+  // Children's products use numeric height/measurement sizes, not S/M/L.
   const guide = product.sizeGuide;
   if (!guide?.columns?.length || !guide.rows?.length) return product.sizes?.[0] ?? null;
 
@@ -166,8 +192,8 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     () => product && shapeId ? getTryOnAsset(product, shapeId) : null,
     [product, shapeId],
   );
-  const recommendedSize = submittedMeasurements && product
-    ? recommendProductSize(product, submittedMeasurements)
+  const recommendedSize = submittedMeasurements && product && shapeId
+    ? recommendProductSize(product, submittedMeasurements, shapeId)
     : null;
   const recommendedStock = recommendedSize && product?.stockBySize
     ? product.stockBySize[recommendedSize]
@@ -252,7 +278,23 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
         const model = gltf.scene;
         const rawBox = new THREE.Box3().setFromObject(model);
         const rawSize = rawBox.getSize(new THREE.Vector3());
-        const scale = 2.2 / Math.max(rawSize.y, 0.001);
+        let meshCount = 0;
+        model.traverse((object) => {
+          const mesh = object as import("three").Mesh;
+          if (mesh.isMesh && mesh.geometry && mesh.geometry.attributes.position?.count > 0) meshCount += 1;
+        });
+        if (
+          meshCount === 0 ||
+          !Number.isFinite(rawSize.x) ||
+          !Number.isFinite(rawSize.y) ||
+          !Number.isFinite(rawSize.z) ||
+          rawSize.x <= 0 ||
+          rawSize.y <= 0 ||
+          rawSize.z <= 0
+        ) {
+          throw new Error("The selected GLB does not contain a visible 3D mesh.");
+        }
+        const scale = 2.2 / rawSize.y;
         model.scale.setScalar(scale);
         model.updateMatrixWorld(true);
 
@@ -294,7 +336,8 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
           const distance = Math.max(
             modelSize.y / (2 * Math.tan(halfVerticalFov)),
             modelSize.x / (2 * Math.tan(halfHorizontalFov)),
-          ) * 1.22;
+            modelSize.z / (2 * Math.tan(halfHorizontalFov)),
+          ) * 1.28;
 
           camera.position.set(modelCenter.x, modelCenter.y, modelCenter.z + distance);
           camera.lookAt(modelCenter);
@@ -395,13 +438,26 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     );
   }
 
-  if (!supported || !assetPath && showPreview) {
+  if (product && isProductCompletelyOutOfStock(product)) {
     return (
       <section className={styles.noTryOnProducts}>
-        <strong>This product is not available for virtual try-on.</strong>
-        <p>This product does not have a pre-dressed 3D model yet. Please choose another product that supports virtual try-on.</p>
+        <strong>This product is out of stock, so virtual try-on is currently unavailable.</strong>
         <div className={styles.unavailableProduct}>
           <Image src={product.image} alt={product.name} width={76} height={92} />
+          <div><b>{product.name}</b><small>{product.category} · {product.subcategory}</small></div>
+        </div>
+        <Link href="/shop" className="button button-dark" onClick={clearTryOn}>Return to Shop</Link>
+      </section>
+    );
+  }
+
+  if (!supported || (!assetPath && showPreview)) {
+    return (
+      <section className={styles.noTryOnProducts}>
+        <strong>A matching 3D model is not available for this product yet.</strong>
+        <p>Please choose another item from the catalogue to use the virtual fitting room.</p>
+        <div className={styles.unavailableProduct}>
+          <Image src={product.image} alt={product.name} width={76} height={92}/>
           <div><b>{product.name}</b><small>{product.category} · {product.subcategory}</small></div>
         </div>
         <Link href="/shop" className="button button-dark" onClick={clearTryOn}>Choose another product</Link>
@@ -423,6 +479,9 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
               <Image src={product.image} alt={product.name} width={64} height={78} />
               <div><small>PRODUCT SELECTED</small><strong>{product.name}</strong><span>{product.category} · {product.subcategory}</span></div>
             </div>
+            {isApproximateTryOnAsset(product) && (
+              <p className={styles.approximateNotice}>This is an approximate 3D preview using a similar product model. Colour and garment details may differ from the selected item.</p>
+            )}
             <div className={styles.measurementGrid}>
               <label>
                 Height
@@ -465,6 +524,9 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
       ) : (
         <>
           <div className={styles.viewerCard}>
+            {isApproximateTryOnAsset(product) && (
+              <p className={styles.approximateNotice}>This is an approximate 3D preview using a similar product model. Colour and garment details may differ from the selected item.</p>
+            )}
             <div className={styles.viewerTopbar}>
               <div>
                 <span className={styles.overline}>STEP 02 · 3D OUTFIT PREVIEW</span>
