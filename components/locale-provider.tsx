@@ -1001,6 +1001,16 @@ Object.assign(vietnamese, {
 const textRecords = new WeakMap<Text, { original: string; rendered: string }>();
 const attributeRecords = new WeakMap<Element, Map<string, { original: string; rendered: string }>>();
 
+
+
+// Vietnamese descriptions for the product size-guide notes.
+Object.assign(vietnamese, {
+  "Use the height range as the first size reference, then compare the garment measurements.": "Hãy dùng khoảng chiều cao làm căn cứ chọn kích cỡ đầu tiên, sau đó đối chiếu thêm với số đo trang phục.",
+  "The product sheet lists sizes 110, 120 and 130. The height bands below are matched to those sizes. Measurements are in centimetres; the source identifies them as reference estimates that have not been confirmed by the manufacturer.": "Bảng sản phẩm liệt kê các kích cỡ 110, 120 và 130. Các khoảng chiều cao bên dưới được ghép tương ứng với từng kích cỡ. Số đo tính bằng cm; đây là số liệu tham khảo và chưa được nhà sản xuất xác nhận.",
+  "Body measurements are used to choose a size; garment measurements refer to the finished item. Measure bust and hips at the fullest point and waist at the natural waist. All measurements are in centimetres.": "Số đo cơ thể được dùng để chọn kích cỡ; số đo trang phục là kích thước của sản phẩm hoàn thiện. Hãy đo vòng ngực và vòng hông tại vị trí đầy đặn nhất, vòng eo tại vị trí eo tự nhiên. Tất cả số đo đều tính bằng cm.",
+  "Shared Women's tops reference chart, based on the size guide supplied for another Women's blouse. The same chart is used here because item-specific measurements were not provided. Measurements are in centimetres; please confirm the fit against the finished garment before production.": "Bảng số đo tham khảo dùng chung cho áo nữ, được xây dựng dựa trên bảng kích cỡ của một mẫu áo blouse nữ khác. Bảng này được áp dụng ở đây vì chưa có số đo riêng cho sản phẩm. Số đo tính bằng cm; vui lòng đối chiếu độ vừa vặn với sản phẩm hoàn thiện trước khi sản xuất.",
+});
+
 function translateText(source: string, locale: Locale) {
   if (locale === 'en') return source;
   const leading = source.match(/^\\s*/)?.[0] ?? '';
@@ -1008,9 +1018,10 @@ function translateText(source: string, locale: Locale) {
   const core = source.slice(leading.length, source.length - trailing.length);
   if (!core) return source;
 
-  // Translate a complete text node only. Never replace fragments or individual
-  // words inside a sentence: that is what caused the mixed English/Vietnamese UI.
-  const translated = vietnamese[core];
+  // Normalize indentation and line breaks, then translate the whole text node.
+  // Never replace fragments or individual words inside a sentence.
+  const normalized = core.replace(/\\s+/g, ' ').trim();
+  const translated = vietnamese[normalized];
   return translated ? leading + translated + trailing : source;
 }
 
