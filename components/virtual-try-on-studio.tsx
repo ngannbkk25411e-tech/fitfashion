@@ -31,6 +31,7 @@ const emptyValues: FormValues = {
   waist: "",
   hips: "",
   weight: "",
+  shoulder: "",
 };
 
 type ParsedRange = { min: number; max: number };
@@ -177,6 +178,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
       waist: String(saved.waist),
       hips: String(saved.hips),
       weight: String(saved.weight),
+      shoulder: saved.shoulder == null ? "" : String(saved.shoulder),
     });
   }, []);
 
@@ -399,12 +401,20 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const measurements = Object.fromEntries(
-      Object.entries(formValues).map(([key, value]) => [key, Number(value)]),
-    ) as BodyMeasurements;
-
-    if (Object.values(measurements).some((value) => !Number.isFinite(value) || value <= 0)) {
-      setFormError("Please enter all five measurements with valid values.");
+    const measurements: BodyMeasurements = {
+      height: Number(formValues.height),
+      weight: Number(formValues.weight),
+      bust: Number(formValues.bust),
+      waist: Number(formValues.waist),
+      hips: Number(formValues.hips),
+      ...(formValues.shoulder.trim() ? { shoulder: Number(formValues.shoulder) } : {}),
+    };
+    const requiredMeasurements = [measurements.height, measurements.weight, measurements.bust, measurements.waist, measurements.hips];
+    const invalidRequired = requiredMeasurements.some((value) => !Number.isFinite(value) || value <= 0);
+    const invalidShoulder = measurements.shoulder != null
+      && (!Number.isFinite(measurements.shoulder) || measurements.shoulder < 15 || measurements.shoulder > 60);
+    if (invalidRequired || invalidShoulder) {
+      setFormError("Please enter all required measurements and a valid shoulder width when provided.");
       return;
     }
 
@@ -482,7 +492,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
             <div className={styles.measurementHeading}>
               <span className={styles.overline}>STEP 01 · YOUR MEASUREMENTS</span>
               <h2>Enter your measurements</h2>
-              <p>Enter your height, weight and three body measurements to find the closest matching model.</p>
+              <p>Enter your height, weight, bust, waist and hips. Shoulder width is optional and can improve the match for children’s models.</p>
             </div>
             <div className={styles.formProductSummary}>
               <Image src={product.image} alt={product.name} width={64} height={78} />
@@ -508,9 +518,13 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
                 Waist
                 <div className={styles.measurementInput}><input required type="number" min="30" max="180" step="0.5" value={formValues.waist} onChange={(event) => updateField("waist", event.target.value)} placeholder="cm"/><span>cm</span></div>
               </label>
-              <label className={styles.measurementFullWidth}>
+              <label>
                 Hips
                 <div className={styles.measurementInput}><input required type="number" min="30" max="190" step="0.5" value={formValues.hips} onChange={(event) => updateField("hips", event.target.value)} placeholder="cm"/><span>cm</span></div>
+              </label>
+              <label className={styles.measurementFullWidth}>
+                Shoulder width <small>(optional)</small>
+                <div className={styles.measurementInput}><input type="number" min="15" max="60" step="0.5" value={formValues.shoulder} onChange={(event) => updateField("shoulder", event.target.value)} placeholder="cm"/><span>cm</span></div>
               </label>
             </div>
             {formError && <p className={styles.formError} role="alert">{formError}</p>}
@@ -569,6 +583,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
                 <span>Bust {formatMeasurement(submittedMeasurements!.bust)} cm</span>
                 <span>Waist {formatMeasurement(submittedMeasurements!.waist)} cm</span>
                 <span>Hips {formatMeasurement(submittedMeasurements!.hips)} cm</span>
+                {submittedMeasurements!.shoulder != null && <span>Shoulder {formatMeasurement(submittedMeasurements!.shoulder)} cm</span>}
               </div>
               <div className={styles.sizeRecommendation}>
                 <small>RECOMMENDED SIZE</small>

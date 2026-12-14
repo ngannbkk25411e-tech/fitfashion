@@ -15,6 +15,7 @@ type MeasurementField = {
   min: number;
   max: number;
   step: string;
+  required?: boolean;
 };
 
 const fields: MeasurementField[] = [
@@ -23,6 +24,7 @@ const fields: MeasurementField[] = [
   { key: "bust", label: "Bust", unit: "cm", min: 30, max: 180, step: "0.5" },
   { key: "waist", label: "Waist", unit: "cm", min: 30, max: 180, step: "0.5" },
   { key: "hips", label: "Hips", unit: "cm", min: 30, max: 190, step: "0.5" },
+  { key: "shoulder", label: "Shoulder width", unit: "cm", min: 15, max: 60, step: "0.5", required: false },
 ];
 
 type FormValues = Record<keyof BodyMeasurements, string>;
@@ -33,6 +35,7 @@ const emptyValues: FormValues = {
   waist: "",
   hips: "",
   weight: "",
+  shoulder: "",
 };
 
 export default function Measurements() {
@@ -49,6 +52,7 @@ export default function Measurements() {
       waist: String(profile.waist),
       hips: String(profile.hips),
       weight: String(profile.weight),
+      shoulder: profile.shoulder == null ? "" : String(profile.shoulder),
     });
   }, []);
 
@@ -60,7 +64,9 @@ export default function Measurements() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const measurements = Object.fromEntries(
-      fields.map((field) => [field.key, Number(values[field.key])]),
+      fields
+        .filter((field) => field.required !== false || values[field.key].trim() !== "")
+        .map((field) => [field.key, Number(values[field.key])]),
     ) as BodyMeasurements;
 
     saveBodyProfile(measurements);
@@ -73,7 +79,7 @@ export default function Measurements() {
         <span className="eyebrow">YOUR PERSONAL FIT PROFILE</span>
         <h1>Made to fit <i>you.</i></h1>
         <p>
-          Add your height, weight and three body circumferences to find a similar model.
+          Add your height, weight and three body circumferences to find a similar model. Shoulder width is optional and can improve the match.
           Your profile stays in this browser and can be updated whenever you need.
         </p>
       </div>
@@ -85,7 +91,7 @@ export default function Measurements() {
               {field.label}
               <div className="input-unit">
                 <input
-                  required
+                  required={field.required !== false}
                   name={field.key}
                   type="number"
                   min={field.min}
