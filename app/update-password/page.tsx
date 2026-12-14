@@ -5,9 +5,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useLocale } from '@/components/locale-provider';
 
 export default function UpdatePasswordPage() {
   const router = useRouter();
+  const { locale } = useLocale();
+  const isVietnamese = locale === 'vi';
   const [checking, setChecking] = useState(true);
   const [recoveryReady, setRecoveryReady] = useState(false);
   const [password, setPassword] = useState('');
@@ -44,15 +47,15 @@ export default function UpdatePasswordPage() {
     setErrorMessage('');
 
     if (password.length < 8) {
-      setErrorMessage('Your new password must contain at least 8 characters.');
+      setErrorMessage(isVietnamese ? 'Mật khẩu mới phải có ít nhất 8 ký tự.' : 'Your new password must contain at least 8 characters.');
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMessage('The passwords do not match.');
+      setErrorMessage(isVietnamese ? 'Hai mật khẩu không khớp.' : 'The passwords do not match.');
       return;
     }
     if (!supabase) {
-      setErrorMessage('The password recovery service is not configured.');
+      setErrorMessage(isVietnamese ? 'Dịch vụ khôi phục mật khẩu chưa được cấu hình.' : 'The password recovery service is not configured.');
       return;
     }
 
@@ -63,7 +66,7 @@ export default function UpdatePasswordPage() {
       router.replace('/account?password_updated=1');
       router.refresh();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'We could not update your password. Please request a new reset link.');
+      setErrorMessage(isVietnamese ? 'Không thể cập nhật mật khẩu. Vui lòng yêu cầu một liên kết đặt lại mới và thử lại.' : (error instanceof Error ? error.message : 'We could not update your password. Please request a new reset link.'));
     } finally {
       setSubmitting(false);
     }
@@ -72,9 +75,9 @@ export default function UpdatePasswordPage() {
   return (
     <main className="page-shell narrow account-recovery-page">
       <div className="page-intro">
-        <span className="eyebrow">ACCOUNT RECOVERY</span>
-        <h1>Set a new <i>password.</i></h1>
-        <p>Choose a new password for your Fitfashion account.</p>
+        <span className="eyebrow">{isVietnamese ? 'KHÔI PHỤC TÀI KHOẢN' : 'ACCOUNT RECOVERY'}</span>
+        <h1>{isVietnamese ? <>Tạo mật khẩu <i>mới.</i></> : <>Set a new <i>password.</i></>}</h1>
+        <p>{isVietnamese ? 'Thiết lập mật khẩu mới cho tài khoản Fitfashion của bạn.' : 'Choose a new password for your Fitfashion account.'}</p>
       </div>
       <section className="account-recovery-card">
         {checking ? (
@@ -82,16 +85,16 @@ export default function UpdatePasswordPage() {
         ) : !recoveryReady ? (
           <div className="account-recovery-success">
             <KeyRound size={32}/>
-            <h2>Reset link required</h2>
-            <p>This page needs a valid password reset link. Please request a new one to continue.</p>
-            <Link href="/forgot-password" className="button button-dark">Request a new link</Link>
+            <h2>{isVietnamese ? 'Cần liên kết đặt lại mật khẩu' : 'Reset link required'}</h2>
+            <p>{isVietnamese ? 'Trang này cần một liên kết đặt lại mật khẩu hợp lệ. Vui lòng yêu cầu liên kết mới để tiếp tục.' : 'This page needs a valid password reset link. Please request a new one to continue.'}</p>
+            <Link href="/forgot-password" className="button button-dark">{isVietnamese ? 'Yêu cầu liên kết mới' : 'Request a new link'}</Link>
           </div>
         ) : (
           <form className="stack-form" onSubmit={handleSubmit}>
-            <label>New password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} required /></label>
-            <label>Confirm new password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter your new password again" autoComplete="new-password" minLength={8} required /></label>
+            <label>{isVietnamese ? 'Mật khẩu mới' : 'New password'}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isVietnamese ? 'Ít nhất 8 ký tự' : 'At least 8 characters'} autoComplete="new-password" minLength={8} required /></label>
+            <label>{isVietnamese ? 'Xác nhận mật khẩu mới' : 'Confirm new password'}<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder={isVietnamese ? 'Nhập lại mật khẩu mới' : 'Enter your new password again'} autoComplete="new-password" minLength={8} required /></label>
             {errorMessage && <p className="account-form-error" role="alert">{errorMessage}</p>}
-            <button className="button button-dark full" type="submit" disabled={submitting}>{submitting ? 'Updating…' : 'Update password'}</button>
+            <button className="button button-dark full" type="submit" disabled={submitting}>{submitting ? (isVietnamese ? 'Đang cập nhật…' : 'Updating…') : (isVietnamese ? 'Cập nhật mật khẩu' : 'Update password')}</button>
           </form>
         )}
       </section>
