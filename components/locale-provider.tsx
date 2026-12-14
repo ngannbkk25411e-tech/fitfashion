@@ -998,7 +998,6 @@ Object.assign(vietnamese, {
   "Shop by Category": "Mua sắm theo danh mục",
 });
 
-const entries = Object.entries(vietnamese).sort((a, b) => b[0].length - a[0].length);
 const textRecords = new WeakMap<Text, { original: string; rendered: string }>();
 const attributeRecords = new WeakMap<Element, Map<string, { original: string; rendered: string }>>();
 
