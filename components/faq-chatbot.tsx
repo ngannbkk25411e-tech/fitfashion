@@ -47,7 +47,7 @@ export function FAQChatbot() {
     if (/speak to (a )?(person|representative|human)|support agent|customer service|hotline|contact support|liên hệ.*(nhân viên|hỗ trợ)|gặp nhân viên|chăm sóc khách hàng|tư vấn viên/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Our chat is not currently connected to a live representative. Please call 0985144746 during support hours (8:00 AM–9:00 PM) or email fitfashion.cskh@gmail.com for assistance.',
+        'Please send your question to Email: fitfashion.cskh@gmail.com or contact our Hotline: 0985144746 for the fastest assistance!',
         [
           { label: 'Call 0985144746', href: 'tel:+84985144746' },
           { label: 'Email customer care', href: 'mailto:fitfashion.cskh@gmail.com' }

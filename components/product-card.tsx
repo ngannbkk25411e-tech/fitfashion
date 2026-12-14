@@ -55,8 +55,13 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <div className="product-card-media">
         <Link href={'/product/' + product.slug} aria-label={'View ' + product.name}>
-          <Image src={product.image} alt={product.name} fill sizes="(max-width: 650px) 50vw, (max-width: 900px) 33vw, 25vw" className="product-image" />
+          <Image src={product.image} alt={product.name} fill sizes="(max-width: 650px) 50vw, (max-width: 900px) 33vw, 25vw" className={'product-image' + (isOutOfStock ? ' is-out-of-stock' : '')} />
         </Link>
+        {isOutOfStock && (
+          <div className="product-stock-overlay" aria-label="Out of stock">
+            <span>Out of stock</span>
+          </div>
+        )}
         <button className={'wishlist-button' + (saved ? ' is-saved' : '')} type="button" aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => toggleWishlist(product.id)}>
           <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
         </button>

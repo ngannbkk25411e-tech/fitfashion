@@ -7,11 +7,14 @@ import { Search, SlidersHorizontal } from 'lucide-react';
 import { categories, products, type ProductCategory } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
 import { formatVnd } from '@/lib/vouchers';
+import { localizeText, useLocale } from '@/components/locale-provider';
 
 const categoryFilters: Array<'All' | ProductCategory> = ['All', ...categories.map((category) => category.name)];
 
 export default function Cart() {
   const { cart, removeFromCart, updateQuantity } = useStore();
+  const { locale } = useLocale();
+  const collator = useMemo(() => new Intl.Collator(locale, { sensitivity: 'accent', numeric: true }), [locale]);
   const [category, setCategory] = useState<'All' | ProductCategory>('All');
   const [subcategory, setSubcategory] = useState('All types');
   const [query, setQuery] = useState('');
@@ -43,16 +46,17 @@ export default function Cart() {
     });
 
     if (sort === 'name') {
-      filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+      filtered = [...filtered].sort((a, b) => collator.compare(localizeText(a.name, locale), localizeText(b.name, locale)));
     }
     if (sort === 'category') {
       filtered = [...filtered].sort((a, b) =>
-        a.itemCategory.localeCompare(b.itemCategory) || a.name.localeCompare(b.name)
+        collator.compare(localizeText(a.itemCategory, locale), localizeText(b.itemCategory, locale)) ||
+        collator.compare(localizeText(a.name, locale), localizeText(b.name, locale))
       );
     }
 
     return filtered;
-  }, [cart, category, subcategory, query, sort]);
+  }, [cart, category, subcategory, query, sort, collator, locale]);
 
   const clearFilters = () => {
     setCategory('All');

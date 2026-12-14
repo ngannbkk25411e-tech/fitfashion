@@ -241,6 +241,7 @@ const vietnamese: Record<string, string> = {
   'Speak to a support representative': 'Liên hệ nhân viên hỗ trợ',
   'I couldn’t find a suitable answer. Please choose one of the topics below or contact our customer care team.': 'Tôi chưa tìm được câu trả lời phù hợp. Vui lòng chọn một chủ đề bên dưới hoặc liên hệ bộ phận chăm sóc khách hàng.',
   'Our chat is not currently connected to a live representative. Please call 0985144746 during support hours (8:00 AM–9:00 PM) or email fitfashion.cskh@gmail.com for assistance.': 'Khung chat hiện chưa kết nối trực tiếp với nhân viên. Vui lòng gọi 0985144746 trong giờ hỗ trợ (8:00–21:00) hoặc email fitfashion.cskh@gmail.com để được trợ giúp.',
+  'Please send your question to Email: fitfashion.cskh@gmail.com or contact our Hotline: 0985144746 for the fastest assistance!': 'Bạn vui lòng gửi thắc mắc qua Email: fitfashion.cskh@gmail.com hoặc liên hệ Hotline: 0985144746 để được tư vấn nhanh nhất!',
   'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.': 'Phí vận chuyển tùy thuộc phương thức giao hàng: tiêu chuẩn là 35.000 VNĐ và giao nhanh là 50.000 VNĐ.',
   'Estimated delivery time:': 'Thời gian giao hàng dự kiến:',
   'Ho Chi Minh City: 1–2 days': 'TP. Hồ Chí Minh: 1–2 ngày',
@@ -1023,6 +1024,10 @@ function translateText(source: string, locale: Locale) {
   const normalized = core.replace(/\\s+/g, ' ').trim();
   const translated = vietnamese[normalized];
   return translated ? leading + translated + trailing : source;
+}
+
+export function localizeText(source: string, locale: Locale) {
+  return translateText(source, locale);
 }
 
 function applyLocale(root: HTMLElement, locale: Locale) {
