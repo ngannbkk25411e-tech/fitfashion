@@ -95,9 +95,6 @@ export default function PoliciesPage() {
           <h3>2. Bank Transfer</h3>
           <p>Customers transfer money according to the account details displayed at checkout with the transfer note: [Order ID] + [Phone Number]. The order will be processed immediately once the system records the payment.</p>
 
-          <h3>3. Online Payment via Card / E-wallet</h3>
-          <p>Supports domestic ATM cards, international cards (Visa/Mastercard), and e-wallets [MoMo / VNPay / ZaloPay - if applicable].</p>
-
           <h3>Payment Security Commitment</h3>
           <p>All online payment transactions are processed through intermediary payment gateways that meet international security standards. The website does not store customers' card numbers or CVV codes.</p>
         </PolicySection>
