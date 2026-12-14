@@ -235,10 +235,17 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     const startViewer = async () => {
       try {
         const THREE = await import("three");
-        const [{ GLTFLoader }, { OrbitControls }] = await Promise.all([
+        const [{ GLTFLoader }, { OrbitControls }, { MeshoptDecoder }] = await Promise.all([
           import("three/examples/jsm/loaders/GLTFLoader.js"),
           import("three/examples/jsm/controls/OrbitControls.js"),
+          import("three/examples/jsm/libs/meshopt_decoder.module.js"),
         ]);
+        if (cancelled) return;
+
+        // Several fitting-room GLBs use EXT_meshopt_compression. Three.js
+        // supports this extension, but the decoder must be registered before
+        // loading or GLTFLoader rejects the asset.
+        await MeshoptDecoder.ready;
         if (cancelled) return;
 
         scene = new THREE.Scene();
@@ -272,7 +279,9 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
         floor.receiveShadow = true;
         scene.add(floor);
 
-        const gltf = await new GLTFLoader().loadAsync(assetPath);
+        const gltfLoader = new GLTFLoader();
+        gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+        const gltf = await gltfLoader.loadAsync(assetPath);
         if (cancelled) return;
 
         const model = gltf.scene;
