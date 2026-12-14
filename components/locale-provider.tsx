@@ -509,7 +509,6 @@ const vietnamese: Record<string, string> = {
   "For further assistance, contact our customer care team directly.": "Để được hỗ trợ thêm, hãy liên hệ trực tiếp với bộ phận chăm sóc khách hàng.",
   "Customer support hours: 8:00 AM – 9:00 PM.": "Giờ hỗ trợ khách hàng: 8:00–21:00.",
   "SAVED FOR LATER": "ĐÃ LƯU ĐỂ XEM SAU",
-  "Your": "Danh sách",
   "wishlist.": "yêu thích.",
   "The styles you love, all in one place.": "Những thiết kế bạn yêu thích được lưu tại một nơi.",
   "A little space for your favourites.": "Không gian nhỏ dành cho các món đồ yêu thích.",
@@ -995,10 +994,11 @@ function translateText(source: string, locale: Locale) {
 
   let translated = core;
   for (const [english, vietnameseText] of entries) {
-    if (english.length <= 2) continue;
-    const pattern = /\s/.test(english)
-      ? new RegExp(escapeRegExp(english), 'gi')
-      : new RegExp('\\b' + escapeRegExp(english) + '\\b', 'gi');
+    // Translate exact text nodes above, then only use multi-word phrases as
+    // fallbacks. Replacing single words inside longer sentences creates mixed
+    // language output (for example, "your password reset link").
+    if (english.length <= 2 || !/\s/.test(english)) continue;
+    const pattern = new RegExp(escapeRegExp(english), 'gi');
     translated = translated.replace(pattern, vietnameseText);
   }
   return leading + translated + trailing;
