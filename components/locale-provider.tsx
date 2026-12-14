@@ -970,7 +970,19 @@ Object.assign(vietnamese, {
   'Shop | Fitfashion': 'Cửa hàng | Fitfashion',
   'Customize | Fitfashion': 'Tùy chỉnh | Fitfashion',
   'Virtual Try-On | Fitfashion': 'Thử đồ ảo | Fitfashion',
-  'Track an order | Fitfashion': 'Theo dõi đơn hàng | Fitfashion'
+  'Track an order | Fitfashion': 'Theo dõi đơn hàng | Fitfashion',
+  'A young family enjoying fashion with Fitfashion': 'Gia đình trẻ tận hưởng phong cách thời trang cùng Fitfashion',
+  'Pastel blue outfit with a teddy bear motif': 'Bộ trang phục xanh pastel với họa tiết gấu bông',
+  'Pastel pink skirt outfit for girls': 'Bộ trang phục chân váy hồng pastel dành cho bé gái',
+  'Navy overshirt and cream trousers outfit display': 'Trang phục áo khoác sơ mi xanh navy phối quần màu kem',
+  'Elegant pastel blouse and skirt outfit with a pink handbag': 'Trang phục áo blouse và chân váy pastel thanh lịch phối túi xách hồng',
+  'Fitfashion bank transfer QR code': 'Mã QR chuyển khoản ngân hàng của Fitfashion',
+  'Product image': 'Hình ảnh sản phẩm',
+  'Selected product': 'Sản phẩm đã chọn',
+  'All rights reserved.': 'Đã đăng ký bản quyền.',
+  'HELP CENTER': 'TRUNG TÂM HỖ TRỢ',
+  'Customer support': 'Chăm sóc khách hàng',
+  'CUSTOMER SUPPORT': 'CHĂM SÓC KHÁCH HÀNG'
 
 });
 
