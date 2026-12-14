@@ -32,12 +32,21 @@ export const BODY_SHAPE_LABELS: Record<BodyShapeId, string> = {
   "tall-balanced": "Tall and balanced",
   "short-full": "Short and full-figured",
   "tall-full": "Tall and full-figured",
-  "kids-slim": "C01 – Gầy (Slim)",
-  "kids-balanced": "C02 – Cân đối (Regular)",
-  "kids-full": "C03 – Đầy đặn (Chubby)",
+  "kids-slim": "Slim",
+  "kids-balanced": "Well-proportioned",
+  "kids-full": "Chubby",
   pear: "Pear-shaped",
   "inverted-triangle": "Inverted triangle",
 };
+
+export function getBodyShapeLabel(shape: BodyShapeId, category: ProductCategory): string {
+  const isKids = category === "Girls" || category === "Boys";
+  if (!isKids) return BODY_SHAPE_LABELS[shape];
+
+  if (shape === "kids-slim" || shape.endsWith("-slim")) return "Slim";
+  if (shape === "kids-full" || shape.endsWith("-full")) return "Chubby";
+  return "Well-proportioned";
+}
 
 
 type ChildMetricKey = "weight" | "bust" | "waist" | "hips" | "shoulder";

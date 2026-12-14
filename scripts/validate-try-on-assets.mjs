@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const productsRoot = path.join(projectRoot, "public", "products");
+const dracoDecoderRoot = path.join(projectRoot, "public", "draco");
+const requiredDracoFiles = ["draco_decoder.js", "draco_decoder.wasm", "draco_wasm_wrapper.js"];
 
 function collectGlbFiles(directory) {
   const results = [];
@@ -157,6 +159,11 @@ function validateAssetManifest() {
 }
 
 if (!fs.existsSync(productsRoot)) throw new Error("public/products directory was not found.");
+for (const filename of requiredDracoFiles) {
+  if (!fs.existsSync(path.join(dracoDecoderRoot, filename))) {
+    throw new Error("Required local Draco decoder file is missing: public/draco/" + filename);
+  }
+}
 const manifestReferenceCount = validateAssetManifest();
 const files = collectGlbFiles(productsRoot);
 if (!files.length) throw new Error("No GLB assets were found.");

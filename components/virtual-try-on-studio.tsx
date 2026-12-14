@@ -8,7 +8,7 @@ import { Check, RotateCcw, Rotate3D, ShoppingBag } from "lucide-react";
 import type { Product, ProductCategory } from "@/lib/products";
 import { useStore } from "@/components/store-provider";
 import {
-  BODY_SHAPE_LABELS,
+  getBodyShapeLabel,
   readBodyProfile,
   recommendBodyShape,
   saveBodyProfile,
@@ -189,7 +189,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
   const shapeId: BodyShapeId | null = submittedMeasurements && product
     ? recommendBodyShape(submittedMeasurements, product.category)
     : null;
-  const modelName = shapeId ? BODY_SHAPE_LABELS[shapeId] : "";
+  const modelName = shapeId && product ? getBodyShapeLabel(shapeId, product.category) : "";
   const assetPath = useMemo(
     () => product && shapeId ? getTryOnAsset(product, shapeId) : null,
     [product, shapeId],
@@ -211,6 +211,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     let controls: ViewerState["controls"] | null = null;
     let scene: import("three").Scene | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let dracoLoader: import("three/examples/jsm/loaders/DRACOLoader.js").DRACOLoader | null = null;
 
     setIsLoading(true);
     setViewerError("");
@@ -237,10 +238,11 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
     const startViewer = async () => {
       try {
         const THREE = await import("three");
-        const [{ GLTFLoader }, { OrbitControls }, { MeshoptDecoder }] = await Promise.all([
+        const [{ GLTFLoader }, { OrbitControls }, { MeshoptDecoder }, { DRACOLoader }] = await Promise.all([
           import("three/examples/jsm/loaders/GLTFLoader.js"),
           import("three/examples/jsm/controls/OrbitControls.js"),
           import("three/examples/jsm/libs/meshopt_decoder.module.js"),
+          import("three/examples/jsm/loaders/DRACOLoader.js"),
         ]);
         if (cancelled) return;
 
@@ -283,6 +285,15 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
 
         const gltfLoader = new GLTFLoader();
         gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+        // Some supplied child GLBs use KHR_draco_mesh_compression. Serve the
+        // matching Three.js decoder locally from /public/draco/ so the viewer
+        // works without relying on a third-party decoder CDN.
+        dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath("/draco/");
+        dracoLoader.setDecoderConfig({ type: "wasm" });
+        gltfLoader.setDRACOLoader(dracoLoader);
+
         const gltf = await gltfLoader.loadAsync(assetPath);
         if (cancelled) return;
 
@@ -374,7 +385,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
         setIsLoading(false);
       } catch (error) {
         if (cancelled) return;
-        console.error("Fitfashion 3D outfit preview failed to load:", error);
+        console.error("Fitfashion 3D outfit preview failed to load:", { assetPath, error });
         setViewerError("The 3D model could not be loaded. Please try again.");
         setIsLoading(false);
       }
@@ -387,6 +398,7 @@ export function VirtualTryOnStudio({ products }: { products: Product[] }) {
       window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
       controls?.dispose();
+      dracoLoader?.dispose();
       viewerRef.current = null;
       disposeScene();
       renderer?.dispose();

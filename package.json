@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/validate-try-on-assets.mjs && next build",
+    "build": "node scripts/prepare-draco-decoder.mjs && node scripts/validate-try-on-assets.mjs && next build",
     "start": "next start",
     "lint": "next lint",
-    "validate:try-on": "node scripts/validate-try-on-assets.mjs"
+    "validate:try-on": "node scripts/validate-try-on-assets.mjs",
+    "predev": "node scripts/prepare-draco-decoder.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
