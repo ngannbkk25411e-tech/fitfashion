@@ -40,9 +40,11 @@ export default function ForgotPasswordPage() {
   return (
     <main className="page-shell narrow account-recovery-page">
       <div className="page-intro">
-        <span className="eyebrow">ACCOUNT RECOVERY</span>
-        <h1>Forgot your <i>password?</i></h1>
-        <p>Enter the email address linked to your Fitfashion account and we’ll send you a password reset link.</p>
+        <span className="eyebrow">{isVietnamese ? 'KHÔI PHỤC TÀI KHOẢN' : 'ACCOUNT RECOVERY'}</span>
+        <h1>{isVietnamese ? <>Quên <i>mật khẩu?</i></> : <>Forgot your <i>password?</i></>}</h1>
+        <p>{isVietnamese
+          ? 'Nhập địa chỉ email đã đăng ký với tài khoản Fitfashion. Chúng tôi sẽ gửi cho bạn liên kết đặt lại mật khẩu.'
+          : 'Enter the email address linked to your Fitfashion account and we’ll send you a password reset link.'}</p>
       </div>
       <section className="account-recovery-card">
         {sent ? (
