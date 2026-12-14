@@ -35,7 +35,7 @@ export function FAQChatbot() {
   const replyToCustomer = (rawText: string) => {
     const normalized = rawText.trim().toLowerCase();
 
-    if (/track.*order|tracking|order status|where is my order|order id|order number/.test(normalized)) {
+    if (/track.*order|tracking|order status|where is my order|order id|order number|theo dõi.*đơn|đơn hàng.*ở đâu|mã đơn hàng|tình trạng đơn hàng/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'To track your order, use the Track Order link in the footer. Open that page and enter your Order ID to view the latest status.',
@@ -44,7 +44,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/speak to (a )?(person|representative|human)|support agent|customer service|hotline|contact support/.test(normalized)) {
+    if (/speak to (a )?(person|representative|human)|support agent|customer service|hotline|contact support|liên hệ.*(nhân viên|hỗ trợ)|gặp nhân viên|chăm sóc khách hàng|tư vấn viên/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'Our chat is not currently connected to a live representative. Please call 0985144746 during support hours (8:00 AM–9:00 PM) or email fitfashion.cskh@gmail.com for assistance.',
@@ -56,7 +56,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (normalized === 'delivery and shipping fees' || normalized === 'delivery & shipping fees') {
+    if (normalized === 'delivery and shipping fees' || normalized === 'delivery & shipping fees' || /phí vận chuyển|phí giao hàng|giao hàng mất bao lâu|thời gian giao hàng/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
@@ -64,7 +64,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/shipping fee|delivery fee|how much.*ship|shipping cost/.test(normalized)) {
+    if (/shipping fee|delivery fee|how much.*ship|shipping cost|phí vận chuyển|phí giao hàng|chi phí giao hàng/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.'
@@ -72,7 +72,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/how long|when will.*arrive|delivery time|how many days|when can i receive/.test(normalized)) {
+    if (/how long|when will.*arrive|delivery time|how many days|when can i receive|bao lâu.*(nhận|giao)|khi nào.*(nhận|giao)|mấy ngày.*(nhận|giao)/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'Estimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
@@ -80,7 +80,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/delivery|shipping|inspect.*delivery|ship/.test(normalized)) {
+    if (/delivery|shipping|inspect.*delivery|ship|giao hàng|vận chuyển|kiểm tra.*nhận hàng/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
@@ -88,7 +88,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/return|exchange|refund|damaged|defective|manufacturing defect|wrong item|wrong size/.test(normalized)) {
+    if (/return|exchange|refund|damaged|defective|manufacturing defect|wrong item|wrong size|đổi trả|hoàn tiền|hàng.*lỗi|giao sai|sai kích cỡ|sai size/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'We accept returns or exchanges within 7 days of delivery for manufacturing defects or incorrect items. Please email photos or a video of the issue together with your Order ID to fitfashion.cskh@gmail.com. Our customer care team will assist you.',
@@ -100,7 +100,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/price|discount|promotion|voucher|offer|sale|promo code|coupon/.test(normalized)) {
+    if (/price|discount|promotion|voucher|offer|sale|promo code|coupon|giá|khuyến mãi|mã giảm|ưu đãi/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'Fitfashion currently offers vouchers that signed-in members can collect and apply at checkout.',
