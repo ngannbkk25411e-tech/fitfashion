@@ -7,20 +7,24 @@ import { useState } from 'react';
 import { Check, Heart, ShoppingBag, Shirt } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
+import { useLocale } from '@/components/locale-provider';
 import { hasTryOnModel } from '@/lib/try-on-assets';
 
 export function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const { wishlist, toggleWishlist, addToCart, addToTryOn } = useStore();
+  const { locale } = useLocale();
   const [showSizePicker, setShowSizePicker] = useState(false);
   const [addedSize, setAddedSize] = useState('');
   const [actionMessage, setActionMessage] = useState('');
   const saved = wishlist.includes(product.id);
   const modelAvailable = hasTryOnModel(product);
-  const isOutOfStock = !modelAvailable || Boolean(
+  // Inventory status is independent from 3D try-on model availability.
+  const isOutOfStock = Boolean(
     product.stockBySize && Object.keys(product.stockBySize).length > 0 &&
     Object.values(product.stockBySize).every((quantity) => quantity <= 0)
   );
+  const outOfStockLabel = locale === 'vi' ? 'Hết hàng' : 'Out of stock';
   const formattedPrice = product.price == null
     ? null
     : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: product.currency || 'VND', maximumFractionDigits: 0 }).format(product.price);

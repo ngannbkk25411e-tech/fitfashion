@@ -4007,7 +4007,7 @@ main.story-clean .story-clean-mission p {
   border: 0;
   box-shadow: none;
 }
-.cart-row .cart-product-image { object-fit: cover; object-position: center; }
+.cart-row .cart-product-image { object-fit: contain; object-position: center; background: transparent; border: 0; outline: 0; box-shadow: none; }
 .footer-contact a { overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .header-language-select { min-width: 100px; max-width: 116px; }
