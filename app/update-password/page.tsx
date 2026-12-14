@@ -81,7 +81,7 @@ export default function UpdatePasswordPage() {
       </div>
       <section className="account-recovery-card">
         {checking ? (
-          <p className="account-recovery-status">Verifying your reset link…</p>
+          <p className="account-recovery-status">{isVietnamese ? 'Đang xác minh liên kết đặt lại mật khẩu…' : 'Verifying your reset link…'}</p>
         ) : !recoveryReady ? (
           <div className="account-recovery-success">
             <KeyRound size={32}/>
