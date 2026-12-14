@@ -4010,3 +4010,142 @@ main.story-clean .story-clean-mission p {
   .header-language-select { min-width: 100px; max-width: 116px; }
   .cart-row .product-placeholder { flex-basis: 140px; width: 140px; height: 156px; }
 }
+
+
+/* Fitfashion desktop typography and content alignment refinement (100% browser zoom) */
+@media (min-width: 901px) {
+  .hero-copy > .eyebrow {
+    display: inline-block;
+    max-width: 100%;
+    white-space: nowrap;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  .section-heading p {
+    max-width: min(100%, 520px);
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .product-grid {
+    gap: 28px 20px;
+  }
+
+  .product-card-info {
+    padding: 10px 2px 0;
+  }
+
+  .product-meta {
+    font-size: 9px;
+    line-height: 1.35;
+    letter-spacing: 1px;
+  }
+
+  .product-title {
+    font-size: 18px;
+    line-height: 1.24;
+    min-height: 2.48em;
+  }
+
+  .product-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 9px;
+  }
+
+  .price-pending {
+    font-size: 17px;
+  }
+
+  .product-buy-button {
+    min-height: 32px;
+    padding: 8px 11px;
+    font-size: 10px;
+  }
+
+  .product-tryon-button {
+    min-height: 34px;
+    margin-top: 8px;
+    padding: 8px 13px;
+    font-size: 11px;
+  }
+
+  .site-footer .footer-layout {
+    grid-template-columns: minmax(0, .9fr) minmax(0, .95fr) minmax(0, 1.35fr);
+    gap: clamp(24px, 3.5vw, 56px);
+  }
+}
+
+/* Footer headings and their supporting content share one consistent size. */
+.site-footer .footer-column h4,
+.site-footer .footer-column a,
+.site-footer .footer-column .footer-upcoming-item,
+.site-footer .footer-column p {
+  font-size: clamp(18px, 1.67vw, 24px);
+}
+
+.site-footer .footer-column h4 {
+  line-height: 1.25;
+}
+
+.site-footer .footer-column a,
+.site-footer .footer-column .footer-upcoming-item {
+  line-height: 1.32;
+  margin-bottom: 11px;
+}
+
+.site-footer .footer-column p {
+  max-width: 100%;
+  line-height: 1.32;
+  margin-bottom: 14px;
+}
+
+.site-footer .footer-contact a,
+.site-footer .footer-contact p {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Supporting copy stays centred as a content block and justified within it. */
+.hero-copy > p,
+.feature-copy > p,
+.section-heading > div > p,
+main.story-clean p,
+.policy-content p,
+.policy-content li,
+.page-shell p,
+.page-intro > p {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+@media (max-width: 900px) {
+  .hero-copy > .eyebrow {
+    white-space: normal;
+  }
+
+  .section-heading p {
+    white-space: normal;
+  }
+
+  .site-footer .footer-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-footer .footer-contact {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .site-footer .footer-column h4,
+  .site-footer .footer-column a,
+  .site-footer .footer-column .footer-upcoming-item,
+  .site-footer .footer-column p {
+    font-size: 18px;
+  }
+}
