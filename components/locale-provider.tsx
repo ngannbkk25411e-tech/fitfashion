@@ -284,7 +284,7 @@ const vietnamese: Record<string, string> = {
   'Short and balanced': 'Thấp và cân đối',
   'Tall and balanced': 'Cao và cân đối',
   'Short and full-figured': 'Thấp và đầy đặn',
-  'Tall and full-figured': 'Cao và đầy đặn'
+  'Tall and full-figured': 'Cao và đầy đặn',
   "Website language": "Ngôn ngữ website",
   "FITFASHION STYLES": "BỘ SƯU TẬP FITFASHION",
   "Find your": "Tìm thấy",
