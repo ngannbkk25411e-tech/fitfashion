@@ -137,6 +137,30 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_feedback: {
+        Row: {
+          id: string
+          customer_name: string
+          rating: number
+          message: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          customer_name: string
+          rating: number
+          message: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          customer_name?: string
+          rating?: number
+          message?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           color: string
