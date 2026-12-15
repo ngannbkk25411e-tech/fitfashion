@@ -8,6 +8,8 @@ type Feedback = {
   customer_name: string;
   rating: number;
   message: string;
+  media_url: string | null;
+  media_type: string | null;
   created_at: string;
 };
 
@@ -25,6 +27,8 @@ export function CustomerFeedback() {
   const [name, setName] = useState('');
   const [rating, setRating] = useState(5);
   const [message, setMessage] = useState('');
+  const [media, setMedia] = useState<File | null>(null);
+  const [mediaPreview, setMediaPreview] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -34,7 +38,7 @@ export function CustomerFeedback() {
       if (!supabase) return;
       const { data, error } = await supabase
         .from('customer_feedback')
-        .select('id, customer_name, rating, message, created_at')
+        .select('id, customer_name, rating, message, media_url, media_type, created_at')
         .order('created_at', { ascending: false })
         .limit(6);
       if (!error && active && data) setItems(data);
@@ -46,21 +50,45 @@ export function CustomerFeedback() {
   async function submitFeedback(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || submitting) return;
+    if (media && media.size > 30 * 1024 * 1024) {
+      setNotice('Please choose a file smaller than 30 MB.');
+      return;
+    }
     setSubmitting(true);
     setNotice('');
     const cleanName = name.trim();
     const cleanMessage = message.trim();
+    let mediaUrl: string | null = null;
+    let mediaType: string | null = null;
+    let uploadedPath: string | null = null;
+    if (media) {
+      const safeExtension = media.name.split('.').pop()?.toLowerCase() || 'file';
+      uploadedPath = `submissions/${crypto.randomUUID()}.${safeExtension}`;
+      const { error: uploadError } = await supabase.storage
+        .from('feedback-media')
+        .upload(uploadedPath, media, { contentType: media.type, upsert: false });
+      if (uploadError) {
+        setNotice('Your media could not be uploaded. Please try another file.');
+        setSubmitting(false);
+        return;
+      }
+      mediaUrl = supabase.storage.from('feedback-media').getPublicUrl(uploadedPath).data.publicUrl;
+      mediaType = media.type.startsWith('video/') ? 'video' : 'image';
+    }
     const { data, error } = await supabase
       .from('customer_feedback')
-      .insert({ customer_name: cleanName, rating, message: cleanMessage })
+      .insert({ customer_name: cleanName, rating, message: cleanMessage, media_url: mediaUrl, media_type: mediaType })
       .select('id, customer_name, rating, message, created_at')
       .single();
     if (error || !data) {
+      if (uploadedPath) await supabase.storage.from('feedback-media').remove([uploadedPath]);
       setNotice('We could not submit your feedback. Please try again in a moment.');
     } else {
       setItems((current) => [data, ...current].slice(0, 6));
       setName('');
       setMessage('');
+      setMedia(null);
+      setMediaPreview('');
       setRating(5);
       setNotice('Thank you! Your feedback has been shared with the Fitfashion community.');
     }
@@ -74,6 +102,8 @@ export function CustomerFeedback() {
           <blockquote key={item.id} className="customer-feedback-live">
             <span className="feedback-stars" aria-label={`${item.rating} out of 5 stars`}>{'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}</span>
             “{item.message}”
+            {item.media_url && item.media_type === 'image' && <img className="feedback-media-preview" src={item.media_url} alt={`Feedback from ${item.customer_name}`} loading="lazy" />}
+            {item.media_url && item.media_type === 'video' && <video className="feedback-media-preview" src={item.media_url} controls preload="metadata" />}
             <b>— {item.customer_name}</b>
           </blockquote>
         ))}
@@ -107,6 +137,25 @@ export function CustomerFeedback() {
           Your feedback
           <textarea value={message} onChange={(event) => setMessage(event.target.value)} minLength={10} maxLength={600} required rows={4} placeholder="Share your experience with us..." />
           <small>{message.length}/600</small>
+        </label>
+        <label className="feedback-media-upload">
+          Add a photo or video (optional)
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+            onChange={(event) => {
+              const selected = event.target.files?.[0] || null;
+              setMedia(selected);
+              setMediaPreview(selected ? URL.createObjectURL(selected) : '');
+            }}
+          />
+          <small>JPG, PNG, WebP, GIF, MP4, WebM or MOV · Maximum 30 MB</small>
+          {mediaPreview && media && (
+            media.type.startsWith('video/')
+              ? <video className="feedback-upload-preview" src={mediaPreview} controls />
+              : <img className="feedback-upload-preview" src={mediaPreview} alt="Selected feedback preview" />
+          )}
+          {media && <button type="button" className="feedback-remove-media" onClick={() => { setMedia(null); setMediaPreview(''); }}>Remove attachment</button>}
         </label>
         <div className="home-feedback-submit">
           <button className="button button-dark" type="submit" disabled={submitting || !supabase}>{submitting ? 'Submitting…' : 'Submit feedback'}</button>
