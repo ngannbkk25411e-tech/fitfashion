@@ -37,7 +37,7 @@ type PlacedOrder = {
 };
 
 export default function CheckoutClient({ products }: { products: Product[] }) {
-  const { cart, collectedVouchers, clearCart } = useStore();
+  const { cart, selectedCartKeys, collectedVouchers, removeCartItems } = useStore();
   const [authLoading, setAuthLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
@@ -112,7 +112,7 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [copiedOrderId, setCopiedOrderId] = useState(false);
 
-  const cartLines = useMemo(() => cart.map((item) => {
+  const cartLines = useMemo(() => cart.filter((item) => selectedCartKeys === null || selectedCartKeys.includes(item.productId + '::' + item.size)).map((item) => {
     const product = products.find((entry) => entry.id === item.productId);
     const customDescription = item.customization
       ? [
@@ -130,7 +130,7 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
       customDescription,
       missingPrice: !item.customization && item.unitPrice == null && product?.price == null
     };
-  }), [cart, products]);
+  }), [cart, products, selectedCartKeys]);
 
   const subtotal = cartLines.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const shippingFee = shippingMethod === 'standard' ? 35000 : 50000;
@@ -252,7 +252,7 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
       }
 
       setPlacedOrder(order);
-      clearCart();
+      removeCartItems(cartLines.map((item) => ({ productId: item.productId, size: item.size })));
     } catch (error) {
       let message = error instanceof Error ? error.message : 'We could not place your order. Please try again.';
       if (error && typeof error === 'object' && 'context' in error) {
@@ -343,13 +343,13 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
     );
   }
 
-  if (cart.length === 0) {
+  if (cart.length === 0 || cartLines.length === 0) {
     return (
       <div className="page-shell">
         <div className="page-intro"><span className="eyebrow">ALMOST YOURS</span><h1>Secure <i>checkout.</i></h1></div>
         <div className="empty-state">
-          <h2>Your bag is empty.</h2>
-          <p>Add something you love before heading to checkout.</p>
+          <h2>{cart.length === 0 ? 'Your bag is empty.' : 'No products selected.'}</h2>
+          <p>{cart.length === 0 ? 'Add something you love before heading to checkout.' : 'Return to your bag and select the products you want to purchase.'}</p>
           <Link href="/shop" className="button button-dark">Explore the shop</Link>
         </div>
       </div>

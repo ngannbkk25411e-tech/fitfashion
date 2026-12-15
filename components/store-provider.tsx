@@ -6,6 +6,9 @@ import { supabase } from '@/lib/supabase';
 
 type Store = {
   cart: CartItem[];
+  selectedCartKeys: string[] | null;
+  setSelectedCartKeys: (keys: string[] | null) => void;
+  removeCartItems: (items: Array<{ productId: string; size: string }>) => void;
   wishlist: string[];
   tryOnItems: Product[];
   collectedVouchers: string[];
@@ -25,6 +28,7 @@ type Store = {
 const StoreContext=createContext<Store|null>(null);
 export function StoreProvider({children}:{children:React.ReactNode}){
  const [cart,setCart]=useState<CartItem[]>([]);
+ const [selectedCartKeys,setSelectedCartKeys]=useState<string[]|null>(null);
  const [wishlist,setWishlist]=useState<string[]>([]);
  const [tryOnItems,setTryOnItems]=useState<Product[]>([]);
  const [collectedVouchers,setCollectedVouchers]=useState<string[]>([]);
@@ -34,9 +38,11 @@ export function StoreProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{
    try {
      const storedCart = JSON.parse(localStorage.getItem('ff-cart') || '[]');
+     const storedSelection = JSON.parse(localStorage.getItem('ff-selected-cart') || 'null');
      const storedWishlist = JSON.parse(localStorage.getItem('ff-wishlist') || '[]');
      const storedTryOnItems = JSON.parse(localStorage.getItem('ff-try-on') || '[]');
      if (Array.isArray(storedCart)) setCart(storedCart);
+     if (Array.isArray(storedSelection) && storedSelection.every((key) => typeof key === 'string')) setSelectedCartKeys(storedSelection);
      if (Array.isArray(storedWishlist)) setWishlist(storedWishlist);
      if (Array.isArray(storedTryOnItems)) {
        const latestItem = storedTryOnItems.slice(-1).find((item): item is Product =>
@@ -81,13 +87,18 @@ export function StoreProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{
    if(ready){
      localStorage.setItem('ff-cart',JSON.stringify(cart));
+     if (selectedCartKeys === null) localStorage.removeItem('ff-selected-cart');
+     else localStorage.setItem('ff-selected-cart', JSON.stringify(selectedCartKeys));
      localStorage.setItem('ff-wishlist',JSON.stringify(wishlist));
      localStorage.setItem('ff-try-on',JSON.stringify(tryOnItems.slice(0,1)));
    }
- },[cart,wishlist,tryOnItems,collectedVouchers,ready]);
+ },[cart,selectedCartKeys,wishlist,tryOnItems,collectedVouchers,ready]);
 
  const value=useMemo<Store>(()=>({
    cart,
+   selectedCartKeys,
+   setSelectedCartKeys,
+   removeCartItems:(items)=>setCart(old=>old.filter(item=>!items.some(selected=>selected.productId===item.productId&&selected.size===item.size))),
    wishlist,
    tryOnItems: tryOnItems.slice(0,1),
    collectedVouchers,
@@ -108,7 +119,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    ]),
    removeFromCart:(id,size)=>setCart(old=>old.filter(x=>!(x.productId===id&&x.size===size))),
    updateQuantity:(id,size,qty)=>setCart(old=>old.map(x=>x.productId===id&&x.size===size?{...x,quantity:Math.max(1,qty)}:x)),
-   clearCart:()=>setCart([]),
+   clearCart:()=>{setCart([]);setSelectedCartKeys(null);},
    toggleWishlist:id=>setWishlist(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]),
    // The fitting room is intentionally a single-item session. Selecting a new product replaces the old one.
    addToTryOn:product=>setTryOnItems([product]),
@@ -127,7 +138,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
    },
    cartCount:cart.reduce((n,x)=>n+x.quantity,0),
    wishlistCount:wishlist.length
- }),[cart,wishlist,tryOnItems,collectedVouchers,authUserId]);
+ }),[cart,selectedCartKeys,wishlist,tryOnItems,collectedVouchers,authUserId]);
 
  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

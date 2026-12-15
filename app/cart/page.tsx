@@ -12,7 +12,7 @@ import { localizeText, useLocale } from '@/components/locale-provider';
 const categoryFilters: Array<'All' | ProductCategory> = ['All', ...categories.map((category) => category.name)];
 
 export default function Cart() {
-  const { cart, removeFromCart, updateQuantity } = useStore();
+  const { cart, selectedCartKeys, setSelectedCartKeys, removeFromCart, updateQuantity } = useStore();
   const { locale } = useLocale();
   const collator = useMemo(() => new Intl.Collator(locale, { sensitivity: 'accent', numeric: true }), [locale]);
   const [category, setCategory] = useState<'All' | ProductCategory>('All');
@@ -57,6 +57,21 @@ export default function Cart() {
 
     return filtered;
   }, [cart, category, subcategory, query, sort, collator, locale]);
+
+  const cartKey = (productId: string, size: string) => productId + '::' + size;
+  const selectedKeys = selectedCartKeys ?? cart.map((item) => cartKey(item.productId, item.size));
+  const selectedSet = new Set(selectedKeys);
+  const selectedCount = cart.filter((item) => selectedSet.has(cartKey(item.productId, item.size))).length;
+  const allSelected = cart.length > 0 && selectedCount === cart.length;
+  const toggleItem = (productId: string, size: string, checked: boolean) => {
+    const current = new Set(selectedCartKeys ?? cart.map((item) => cartKey(item.productId, item.size)));
+    const key = cartKey(productId, size);
+    if (checked) current.add(key); else current.delete(key);
+    setSelectedCartKeys([...current]);
+  };
+  const toggleAll = (checked: boolean) => {
+    setSelectedCartKeys(checked ? cart.map((item) => cartKey(item.productId, item.size)) : []);
+  };
 
   const clearFilters = () => {
     setCategory('All');
@@ -119,6 +134,13 @@ export default function Cart() {
               </select>
             </div>
           </div>
+          <div className="cart-selection-toolbar">
+            <label className="cart-select-all">
+              <input type="checkbox" checked={allSelected} onChange={(event) => toggleAll(event.target.checked)} aria-label="Select all products in cart" />
+              <span>Select all products</span>
+            </label>
+            <span className="cart-selected-count">{selectedCount} / {cart.length} selected</span>
+          </div>
           <div className="catalog-count cart-filter-count">{visibleCartItems.length} styles in your bag</div>
           <div className="cart-layout">
             <div className="cart-list">
@@ -133,6 +155,9 @@ export default function Cart() {
 
                 return (
                   <div className="cart-row" key={item.productId + item.size}>
+                    <label className="cart-item-checkbox">
+                      <input type="checkbox" checked={selectedSet.has(cartKey(item.productId, item.size))} onChange={(event) => toggleItem(item.productId, item.size, event.target.checked)} aria-label="Select item for checkout" />
+                    </label>
                     <div className="product-placeholder">
                       {product?.image ? (
                         <Image src={product.image} alt={product.name} fill sizes="170px" className="cart-product-image" />
@@ -169,7 +194,9 @@ export default function Cart() {
             <aside className="summary-card">
               <h3>Order summary</h3>
               <p>Review your selected items and sizes before continuing.</p>
-              <Link href="/checkout" className="button button-dark full">Continue to checkout</Link>
+              {selectedCount > 0
+                ? <Link href="/checkout" className="button button-dark full">Continue to checkout ({selectedCount})</Link>
+                : <button type="button" className="button button-dark full" disabled>Select products to checkout</button>}
             </aside>
           </div>
         </>

@@ -4316,3 +4316,18 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
   .featured-sort-bar select,
   .shop-control-right .sort-select { min-width: 0; width: 100%; }
 }
+
+
+/* Cart item selection controls */
+.cart-selection-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 0; border-bottom:1px solid var(--line); }
+.cart-select-all, .cart-item-checkbox { display:inline-flex; align-items:center; gap:12px; color:var(--navy); cursor:pointer; }
+.cart-select-all input, .cart-item-checkbox input { width:25px; height:25px; min-width:25px; accent-color:var(--navy); cursor:pointer; }
+.cart-selected-count { color:#78838c; }
+.cart-item-checkbox { flex:0 0 30px; justify-content:center; }
+.cart-row .cart-item-checkbox { align-self:center; }
+@media (max-width:650px) {
+ .cart-selection-toolbar { align-items:flex-start; flex-direction:column; }
+ .cart-row { gap:9px; }
+ .cart-item-checkbox { flex-basis:25px; }
+ .cart-select-all input, .cart-item-checkbox input { width:22px; height:22px; min-width:22px; }
+}
