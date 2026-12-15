@@ -4429,3 +4429,11 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
   .home-feedback-heading, .home-feedback-submit, .feedback-privacy-note { grid-column: 1; }
   .home-feedback-heading h3 { font-size: 29px; }
 }
+
+.feedback-media-upload { grid-column: 1 / -1; }
+.feedback-media-upload input { padding: 10px; }
+.feedback-media-upload > small { color: #78858f; font-weight: 400; line-height: 1.5; }
+.feedback-upload-preview { display: block; max-width: min(100%, 360px); max-height: 260px; margin-top: 8px; border-radius: 10px; object-fit: contain; background: #f5eeee; }
+.feedback-remove-media { justify-self: start; border: 0; padding: 4px 0; background: transparent; color: #a75e70; text-decoration: underline; cursor: pointer; }
+.feedback-media-preview { display: block; width: 100%; max-height: 260px; margin: 12px 0; border-radius: 10px; object-fit: contain; background: #f6f1ef; }
+@media (max-width: 650px) { .feedback-media-upload { grid-column: 1; } }
