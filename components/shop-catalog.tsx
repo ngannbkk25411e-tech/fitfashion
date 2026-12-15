@@ -16,6 +16,15 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
   const [subcategory, setSubcategory] = useState('All types');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
+  const availableSubcategories = useMemo(() => {
+    const productTypes = products
+      .filter((product) => category === 'All' || product.category === category)
+      .map((product) => product.subcategory)
+      .filter(Boolean);
+    // Keep the Boys cap category available even before the first cap product is added.
+    if (category === 'Boys') productTypes.push('Cap');
+    return ['All types', ...Array.from(new Set(productTypes)).sort((a, b) => a.localeCompare(b))];
+  }, [products, category]);
 
   useEffect(() => {
     setProducts(initialProducts);
@@ -80,11 +89,11 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
       </div>
       <div className="shop-controls">
         <div className="shop-category-tabs" aria-label="Filter by category">
-          {filters.map((item) => <button key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item === 'All' ? 'All styles' : item}</button>)}
+          {filters.map((item) => <button key={item} className={category === item ? 'active' : ''} onClick={() => { setCategory(item); setSubcategory('All types'); }}>{item === 'All' ? 'All styles' : item}</button>)}
         </div>
         <div className="shop-control-right">
           <label className="shop-search"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search styles..."/></label>
-          <label className="shop-select"><SlidersHorizontal size={14}/><select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}><option>All types</option><option>Tops</option><option>Bottoms</option><option>Skirts</option></select></label>
+          <label className="shop-select"><SlidersHorizontal size={14}/><select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}>{availableSubcategories.map((type) => <option key={type}>{type}</option>)}</select></label>
           <select className="sort-select" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="name">Name A–Z</option><option value="category">Category</option></select>
         </div>
       </div>
