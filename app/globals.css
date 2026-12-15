@@ -4343,9 +4343,19 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
 .checkout-bank-transfer-panel > h2,
 .checkout-bank-transfer-panel > p { text-align: center; justify-self: center; }
 .checkout-bank-transfer-panel .bank-transfer-qr { justify-self: center; }
-.bank-account-details { justify-items: center; gap: 7px; }
+.bank-account-details {
+  justify-self: center;
+  width: min(100%, 440px);
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+}
+.bank-account-details > span {
+  width: 100%;
+  text-align: center;
+}
 .bank-account-details > span:not(:first-child) { margin-top: 7px; }
-.bank-account-details > strong { font-size: 15px; text-align: center; }
+.bank-account-details > strong { width: 100%; font-size: 15px; text-align: center; }
 .proof-upload-control {
   display: grid;
   gap: 9px;
