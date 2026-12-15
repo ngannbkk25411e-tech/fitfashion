@@ -16,9 +16,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <StoreProvider>
           <LocaleProvider>
-            <SiteHeader />
-            <main>{children}</main>
-            <SiteFooter />
+            <div id="fitfashion-locale-root">
+              <SiteHeader />
+              <main>{children}</main>
+              <SiteFooter />
+            </div>
           </LocaleProvider>
         </StoreProvider>
       </body>

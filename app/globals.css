@@ -4219,7 +4219,7 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
 
 
 /* Requested 15px storefront typography at 100% browser zoom. Large hero/page titles and the logo retain their existing scale. */
-#fitfashion-locale-root :not(h1):not(h1 *):not(h2):not(h2 *):not(svg):not(path):not(.brand):not(.brand *) {
+#fitfashion-locale-root :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):not(h5):not(h5 *):not(h6):not(h6 *):not(svg):not(path):not(.brand):not(.brand *) {
   font-size: 15px !important;
 }
 
@@ -4256,7 +4256,7 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
   font-size: 15px !important;
 }
 .header-actions .header-action-link { width: 48px; height: 52px; }
-.header-actions .header-action-link svg { width: 15px; height: 15px; }
+.header-actions .header-action-link svg { width: 24px; height: 24px; }
 .header-count-badge {
   min-width: 32px;
   height: 32px;
@@ -4264,7 +4264,7 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
   right: -8px;
   font-size: 15px !important;
 }
-.mobile-menu svg { width: 15px; height: 15px; }
+.mobile-menu svg { width: 24px; height: 24px; }
 
 /* Price sort controls stay visible in both Featured and the full Shop catalogue. */
 .featured-sort-bar,

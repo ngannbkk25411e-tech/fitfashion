@@ -13,7 +13,7 @@ import { hasTryOnModel } from '@/lib/try-on-assets';
 
 export default function ProductDetailClient({ product, relatedProducts = [] }: { product: Product | null; relatedProducts?: Product[] }) {
   const router = useRouter();
-  const { wishlist, toggleWishlist, addToCart, addToTryOn } = useStore();
+  const { wishlist, toggleWishlist, addToCart, setSelectedCartKeys, addToTryOn } = useStore();
   const [selectedSize, setSelectedSize] = useState('');
   const [cartMessage, setCartMessage] = useState('');
   const [tryOnMessage, setTryOnMessage] = useState('');
@@ -77,8 +77,11 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
       return;
     }
     addToCart(product.id, selectedSize);
-    setCartMessage('Product added to your bag.');
-    if (goToCart) router.push('/cart');
+    setCartMessage(goToCart ? 'Proceeding to checkout.' : 'Product added to your bag.');
+    if (goToCart) {
+      setSelectedCartKeys([product.id + '::' + selectedSize]);
+      router.push('/checkout');
+    }
   };
 
   const openVirtualFittingRoom = () => {
