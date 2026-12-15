@@ -65,7 +65,7 @@ export async function getProducts(): Promise<Product[]> {
       description: localDetails?.description ?? row.description,
       price: localDetails?.price ?? row.price,
       currency: localDetails?.currency ?? row.currency,
-      status: localDetails?.status ?? row.status,
+      status: row.status,
       stockBySize: stockByProduct.get(row.id),
     };
   });
