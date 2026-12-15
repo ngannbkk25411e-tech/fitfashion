@@ -203,15 +203,6 @@ const assets: Record<string, AssetDefinition> = {
   },
 };
 
-const approximateAssetSources: Record<string, string> = {
-  "girls-chan-vay-chu-a-mau-kem-toi-gian": "girls-chan-vay-chu-a-mau-hong-toi-gian",
-  "girls-quan-ong-rong-mau-kem-thanh-lich": "girls-quan-tay-hong-pastel-ong-rong",
-  "men-quan-jean-en-ong-rong-toi-gian": "men-quan-tay-kem-toi-gian",
-  "women-ao-blouse-trang-co-tre-ke-soc-pinstripe": "women-ao-blouse-xanh-pastel-co-gap-rong",
-  "women-ao-so-mi-trang-phoi-corset-en-om-eo": "women-ao-so-mi-trang-voi-than-corset-burgundy",
-  "women-cream-tailored-wide-leg-trousers": "men-quan-tay-kem-toi-gian",
-  "women-silky-blush-pink-pleated-skirt": "women-dusty-blue-satin-pencil-skirt",
-};
 
 function silhouetteForShape(shape: BodyShapeId): Silhouette {
   if (shape === "pear") return "pear";
@@ -222,9 +213,8 @@ function silhouetteForShape(shape: BodyShapeId): Silhouette {
 }
 
 export function getTryOnAsset(product: Pick<Product, "id">, shape: BodyShapeId): string | null {
-  const directDefinition = assets[product.id];
-  const sourceId = directDefinition ? product.id : approximateAssetSources[product.id];
-  const definition = sourceId ? assets[sourceId] : undefined;
+  // Only use a 3D model explicitly assigned to this exact product.
+  const definition = assets[product.id];
   if (!definition) return null;
 
   const requestedSilhouette = silhouetteForShape(shape);
@@ -240,11 +230,11 @@ export function getTryOnAsset(product: Pick<Product, "id">, shape: BodyShapeId):
 }
 
 export function hasTryOnModel(product: Pick<Product, "id">): boolean {
-  return Boolean(assets[product.id] || approximateAssetSources[product.id]);
+  return Boolean(assets[product.id]);
 }
 
 export function isApproximateTryOnAsset(product: Pick<Product, "id">): boolean {
-  return Boolean(!assets[product.id] && approximateAssetSources[product.id]);
+  return false;
 }
 
 export function isProductCompletelyOutOfStock(product: Pick<Product, "stockBySize">): boolean {
