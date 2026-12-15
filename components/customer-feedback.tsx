@@ -78,7 +78,7 @@ export function CustomerFeedback() {
     const { data, error } = await supabase
       .from('customer_feedback')
       .insert({ customer_name: cleanName, rating, message: cleanMessage, media_url: mediaUrl, media_type: mediaType })
-      .select('id, customer_name, rating, message, created_at')
+      .select('id, customer_name, rating, message, media_url, media_type, created_at')
       .single();
     if (error || !data) {
       if (uploadedPath) await supabase.storage.from('feedback-media').remove([uploadedPath]);
