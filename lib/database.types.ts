@@ -143,6 +143,8 @@ export type Database = {
           customer_name: string
           rating: number
           message: string
+          media_url: string | null
+          media_type: string | null
           created_at: string
         }
         Insert: {
@@ -150,6 +152,8 @@ export type Database = {
           customer_name: string
           rating: number
           message: string
+          media_url?: string | null
+          media_type?: string | null
           created_at?: string
         }
         Update: {
@@ -157,6 +161,8 @@ export type Database = {
           customer_name?: string
           rating?: number
           message?: string
+          media_url?: string | null
+          media_type?: string | null
           created_at?: string
         }
         Relationships: []
