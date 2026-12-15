@@ -9,7 +9,7 @@ import { useStore } from '@/components/store-provider';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { formatVnd, vouchers } from '@/lib/vouchers';
-import bankTransferQr from '@/lib/qr_code.png';
+import bankTransferQr from '@/lib/QR_CODE.jpg';
 
 type SavedAddress = {
   id: string;
@@ -34,6 +34,7 @@ type PlacedOrder = {
   shippingFee: number;
   discountTotal: number;
   totalAmount: number;
+  paymentStatus?: string;
 };
 
 export default function CheckoutClient({ products }: { products: Product[] }) {
@@ -111,6 +112,12 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
   const [orderError, setOrderError] = useState('');
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [copiedOrderId, setCopiedOrderId] = useState(false);
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [transferReference, setTransferReference] = useState('');
+
+  useEffect(() => {
+    setTransferReference('FFPAY-' + crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase());
+  }, []);
 
   const cartLines = useMemo(() => cart.filter((item) => selectedCartKeys === null || selectedCartKeys.includes(item.productId + '::' + item.size)).map((item) => {
     const product = products.find((entry) => entry.id === item.productId);
@@ -154,7 +161,7 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
   const appliedVoucherStatus = selectedVoucher ? voucherStatus(selectedVoucher.id) : null;
   const voucherDiscount = appliedVoucherStatus?.eligible ? appliedVoucherStatus.discount : 0;
   const total = Math.max(0, subtotal + shippingFee - voucherDiscount);
-  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const itemCount = cartLines.reduce((sum, item) => sum + item.quantity, 0);
   const availableVouchers = vouchers.filter((voucher) => collectedVouchers.includes(voucher.id));
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -164,6 +171,14 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
     const formElement = event.currentTarget;
     const formData = new FormData(formElement);
     setOrderError('');
+    if (paymentMethod === 'bank_transfer' && !proofFile) {
+      setOrderError('Please upload your successful transfer screenshot before confirming the order.');
+      return;
+    }
+    if (paymentMethod === 'bank_transfer' && proofFile && (!['image/jpeg','image/png','image/webp'].includes(proofFile.type) || proofFile.size > 5 * 1024 * 1024)) {
+      setOrderError('Upload a JPG, PNG or WebP image no larger than 5 MB.');
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -171,6 +186,25 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
         throw new Error('Checkout is not connected to the order database. Please try again later.');
       }
       const { data: { session } } = await supabase.auth.getSession();
+
+      let transferProofPath: string | null = null;
+      if (paymentMethod === 'bank_transfer') {
+        if (!proofFile) throw new Error('Please upload your successful transfer screenshot before confirming the order.');
+        const { data: uploadData, error: uploadUrlError } = await supabase.functions.invoke('order-api', {
+          body: {
+            action: 'create-proof-upload-url',
+            payload: { fileName: proofFile.name, fileType: proofFile.type, fileSize: proofFile.size }
+          }
+        });
+        if (uploadUrlError) throw uploadUrlError;
+        const upload = uploadData?.upload as { path?: string; token?: string } | undefined;
+        if (!upload?.path || !upload.token) throw new Error('We could not prepare a secure upload. Please try again.');
+        const { error: proofUploadError } = await supabase.storage
+          .from('payment-proofs')
+          .uploadToSignedUrl(upload.path, upload.token, proofFile, { contentType: proofFile.type, upsert: false });
+        if (proofUploadError) throw proofUploadError;
+        transferProofPath = upload.path;
+      }
 
       const orderItems = cartLines.map((item) => ({
         productId: item.customization ? null : item.productId,
@@ -194,9 +228,10 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
             p_shipping_province: String(formData.get('province') ?? ''),
             p_shipping_method: shippingMethod,
             p_payment_method: paymentMethod,
-            p_customer_note: String(formData.get('customerNote') ?? ''),
+            p_customer_note: [String(formData.get('customerNote') ?? '').trim(), paymentMethod === 'bank_transfer' ? 'Bank transfer reference: ' + transferReference : ''].filter(Boolean).join('\n'),
             p_voucher_code: session?.user ? selectedVoucher?.code ?? null : null,
-            p_items: orderItems
+            p_items: orderItems,
+            ...(transferProofPath ? { p_transfer_proof_path: transferProofPath } : {})
           }
         }
       });
@@ -316,18 +351,14 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
 
           {placedOrder.paymentMethod === 'bank_transfer' && (
             <section className="bank-transfer-panel">
-              <h2>Complete your bank transfer</h2>
-              <p>Scan the QR code with your banking app. Check the beneficiary details in your banking app before confirming the transfer.</p>
-              <Image src={bankTransferQr} alt="Fitfashion bank transfer QR code" width={280} height={280} className="bank-transfer-qr"/>
-              <a className="button button-outline bank-qr-download" href={bankTransferQr.src} download="Fitfashion-bank-transfer-QR.png">
-                Download QR code
-              </a>
+              <h2>Transfer proof received</h2>
+              <p>Your order has been created after the transfer screenshot was uploaded. Payment is pending manual verification; your order is not marked as paid yet.</p>
               <div className="bank-transfer-reference">
-                <span>Transfer description / content</span>
-                <strong>{placedOrder.orderNumber}</strong>
-                <small>Please include this exact Order ID in your transfer description so the payment can be matched to your order.</small>
+                <span>PAYMENT STATUS</span>
+                <strong>Pending verification</strong>
+                <small>Fitfashion customer care will check the incoming transaction before confirming payment.</small>
               </div>
-              <p className="bank-transfer-amount">Transfer amount: <strong>{formatVnd(Number(placedOrder.totalAmount))}</strong></p>
+              <p className="bank-transfer-amount">Order total: <strong>{formatVnd(Number(placedOrder.totalAmount))}</strong></p>
             </section>
           )}
 
@@ -448,15 +479,43 @@ export default function CheckoutClient({ products }: { products: Product[] }) {
             Cash on delivery
           </label>
           <label className="radio-line">
-            <input type="radio" name="payment" checked={paymentMethod === 'bank_transfer'} onChange={() => setPaymentMethod('bank_transfer')}/>
+            <input type="radio" name="payment" checked={paymentMethod === 'bank_transfer'} onChange={() => { setPaymentMethod('bank_transfer'); setOrderError(''); }}/>
             Bank transfer
           </label>
 
+          {paymentMethod === 'bank_transfer' && (
+            <section className="bank-transfer-panel checkout-bank-transfer-panel">
+              <h2>Transfer to Fitfashion</h2>
+              <p>Scan this VietinBank QR code and complete the transfer before uploading your payment screenshot.</p>
+              <Image src={bankTransferQr} alt="Fitfashion VietinBank payment QR code" width={280} height={280} className="bank-transfer-qr"/>
+              <div className="bank-transfer-reference bank-account-details">
+                <span>BANK / NGÂN HÀNG</span><strong>VietinBank</strong>
+                <span>ACCOUNT NUMBER / SỐ TÀI KHOẢN</span><strong>103877179197</strong>
+                <span>ACCOUNT HOLDER / CHỦ TÀI KHOẢN</span><strong>PHAM THI MINH THUY</strong>
+                <span>TRANSFER DESCRIPTION / NỘI DUNG CHUYỂN KHOẢN</span><strong>{transferReference || 'Preparing…'}</strong>
+                <small>Enter the exact transfer reference so Fitfashion can match your payment.</small>
+              </div>
+              <p className="bank-transfer-amount">Transfer amount: <strong>{formatVnd(total)}</strong></p>
+              <label className="proof-upload-control">
+                <span>Upload successful transfer screenshot <b>*</b></span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  required
+                  onChange={(event) => { setProofFile(event.target.files?.[0] ?? null); setOrderError(''); }}
+                />
+                <small>Required · JPG, PNG or WebP · Maximum 5 MB</small>
+              </label>
+              {proofFile && <p className="proof-file-selected">Selected: {proofFile.name}</p>}
+              <p className="checkout-proof-note">Your order will only be created after the screenshot has uploaded successfully and you confirm the transfer.</p>
+            </section>
+          )}
+
           {orderError && <p className="checkout-order-error" role="alert">{orderError}</p>}
-          <button className="button button-pink checkout-place-order" type="submit" disabled={submitting || cartLines.some((item) => item.missingPrice)}>
-            {submitting ? 'Placing order…' : 'Place order'}
+          <button className="button button-pink checkout-place-order" type="submit" disabled={submitting || cartLines.some((item) => item.missingPrice) || (paymentMethod === 'bank_transfer' && !proofFile)}>
+            {submitting ? (paymentMethod === 'bank_transfer' ? 'Uploading proof & placing order…' : 'Placing order…') : (paymentMethod === 'bank_transfer' ? 'Confirm transfer & place order' : 'Place order')}
           </button>
-          <p className="checkout-demo-note">Your order and stock quantities are recorded securely when you place the order.</p>
+          <p className="checkout-demo-note">{paymentMethod === 'bank_transfer' ? 'Payment remains pending until Fitfashion verifies the incoming bank transfer.' : 'Your order and stock quantities are recorded securely when you place the order.'}</p>
         </div>
 
         <aside className="summary-card checkout-summary-card">

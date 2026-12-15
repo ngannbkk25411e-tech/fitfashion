@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
@@ -48,7 +49,26 @@ Deno.serve(async (req: Request) => {
   let functionName: string;
   let args: Record<string, unknown>;
 
-  if (action === "create-order") {
+  if (action === "create-proof-upload-url") {
+    if (!body.payload || typeof body.payload !== "object" || Array.isArray(body.payload)) {
+      return jsonResponse({ error: "Missing proof upload details." }, 400);
+    }
+    const payload = body.payload as Record<string, unknown>;
+    const fileType = typeof payload.fileType === "string" ? payload.fileType : "";
+    const fileSize = Number(payload.fileSize);
+    const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    if (!extensions[fileType] || !Number.isInteger(fileSize) || fileSize < 1 || fileSize > 5 * 1024 * 1024) {
+      return jsonResponse({ error: "Upload a JPG, PNG or WebP image no larger than 5 MB." }, 400);
+    }
+    const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const path = "proofs/" + crypto.randomUUID() + "." + extensions[fileType];
+    const { data, error } = await admin.storage.from("payment-proofs").createSignedUploadUrl(path, { upsert: false });
+    if (error || !data?.token) {
+      console.error("Could not create a payment proof upload URL:", error);
+      return jsonResponse({ error: "We could not prepare a secure proof upload. Please try again." }, 500);
+    }
+    return jsonResponse({ upload: { path, token: data.token } });
+  } else if (action === "create-order") {
     if (!body.payload || typeof body.payload !== "object" || Array.isArray(body.payload)) {
       return jsonResponse({ error: "Missing order details." }, 400);
     }
@@ -84,8 +104,25 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Invalid order items." }, 400);
     }
 
-    functionName = "place_fitfashion_order";
-    args = { ...payload, p_user_id: authenticatedUserId };
+    if (payload.p_payment_method === "bank_transfer") {
+      const proofPath = typeof payload.p_transfer_proof_path === "string" ? payload.p_transfer_proof_path : "";
+      if (!/^proofs\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(proofPath)) {
+        return jsonResponse({ error: "A valid transfer screenshot is required before placing a bank-transfer order." }, 400);
+      }
+      const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const proofName = proofPath.slice(proofPath.lastIndexOf("/") + 1);
+      const { data: proofFiles, error: proofListError } = await admin.storage
+        .from("payment-proofs")
+        .list("proofs", { limit: 100, search: proofName });
+      if (proofListError || !proofFiles?.some((file) => file.name === proofName)) {
+        return jsonResponse({ error: "The transfer screenshot could not be verified in storage. Please upload it again." }, 400);
+      }
+      functionName = "place_fitfashion_order_with_proof";
+      args = { ...payload, p_user_id: authenticatedUserId, p_transfer_proof_path: proofPath };
+    } else {
+      functionName = "place_fitfashion_order";
+      args = { ...payload, p_user_id: authenticatedUserId };
+    }
   } else if (action === "track-order") {
     const orderNumber = typeof body.orderNumber === "string" ? body.orderNumber.trim().toUpperCase() : "";
     if (!/^FF-\d{8}-[A-F0-9]{12}$/.test(orderNumber)) {
