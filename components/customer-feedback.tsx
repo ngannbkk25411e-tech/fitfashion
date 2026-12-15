@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useLocale } from '@/components/locale-provider';
 
 type Feedback = {
   id: string;
@@ -23,6 +24,7 @@ const initialFeedback = [
 ];
 
 export function CustomerFeedback() {
+  const { locale } = useLocale();
   const [items, setItems] = useState<Feedback[]>([]);
   const [name, setName] = useState('');
   const [rating, setRating] = useState(5);
@@ -49,7 +51,24 @@ export function CustomerFeedback() {
 
   async function submitFeedback(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     if (!supabase || submitting) return;
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user || authData.user.is_anonymous) {
+      setNotice(locale === 'vi' ? 'Bạn cần đăng nhập để có thể gửi feedback.' : 'You need to log in to send feedback.');
+      return;
+    }
+    const { data: purchaseHistory, error: purchaseError } = await supabase
+      .from('orders')
+      .select('id')
+      .eq('user_id', authData.user.id)
+      .or('payment_status.eq.paid,status.in.(shipped,delivered,completed)')
+      .limit(1);
+    if (purchaseError || !purchaseHistory?.length) {
+      setNotice(locale === 'vi' ? 'Bạn sẽ có thể gửi feedback sau khi đã mua hàng.' : 'You can send feedback after purchasing products.');
+      return;
+    }
+    if (!form.reportValidity()) return;
     if (media && media.size > 30 * 1024 * 1024) {
       setNotice('Please choose a file smaller than 30 MB.');
       return;
@@ -77,7 +96,7 @@ export function CustomerFeedback() {
     }
     const { data, error } = await supabase
       .from('customer_feedback')
-      .insert({ customer_name: cleanName, rating, message: cleanMessage, media_url: mediaUrl, media_type: mediaType })
+      .insert({ user_id: authData.user.id, customer_name: cleanName, rating, message: cleanMessage, media_url: mediaUrl, media_type: mediaType })
       .select('id, customer_name, rating, message, media_url, media_type, created_at')
       .single();
     if (error || !data) {
@@ -115,7 +134,7 @@ export function CustomerFeedback() {
         ))}
       </div>
 
-      <form className="home-feedback-form" onSubmit={submitFeedback}>
+      <form className="home-feedback-form" noValidate onSubmit={submitFeedback}>
         <div className="home-feedback-heading">
           <span className="eyebrow">YOUR VOICE MATTERS</span>
           <h3>Share your <i>experience.</i></h3>

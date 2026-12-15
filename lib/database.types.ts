@@ -145,6 +145,7 @@ export type Database = {
           message: string
           media_url: string | null
           media_type: string | null
+          user_id?: string | null
           created_at: string
         }
         Insert: {
@@ -154,6 +155,7 @@ export type Database = {
           message: string
           media_url?: string | null
           media_type?: string | null
+          user_id?: string | null
           created_at?: string
         }
         Update: {
@@ -163,6 +165,7 @@ export type Database = {
           message?: string
           media_url?: string | null
           media_type?: string | null
+          user_id?: string | null
           created_at?: string
         }
         Relationships: []

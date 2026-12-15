@@ -21,8 +21,6 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
       .filter((product) => category === 'All' || product.category === category)
       .map((product) => product.subcategory)
       .filter(Boolean);
-    // Keep the Boys cap category available even before the first cap product is added.
-    if (category === 'Boys') productTypes.push('Cap');
     return ['All types', ...Array.from(new Set(productTypes)).sort((a, b) => a.localeCompare(b))];
   }, [products, category]);
 

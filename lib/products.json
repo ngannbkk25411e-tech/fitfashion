@@ -169,61 +169,6 @@
     }
   },
   {
-    "id": "boys-ao-thun-trang-co-vien-o-toi-gian",
-    "slug": "boys-ao-thun-trang-co-vien-o-toi-gian",
-    "name": "White T-Shirt with Red Trim",
-    "category": "Boys",
-    "subcategory": "Tops",
-    "image": "/products/BOY/Shirt/Áo thun trắng cổ viền đỏ tối giản.png",
-    "description": "A white cotton jersey T-shirt with contrasting red trim, cut in a regular fit.",
-    "spriteColumn": 3,
-    "spriteRow": 0,
-    "spriteBackgroundSize": "600% 200%",
-    "material": "Cotton jersey",
-    "colors": [
-      "White with red trim"
-    ],
-    "fit": "Regular fit",
-    "sizes": [
-      "110",
-      "120",
-      "130"
-    ],
-    "sizeGuide": {
-      "note": "Use the height range as the first size reference, then compare the garment measurements. All measurements are in centimetres.",
-      "columns": [
-        "Size",
-        "Height range",
-        "Garment chest",
-        "Garment length",
-        "Sleeve length"
-      ],
-      "rows": [
-        [
-          "110",
-          "105–114",
-          "68",
-          "43",
-          "15"
-        ],
-        [
-          "120",
-          "115–124",
-          "73",
-          "46",
-          "16"
-        ],
-        [
-          "130",
-          "125–134",
-          "78",
-          "49",
-          "17"
-        ]
-      ]
-    }
-  },
-  {
     "id": "boys-ao-thun-vien-xanh-toi-gian",
     "slug": "boys-ao-thun-vien-xanh-toi-gian",
     "name": "White T-Shirt with Blue Trim",
@@ -1594,61 +1539,5 @@
         ]
       ]
     }
-  },
-  {
-    "id": "women-denim-collar-cable-knit-sweater",
-    "slug": "women-denim-collar-cable-knit-sweater",
-    "name": "Denim-Collar Cable Knit Sweater",
-    "category": "Women",
-    "subcategory": "Tops",
-    "image": "/products/WOMAN/Shirt/KNIT_A.jpg",
-    "description": "A soft beige cable-knit sweater featuring a contrasting denim-blue pointed collar and a subtle V-shaped neckline. Designed with gently voluminous sleeves, ribbed cuffs and a ribbed hem for a softly defined silhouette. Style it with tailored trousers, denim or a simple skirt for an elevated everyday look.",
-    "price": 620000,
-    "currency": "VND",
-    "status": "active",
-    "material": "Knit fabric; fibre composition not specified",
-    "colors": [
-      "Beige with denim-blue collar"
-    ],
-    "fit": "Relaxed fit · gently voluminous sleeves · ribbed hem",
-    "sizes": [
-      "S",
-      "M",
-      "L"
-    ],
-    "sizeGuide": {
-      "note": "Illustrative reference measurements generated for this sample listing from the visible silhouette and the shared Women's tops size range. They have not been verified against a physical garment. Measurements are in centimetres; please confirm the finished garment before production.",
-      "columns": [
-        "Size",
-        "Body bust",
-        "Garment bust",
-        "Garment length",
-        "Sleeve length"
-      ],
-      "rows": [
-        [
-          "S",
-          "78–84",
-          96,
-          54,
-          57
-        ],
-        [
-          "M",
-          "85–90",
-          102,
-          56,
-          58
-        ],
-        [
-          "L",
-          "91–96",
-          108,
-          58,
-          59
-        ]
-      ]
-    },
-    "care": "Turn inside out and hand wash gently in cold water with mild detergent. Do not bleach or wring. Reshape while damp and dry flat in the shade. Avoid high heat and direct ironing on the knit or denim collar."
   }
 ]

@@ -25,7 +25,6 @@ export function SiteHeader() {
           <Link href="/customize">Customize</Link>
           <Link href="/virtual-try-on">Virtual Try-On</Link>
           <Link href="/faq">Support</Link>
-          <Link href="/community">Community</Link>
         </nav>
         <div className="header-actions">
           <select
