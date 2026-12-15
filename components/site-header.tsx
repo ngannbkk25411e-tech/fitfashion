@@ -37,14 +37,14 @@ export function SiteHeader() {
             <option value="vi">Tiếng Việt</option>
           </select>
           <Link href="/wishlist" className="header-action-link" aria-label={`Wishlist, ${wishlistCount} items`}>
-            <Heart size={19}/>
+            <Heart size={24}/>
             {wishlistCount > 0 && <span className="header-count-badge" aria-hidden="true">{wishlistCount > 99 ? '99+' : wishlistCount}</span>}
           </Link>
           <Link href="/cart" className="header-action-link" aria-label={`Shopping bag, ${cartCount} items`}>
-            <ShoppingBag size={19}/>
+            <ShoppingBag size={24}/>
             {cartCount > 0 && <span className="header-count-badge" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}
           </Link>
-          <Link href="/account" className="header-action-link" aria-label="My account"><UserRound size={19}/></Link>
+          <Link href="/account" className="header-action-link" aria-label="My account"><UserRound size={24}/></Link>
         </div>
         <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle menu">
           {open ? <X/> : <Menu/>}

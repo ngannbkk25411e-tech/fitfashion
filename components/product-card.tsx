@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Check, Heart, ShoppingBag, Shirt } from 'lucide-react';
-import type { Product } from '@/lib/products';
+import { isProductOutOfStock, type Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
 import { useLocale } from '@/components/locale-provider';
 import { hasTryOnModel } from '@/lib/try-on-assets';
@@ -20,10 +20,7 @@ export function ProductCard({ product }: { product: Product }) {
   const saved = wishlist.includes(product.id);
   const modelAvailable = hasTryOnModel(product);
   // Inventory status is independent from 3D try-on model availability.
-  const isOutOfStock = Boolean(
-    product.stockBySize && Object.keys(product.stockBySize).length > 0 &&
-    Object.values(product.stockBySize).every((quantity) => quantity <= 0)
-  );
+  const isOutOfStock = isProductOutOfStock(product);
   const outOfStockLabel = locale === 'vi' ? 'Hết hàng' : 'Out of stock';
   const formattedPrice = product.price == null
     ? null
