@@ -4216,3 +4216,103 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
   .header-actions .header-action-link { width: 30px; height: 34px; }
   .header-actions .header-action-link svg { width: 21px; height: 21px; }
 }
+
+
+/* Requested 30px storefront typography at 100% browser zoom. Large hero/page titles and the logo retain their existing scale. */
+#fitfashion-locale-root :not(h1):not(h1 *):not(h2):not(h2 *):not(svg):not(path) {
+  font-size: 30px !important;
+}
+
+/* Buttons, form controls, product information, numeric labels and footer copy share the same 30px scale. */
+#fitfashion-locale-root button,
+#fitfashion-locale-root input,
+#fitfashion-locale-root select,
+#fitfashion-locale-root textarea,
+#fitfashion-locale-root .button,
+#fitfashion-locale-root .site-footer .footer-column h4,
+#fitfashion-locale-root .site-footer .footer-column a,
+#fitfashion-locale-root .site-footer .footer-column p {
+  font-size: 30px !important;
+}
+
+/* Header: match the 30px footer typography and enlarge every control area. */
+.site-header { height: auto; min-height: 132px; }
+.header-inner {
+  min-height: 132px;
+  height: auto;
+  grid-template-columns: minmax(230px, 320px) minmax(0, 1fr) auto;
+  gap: 18px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.main-nav { flex-wrap: wrap; gap: 12px 20px; }
+.main-nav a { font-size: 30px !important; line-height: 1.15; }
+.header-actions { gap: 18px; }
+.header-language-select {
+  min-width: 190px;
+  max-width: 220px;
+  min-height: 58px;
+  padding: 8px 14px;
+  font-size: 30px !important;
+}
+.header-actions .header-action-link { width: 48px; height: 52px; }
+.header-actions .header-action-link svg { width: 30px; height: 30px; }
+.header-count-badge {
+  min-width: 32px;
+  height: 32px;
+  top: -7px;
+  right: -8px;
+  font-size: 30px !important;
+}
+.mobile-menu svg { width: 30px; height: 30px; }
+
+/* Price sort controls stay visible in both Featured and the full Shop catalogue. */
+.featured-sort-bar,
+.shop-control-right,
+.shop-controls { flex-wrap: wrap; }
+.featured-sort-bar select,
+.shop-control-right .sort-select {
+  min-height: 58px;
+  min-width: 250px;
+  padding: 8px 14px;
+  font-size: 30px !important;
+}
+
+@media (max-width: 1100px) {
+  .site-header { min-height: 0; }
+  .header-inner {
+    display: flex;
+    min-height: 0;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .brand { flex: 0 0 280px; }
+  .main-nav { order: 3; width: 100%; justify-content: center; }
+  .header-actions { margin-left: auto; }
+}
+@media (max-width: 650px) {
+  .header-inner { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+  .brand { flex: 0 1 170px; width: 170px; min-width: 0; }
+  .brand-logo { width: 170px; height: 54px; }
+  .main-nav { display: none; }
+  .main-nav.nav-open {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+    background: var(--navy);
+  }
+  .header-actions { gap: 6px; }
+  .header-language-select { min-width: 112px; max-width: 120px; min-height: 46px; padding: 4px 6px; }
+  .header-actions .header-action-link { width: 34px; height: 38px; }
+  .header-actions .header-action-link svg { width: 24px; height: 24px; }
+  .header-count-badge { min-width: 25px; height: 25px; font-size: 22px !important; }
+  .mobile-menu { display: block; padding: 4px; }
+  .featured-sort-bar select,
+  .shop-control-right .sort-select { min-width: 0; width: 100%; }
+}

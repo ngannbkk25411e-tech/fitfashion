@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { categories } from '@/lib/products';
+import { categories, isProductOutOfStock } from '@/lib/products';
 import type { Product } from '@/lib/products';
 import type { ProductCategory } from '@/lib/products';
 import { ProductCard } from '@/components/product-card';
@@ -22,8 +22,16 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
       const matchesQuery = `${product.name} ${product.category} ${product.subcategory}`.toLowerCase().includes(query.toLowerCase());
       return matchesCategory && matchesSubcategory && matchesQuery;
     });
-    if (sort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === 'category') list = [...list].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+    list = [...list].sort((a, b) => {
+      const aOutOfStock = isProductOutOfStock(a);
+      const bOutOfStock = isProductOutOfStock(b);
+      if (aOutOfStock !== bOutOfStock) return aOutOfStock ? 1 : -1;
+      if (sort === 'price-asc') return (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER);
+      if (sort === 'price-desc') return (b.price ?? -1) - (a.price ?? -1);
+      if (sort === 'name') return a.name.localeCompare(b.name);
+      if (sort === 'category') return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+      return 0;
+    });
     return list;
   }, [initialProducts, category, subcategory, query, sort]);
 
@@ -40,7 +48,7 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
         <div className="shop-control-right">
           <label className="shop-search"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search styles..."/></label>
           <label className="shop-select"><SlidersHorizontal size={14}/><select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}><option>All types</option><option>Tops</option><option>Bottoms</option><option>Skirts</option></select></label>
-          <select className="sort-select" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="category">Category</option></select>
+          <select className="sort-select" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="name">Name A–Z</option><option value="category">Category</option></select>
         </div>
       </div>
       {visibleProducts.length ? <div className="product-grid">{visibleProducts.map((product) => <ProductCard key={product.id} product={product}/>)}</div> : <div className="empty-state"><h2>No styles found.</h2><p>Try another search or filter.</p><button className="button button-dark" onClick={() => {setCategory('All');setSubcategory('All types');setQuery('')}}>Clear filters</button></div>}

@@ -73,6 +73,10 @@ const vietnamese: Record<string, string> = {
   'Sort cart items': 'Sắp xếp sản phẩm',
   'Featured': 'Nổi bật',
   'Name A–Z': 'Tên A–Z',
+  'Sort by:': 'Sắp xếp:',
+  'Price: Low to High': 'Giá: Thấp đến Cao',
+  'Price: High to Low': 'Giá: Cao đến Thấp',
+
   'styles in your bag': 'sản phẩm trong giỏ',
   'Solid colour': 'Màu trơn',
   'Text:': 'Nội dung:',
