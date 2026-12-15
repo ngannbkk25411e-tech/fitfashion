@@ -1,22 +1,59 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { categories, isProductOutOfStock } from '@/lib/products';
 import type { Product } from '@/lib/products';
 import type { ProductCategory } from '@/lib/products';
 import { ProductCard } from '@/components/product-card';
+import { supabase } from '@/lib/supabase';
 
 const filters = ['All', ...categories.map((category) => category.name)] as const;
 
 export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { initialProducts: Product[]; initialCategory?: (typeof filters)[number] }) {
+  const [products, setProducts] = useState(initialProducts);
   const [category, setCategory] = useState<(typeof filters)[number]>(initialCategory);
   const [subcategory, setSubcategory] = useState('All types');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
 
+  useEffect(() => {
+    setProducts(initialProducts);
+    const client = supabase;
+    const productIds = initialProducts.map((product) => product.id);
+    if (!client || productIds.length === 0) return;
+
+    let active = true;
+    const refreshInventory = async () => {
+      const { data, error } = await client
+        .from('product_variants')
+        .select('product_id, size, stock_quantity')
+        .in('product_id', productIds)
+        .eq('is_active', true);
+      if (!active || error || !data) return;
+
+      const stockByProduct = new Map<string, Record<string, number>>();
+      for (const variant of data) {
+        const stock = stockByProduct.get(variant.product_id) ?? {};
+        stock[variant.size] = variant.stock_quantity;
+        stockByProduct.set(variant.product_id, stock);
+      }
+      setProducts((current) => current.map((product) => ({
+        ...product,
+        stockBySize: stockByProduct.get(product.id) ?? {},
+      })));
+    };
+
+    void refreshInventory();
+    const interval = window.setInterval(() => { void refreshInventory(); }, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [initialProducts]);
+
   const visibleProducts = useMemo(() => {
-    let list = initialProducts.filter((product) => {
+    let list = products.filter((product) => {
       const matchesCategory = category === 'All' || product.category === (category as ProductCategory);
       const matchesSubcategory = subcategory === 'All types' || product.subcategory === subcategory;
       const matchesQuery = `${product.name} ${product.category} ${product.subcategory}`.toLowerCase().includes(query.toLowerCase());
@@ -33,7 +70,7 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
       return 0;
     });
     return list;
-  }, [initialProducts, category, subcategory, query, sort]);
+  }, [products, category, subcategory, query, sort]);
 
   return (
     <>
