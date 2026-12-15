@@ -44,8 +44,8 @@ export function ProductCard({ product }: { product: Product }) {
 
   const handleTryOn = () => {
     setActionMessage('');
-    if (isOutOfStock) {
-      setActionMessage('This product is out of stock or does not have a 3D model available.');
+    if (isOutOfStock || !modelAvailable) {
+      setActionMessage('This product is out of stock, so it cannot be tried on.');
       return;
     }
     addToTryOn(product);
