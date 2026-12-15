@@ -27,6 +27,7 @@ const vietnamese: Record<string, string> = {
   'Men': 'Nam',
   'Girls': 'Bé gái',
   'Boys': 'Bé trai',
+  'Cap': 'Mũ',
   'Here to help': 'Chúng tôi luôn sẵn sàng hỗ trợ',
   'Support & Policies': 'Hỗ trợ & Chính sách',
   'Track an order': 'Theo dõi đơn hàng',
