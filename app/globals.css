@@ -4477,3 +4477,83 @@ body :not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(h4):not(h4 *):no
 .community-pillars h2 { margin: 12px 0 6px; color: var(--navy); font: 500 23px/1.1 'Cormorant Garamond', serif; }
 .community-pillars p { margin: 0; color: #78858f; line-height: 1.6; }
 @media (max-width: 650px) { .community-pillars { grid-template-columns: 1fr; gap: 12px; margin-bottom: 44px; } }
+
+
+/* Header navigation correction: keep every menu item in its own space, left of language controls. */
+@media (min-width: 1501px) {
+  .header-inner {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 270px) minmax(650px, 1fr) minmax(300px, 330px) !important;
+    column-gap: clamp(18px, 1.8vw, 32px) !important;
+    padding-left: clamp(32px, 3.2vw, 64px) !important;
+    padding-right: clamp(32px, 3.2vw, 64px) !important;
+  }
+  .brand {
+    grid-column: 1;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .brand-logo {
+    width: min(100%, 270px) !important;
+    height: auto !important;
+  }
+  .main-nav {
+    grid-column: 2;
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    gap: clamp(18px, 1.65vw, 32px) !important;
+    padding: 0 10px !important;
+    white-space: nowrap !important;
+  }
+  .main-nav a {
+    flex: 0 0 auto !important;
+    font-size: 15px !important;
+    white-space: nowrap !important;
+  }
+  .header-actions {
+    grid-column: 3;
+    justify-self: end !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 14px !important;
+    margin: 0 !important;
+  }
+  .header-language-select {
+    flex: 0 0 160px !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+  }
+  .header-actions .header-action-link {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1500px) {
+  .header-inner {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    gap: 12px 20px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  .brand { flex: 0 0 230px !important; width: 230px !important; min-width: 0 !important; }
+  .brand-logo { width: 230px !important; height: auto !important; }
+  .header-actions { flex: 0 0 auto !important; margin-left: auto !important; }
+  .main-nav {
+    order: 3 !important;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    justify-content: space-evenly !important;
+    gap: 20px !important;
+    padding: 8px 12px 2px !important;
+  }
+}
