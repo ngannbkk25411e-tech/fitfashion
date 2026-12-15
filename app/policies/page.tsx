@@ -73,10 +73,10 @@ export default function PoliciesPage() {
 
           <h3>4. Address of the Unit Collecting and Managing Personal Information</h3>
           <ul>
-            <li><strong>Business Entity:</strong> [Company Name / Business Household on license]</li>
-            <li><strong>Address:</strong> [Registered Head Office Address]</li>
-            <li><strong>Hotline:</strong> [Phone Number]</li>
-            <li><strong>Email:</strong> [Contact Email]</li>
+            <li><strong>Business Entity:</strong> Fitfashion</li>
+            <li><strong>Address:</strong> 818/19 Xô Viết Nghệ Tĩnh St., Thạnh Mỹ Tây Ward, HCMC, Vietnam.</li>
+            <li><strong>Hotline:</strong> 0985144746</li>
+            <li><strong>Email:</strong> fitfashion.cskh@gmail.com</li>
           </ul>
 
           <h3>5. Means and Tools for Users to Access and Edit Personal Data</h3>
