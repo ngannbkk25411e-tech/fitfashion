@@ -37,9 +37,9 @@ export const categories: { name: ProductCategory; note: string }[] = [
 ];
 
 
-/** A product is out of stock when it is explicitly upcoming or all listed sizes have no inventory. */
+/** A product is out of stock when it is upcoming, has no active size inventory, or every active size is depleted. */
 export function isProductOutOfStock(product: Product): boolean {
   if (product.status === 'coming_soon') return true;
-  const stock = product.stockBySize;
-  return Boolean(stock && Object.keys(stock).length > 0 && Object.values(stock).every((quantity) => quantity <= 0));
+  const quantities = Object.values(product.stockBySize ?? {});
+  return quantities.length === 0 || quantities.every((quantity) => quantity <= 0);
 }
