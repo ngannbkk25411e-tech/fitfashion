@@ -61,7 +61,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
     stockBySize && Object.keys(stockBySize).length > 0 &&
     Object.values(stockBySize).every((quantity) => quantity <= 0)
   );
-  const isOutOfStock = !modelAvailable || allSizesOutOfStock;
+  const isOutOfStock = allSizesOutOfStock;
   const isKids = product.category === 'Girls' || product.category === 'Boys';
   const sizeOptions = product.sizes?.length
     ? product.sizes
@@ -88,6 +88,10 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
     setTryOnMessage('');
     if (isOutOfStock) {
       setTryOnMessage('This product is currently out of stock.');
+      return;
+    }
+    if (!modelAvailable) {
+      setTryOnMessage('3D try-on is not available for this product yet.');
       return;
     }
     addToTryOn(product);
