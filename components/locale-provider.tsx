@@ -18,6 +18,7 @@ const vietnamese: Record<string, string> = {
   'Customize': 'Tùy chỉnh',
   'Virtual Try-On': 'Thử đồ ảo',
   'Support': 'Hỗ trợ',
+  'Community': 'Cộng đồng',
   'My account': 'Tài khoản của tôi',
   'Wishlist': 'Danh sách yêu thích',
   'Shopping bag': 'Túi mua sắm',
@@ -30,6 +31,7 @@ const vietnamese: Record<string, string> = {
   'Cap': 'Mũ',
   'Here to help': 'Chúng tôi luôn sẵn sàng hỗ trợ',
   'Support & Policies': 'Hỗ trợ & Chính sách',
+  'Community | Fitfashion': 'Cộng đồng | Fitfashion',
   'Track an order': 'Theo dõi đơn hàng',
   'Contact Fitfashion': 'Liên hệ Fitfashion',
   'Email': 'Email',
@@ -1115,6 +1117,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const pageTitles: Record<string, string> = {
       '/faq': 'FAQ & Help Center | Fitfashion',
+      '/community': 'Community | Fitfashion',
       '/policies': 'Support & Policies | Fitfashion',
       '/account': 'My account | Fitfashion',
       '/cart': 'Shopping bag | Fitfashion',
