@@ -173,7 +173,9 @@ export default function Cart() {
                         </p>
                       )}
                       <p>Size: {item.size}</p>
-                      {price != null && <p className="cart-item-price">{formatVnd(price)} each</p>}
+                      {item.customization && item.basePrice != null && <p>{localizeText('Base product', locale)}: {formatVnd(item.basePrice)}</p>}
+                      {item.customization && item.customizationFee != null && <p>{localizeText(item.customizationLabel ?? 'Customization', locale)}: {formatVnd(item.customizationFee)}</p>}
+                      {price != null && <p className="cart-item-price">{formatVnd(price)} {localizeText('each', locale)}</p>}
                       <div className="quantity">
                         <button type="button" aria-label="Decrease quantity" onClick={() => updateQuantity(item.productId, item.size, item.quantity - 1)}>-</button>
                         <span>{item.quantity}</span>

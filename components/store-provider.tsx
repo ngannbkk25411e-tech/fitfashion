@@ -13,7 +13,7 @@ type Store = {
   tryOnItems: Product[];
   collectedVouchers: string[];
   addToCart:(id:string,size?:string)=>void;
-  addCustomToCart:(customization:CustomizationConfig,size:string)=>void;
+  addCustomToCart:(customization:CustomizationConfig,size:string,pricing:{basePrice:number;customizationFee:number;customizationLabel:string;unitPrice:number})=>void;
   removeFromCart:(id:string,size:string)=>void;
   updateQuantity:(id:string,size:string,qty:number)=>void;
   clearCart:()=>void;
@@ -106,13 +106,16 @@ export function StoreProvider({children}:{children:React.ReactNode}){
      const found=old.find(x=>x.productId===id&&x.size===size);
      return found?old.map(x=>x===found?{...x,quantity:x.quantity+1}:x):[...old,{productId:id,size,quantity:1}];
    }),
-   addCustomToCart:(customization,size)=>setCart(old=>[
+   addCustomToCart:(customization,size,pricing)=>setCart(old=>[
      ...old,
      {
        productId:'custom-'+customization.modelType+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
        size,
        quantity:1,
-       unitPrice:350000,
+       unitPrice:pricing.unitPrice,
+       basePrice:pricing.basePrice,
+       customizationFee:pricing.customizationFee,
+       customizationLabel:pricing.customizationLabel,
        displayName:customization.modelType === 'shirt' ? 'Customised Shirt' : 'Customised Pants',
        customization
      }

@@ -28,6 +28,9 @@ export type CartItem = {
   quantity: number;
   size: string;
   unitPrice?: number;
+  basePrice?: number;
+  customizationFee?: number;
+  customizationLabel?: string;
   displayName?: string;
   customization?: CustomizationConfig;
 };

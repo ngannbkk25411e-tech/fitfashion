@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { Check, RotateCcw, ShoppingBag } from 'lucide-react';
 import { useStore } from '@/components/store-provider';
+import { useLocale } from '@/components/locale-provider';
 import type { CustomizationConfig } from '@/lib/types';
 
 type Pattern = CustomizationConfig['pattern'];
@@ -15,7 +16,7 @@ type Garment = CustomizationConfig['modelType'];
 type EditableMaterial = THREE.MeshStandardMaterial;
 type MaterialSlot = { material: EditableMaterial; baseMap: THREE.Texture | null; previewMap: THREE.CanvasTexture | null };
 
-const price = 350000;
+const formatPrice = (value: number) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value);
 const colors = [
   { name: 'Ivory', value: '#F2EEE7' },
   { name: 'Black', value: '#24252A' },
@@ -812,6 +813,7 @@ function GarmentPreview({ config, moveTextMode, onTextPositionChange }: GarmentP
 
 export default function CustomizationStudio() {
   const { addCustomToCart } = useStore();
+  const { locale } = useLocale();
   const [modelType, setModelType] = useState<Garment>('shirt');
   const [baseColor, setBaseColor] = useState('#F2EEE7');
   const [pattern, setPattern] = useState<Pattern>('none');
@@ -827,6 +829,12 @@ export default function CustomizationStudio() {
   const [size, setSize] = useState('M');
   const [added, setAdded] = useState(false);
 
+  const basePrice = ['110', '120', '130'].includes(size) ? 200000 : 300000;
+  const hasPattern = pattern !== 'none';
+  const hasText = Boolean(text.trim());
+  const customizationFee = hasPattern && hasText ? 80000 : hasPattern || hasText ? 50000 : 0;
+  const totalPrice = basePrice + customizationFee;
+  const customizationLabel = locale === 'vi' ? (hasPattern && hasText ? 'Thêm họa tiết và chữ' : hasPattern ? 'Thêm họa tiết' : hasText ? 'Thêm chữ' : 'Không có chi tiết thêm') : (hasPattern && hasText ? 'Pattern and text' : hasPattern ? 'Pattern' : hasText ? 'Personal text' : 'No add-ons');
   const config: CustomizationConfig = {
     modelType, baseColor, pattern, patternColor, patternScale,
     text, textColor, textScale, textPositionX, textPositionY, textRotation
@@ -853,7 +861,7 @@ export default function CustomizationStudio() {
     setAdded(false);
   };
   const handleAdd = () => {
-    addCustomToCart(config, size);
+    addCustomToCart(config, size, { basePrice, customizationFee, customizationLabel, unitPrice: totalPrice });
     setAdded(true);
   };
 
@@ -879,8 +887,12 @@ export default function CustomizationStudio() {
             />
           </PreviewErrorBoundary>
           <div className="custom-price-card">
-            <div><span className="eyebrow">CUSTOM-MADE PIECE</span><b>One flat price for your design</b></div>
-            <strong>{new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(price)}</strong>
+            <div><span className="eyebrow">CUSTOM-MADE PIECE</span><b>Price breakdown</b></div>
+            <div className="custom-price-breakdown">
+              <span><span>Base product ({size})</span><strong>{formatPrice(basePrice)}</strong></span>
+              <span><span>{customizationLabel}</span><strong>{formatPrice(customizationFee)}</strong></span>
+              <span className="custom-price-total"><b>Total</b><strong>{formatPrice(totalPrice)}</strong></span>
+            </div>
           </div>
         </section>
 
@@ -995,10 +1007,14 @@ export default function CustomizationStudio() {
           </div>
 
           <div className="custom-order-footer">
-            <div className="custom-fixed-price"><span>Custom item price</span><strong>{new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(price)}</strong></div>
+            <div className="custom-fixed-price">
+              <span>Base product</span><strong>{formatPrice(basePrice)}</strong>
+              <span>{customizationLabel}</span><strong>{formatPrice(customizationFee)}</strong>
+              <b>Total</b><strong>{formatPrice(totalPrice)}</strong>
+            </div>
             <button type="button" className="button button-pink custom-add-button" onClick={handleAdd}><ShoppingBag size={15}/> Add custom design to bag</button>
             {added && <div className="custom-added-state" role="status"><Check size={15}/> Added to your bag. <Link href="/cart">View bag</Link></div>}
-            <p>Every customised shirt or pair of pants costs 350,000₫.</p>
+            <p>The final price depends on the selected size and design add-ons.</p>
           </div>
         </aside>
       </div>
