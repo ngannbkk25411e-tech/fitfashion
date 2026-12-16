@@ -14,14 +14,6 @@ type Feedback = {
   created_at: string;
 };
 
-const initialFeedback = [
-  { language: 'vi' as const, quote: 'Website mua sắm này thực sự ấn tượng :0', customer: 'Nguyễn Minh Anh' },
-  { language: 'vi' as const, quote: 'Mình từng mua quần áo trên các sàn thương mại điện tử khác nhưng thường không biết khi mặc lên sẽ vừa vặn như thế nào. Ảnh sản phẩm đôi khi bị chỉnh sáng quá mức nên màu sắc ngoài đời trông khác. Tính năng thử đồ ảo của website này thực sự hữu ích.', customer: 'Trần Gia Hân' },
-  { language: 'en' as const, quote: "Thanks to Thuy for recommending this website. I'm going to keep using it for life!", customer: 'Emma Wilson' },
-  { language: 'vi' as const, quote: 'Rất tốt — mình đã mua sắm ở đây vài lần và đều hài lòng với những món đồ đã mua.', customer: 'Lê Quốc Bảo' },
-  { language: 'vi' as const, quote: 'Đây là một cửa hàng trực tuyến, nhưng các tính năng thực sự sáng tạo và hữu ích. Mình hy vọng sẽ có thêm nhiều cửa hàng tham gia để khách hàng có thêm nhiều lựa chọn.', customer: 'Phạm Khánh Linh' },
-  { language: 'en' as const, quote: 'I hope you launch an app too! It would make shopping even more convenient.', customer: 'Olivia Parker' },
-];
 
 export function CustomerFeedback() {
   const { locale } = useLocale();
@@ -43,7 +35,7 @@ export function CustomerFeedback() {
         .from('customer_feedback')
         .select('id, customer_name, rating, message, media_url, media_type, created_at')
         .order('created_at', { ascending: false })
-        .limit(6);
+        .limit(3);
       if (!error && active && data) setItems(data);
     }
     void loadFeedback();
@@ -104,7 +96,7 @@ export function CustomerFeedback() {
       if (uploadedPath) await supabase.storage.from('feedback-media').remove([uploadedPath]);
       setNotice(t('We could not submit your feedback. Please try again in a moment.', 'Không thể gửi đánh giá. Vui lòng thử lại sau ít phút.'));
     } else {
-      setItems((current) => [data, ...current].slice(0, 6));
+      setItems((current) => [data, ...current].slice(0, 3));
       setName('');
       setMessage('');
       setMedia(null);
@@ -118,19 +110,13 @@ export function CustomerFeedback() {
   return (
     <>
       <div className="quote-grid">
-        {items.map((item) => (
+        {items.slice(0, 3).map((item) => (
           <blockquote key={item.id} className="customer-feedback-live">
             <span className="feedback-stars" aria-label={`${item.rating} out of 5 stars`}>{'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}</span>
             “{item.message}”
             {item.media_url && item.media_type === 'image' && <img className="feedback-media-preview" src={item.media_url} alt={`Feedback from ${item.customer_name}`} loading="lazy" />}
             {item.media_url && item.media_type === 'video' && <video className="feedback-media-preview" src={item.media_url} controls preload="metadata" />}
             <b>— {item.customer_name}</b>
-          </blockquote>
-        ))}
-        {initialFeedback.map((item) => (
-          <blockquote key={item.customer} lang={item.language}>
-            “{item.quote}”
-            <b>— {item.customer}</b>
           </blockquote>
         ))}
       </div>
