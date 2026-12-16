@@ -46,7 +46,7 @@ export function FAQChatbot() {
       return;
     }
 
-    if (/speak to (a )?(person|representative|human)|support agent|customer service|hotline|contact support|liên hệ.*(nhân viên|hỗ trợ)|gặp nhân viên|chăm sóc khách hàng|tư vấn viên/.test(normalized)) {
+    if (normalized === 'speak to a support representative' || normalized === 'speak to our team' || /speak to (a )?(support )?(person|representative|human)|support agent|customer service|hotline|contact support|liên hệ.*(nhân viên|hỗ trợ)|gặp nhân viên|chăm sóc khách hàng|tư vấn viên/.test(normalized)) {
       addMessage(createMessage(
         'bot',
         'Please contact our hotline: 0985144746 to get direct support.',
