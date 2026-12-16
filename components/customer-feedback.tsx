@@ -25,6 +25,7 @@ const initialFeedback = [
 
 export function CustomerFeedback() {
   const { locale } = useLocale();
+  const t = (english: string, vietnamese: string) => locale === 'vi' ? vietnamese : english;
   const [items, setItems] = useState<Feedback[]>([]);
   const [name, setName] = useState('');
   const [rating, setRating] = useState(5);
@@ -70,7 +71,7 @@ export function CustomerFeedback() {
     }
     if (!form.reportValidity()) return;
     if (media && media.size > 30 * 1024 * 1024) {
-      setNotice('Please choose a file smaller than 30 MB.');
+      setNotice(t('Please choose a file smaller than 30 MB.', 'Vui lòng chọn tệp có dung lượng nhỏ hơn 30 MB.'));
       return;
     }
     setSubmitting(true);
@@ -87,7 +88,7 @@ export function CustomerFeedback() {
         .from('feedback-media')
         .upload(uploadedPath, media, { contentType: media.type, upsert: false });
       if (uploadError) {
-        setNotice('Your media could not be uploaded. Please try another file.');
+        setNotice(t('Your media could not be uploaded. Please try another file.', 'Không thể tải tệp lên. Vui lòng thử lại bằng một tệp khác.'));
         setSubmitting(false);
         return;
       }
@@ -101,7 +102,7 @@ export function CustomerFeedback() {
       .single();
     if (error || !data) {
       if (uploadedPath) await supabase.storage.from('feedback-media').remove([uploadedPath]);
-      setNotice('We could not submit your feedback. Please try again in a moment.');
+      setNotice(t('We could not submit your feedback. Please try again in a moment.', 'Không thể gửi đánh giá. Vui lòng thử lại sau ít phút.'));
     } else {
       setItems((current) => [data, ...current].slice(0, 6));
       setName('');
@@ -109,7 +110,7 @@ export function CustomerFeedback() {
       setMedia(null);
       setMediaPreview('');
       setRating(5);
-      setNotice('Thank you! Your feedback has been shared with the Fitfashion community.');
+      setNotice(t('Thank you! Your feedback has been shared with the Fitfashion community.', 'Cảm ơn bạn! Đánh giá của bạn đã được chia sẻ với cộng đồng Fitfashion.'));
     }
     setSubmitting(false);
   }
@@ -136,51 +137,56 @@ export function CustomerFeedback() {
 
       <form className="home-feedback-form" noValidate onSubmit={submitFeedback}>
         <div className="home-feedback-heading">
-          <span className="eyebrow">YOUR VOICE MATTERS</span>
-          <h3>Share your <i>experience.</i></h3>
-          <p>Tell us what you think about shopping with Fitfashion.</p>
+          <span className="eyebrow">{t('YOUR VOICE MATTERS', 'Ý KIẾN CỦA BẠN RẤT QUAN TRỌNG')}</span>
+          <h3>{t('Share your', 'Chia sẻ')} <i>{t('experience.', 'trải nghiệm.')}</i></h3>
+          <p>{t('Tell us what you think about shopping with Fitfashion.', 'Hãy chia sẻ cảm nhận của bạn về trải nghiệm mua sắm tại Fitfashion.')}</p>
         </div>
         <label>
-          Your name
-          <input value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={60} required placeholder="Enter your name" />
+          {t('Your name', 'Tên của bạn')}
+          <input value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={60} required placeholder={t("Enter your name", "Nhập tên của bạn")} />
         </label>
         <fieldset className="feedback-rating">
-          <legend>Your rating</legend>
-          <div role="radiogroup" aria-label="Your rating">
+          <legend>{t('Your rating', 'Đánh giá của bạn')}</legend>
+          <div role="radiogroup" aria-label={t("Your rating", "Đánh giá của bạn")}>
             {[1, 2, 3, 4, 5].map((value) => (
               <button key={value} type="button" role="radio" aria-checked={rating === value} aria-label={`${value} star${value > 1 ? 's' : ''}`} onClick={() => setRating(value)} className={value <= rating ? 'selected' : ''}>★</button>
             ))}
           </div>
         </fieldset>
         <label>
-          Your feedback
-          <textarea value={message} onChange={(event) => setMessage(event.target.value)} minLength={10} maxLength={600} required rows={4} placeholder="Share your experience with us..." />
-          <small>{message.length}/600</small>
+          {t('Your feedback', 'Nội dung đánh giá')}
+          <textarea value={message} onChange={(event) => setMessage(event.target.value)} minLength={10} maxLength={600} required rows={4} placeholder={t("Share your experience with us...", "Chia sẻ trải nghiệm của bạn...")} />
+          <small>{message.length}/600 {t('characters', 'ký tự')}</small>
         </label>
         <label className="feedback-media-upload">
-          Add a photo or video (optional)
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
-            onChange={(event) => {
-              const selected = event.target.files?.[0] || null;
-              setMedia(selected);
-              setMediaPreview(selected ? URL.createObjectURL(selected) : '');
-            }}
-          />
-          <small>JPG, PNG, WebP, GIF, MP4, WebM or MOV · Maximum 30 MB</small>
+          {t('Add a photo or video (optional)', 'Thêm ảnh hoặc video (không bắt buộc)')}
+          <span className="feedback-file-picker">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+              aria-label={t('Choose a photo or video', 'Chọn ảnh hoặc video')}
+              onChange={(event) => {
+                const selected = event.target.files?.[0] || null;
+                setMedia(selected);
+                setMediaPreview(selected ? URL.createObjectURL(selected) : '');
+              }}
+            />
+            <span className="feedback-file-button">{t('Choose file', 'Chọn tệp')}</span>
+            <span className="feedback-file-name">{media?.name ?? t('No file chosen', 'Chưa có tệp nào được chọn')}</span>
+          </span>
+          <small>{t('JPG, PNG, WebP, GIF, MP4, WebM or MOV · Maximum 30 MB', 'Định dạng JPG, PNG, WebP, GIF, MP4, WebM hoặc MOV · Tối đa 30 MB')}</small>
           {mediaPreview && media && (
             media.type.startsWith('video/')
               ? <video className="feedback-upload-preview" src={mediaPreview} controls />
               : <img className="feedback-upload-preview" src={mediaPreview} alt="Selected feedback preview" />
           )}
-          {media && <button type="button" className="feedback-remove-media" onClick={() => { setMedia(null); setMediaPreview(''); }}>Remove attachment</button>}
+          {media && <button type="button" className="feedback-remove-media" onClick={() => { setMedia(null); setMediaPreview(''); }}>{t('Remove attachment', 'Xóa tệp đính kèm')}</button>}
         </label>
         <div className="home-feedback-submit">
-          <button className="button button-dark" type="submit" disabled={submitting || !supabase}>{submitting ? 'Submitting…' : 'Submit feedback'}</button>
+          <button className="button button-dark" type="submit" disabled={submitting || !supabase}>{submitting ? t('Submitting…', 'Đang gửi…') : t('Submit feedback', 'Gửi đánh giá')}</button>
           {notice && <p role="status" aria-live="polite">{notice}</p>}
         </div>
-        <p className="feedback-privacy-note">By submitting, you agree that your feedback and display name may appear publicly on this page.</p>
+        <p className="feedback-privacy-note">{t('By submitting, you agree that your feedback and display name may appear publicly on this page.', 'Khi gửi đánh giá, bạn đồng ý cho phép hiển thị công khai nội dung đánh giá và tên của mình trên trang này.')}</p>
       </form>
     </>
   );

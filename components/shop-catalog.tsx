@@ -6,11 +6,13 @@ import { categories, isProductOutOfStock } from '@/lib/products';
 import type { Product } from '@/lib/products';
 import type { ProductCategory } from '@/lib/products';
 import { ProductCard } from '@/components/product-card';
+import { useLocale, localizeText } from '@/components/locale-provider';
 import { supabase } from '@/lib/supabase';
 
 const filters = ['All', ...categories.map((category) => category.name)] as const;
 
 export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { initialProducts: Product[]; initialCategory?: (typeof filters)[number] }) {
+  const { locale } = useLocale();
   const [products, setProducts] = useState(initialProducts);
   const [category, setCategory] = useState<(typeof filters)[number]>(initialCategory);
   const [subcategory, setSubcategory] = useState('All types');
@@ -91,7 +93,7 @@ export function ShopCatalog({ initialProducts, initialCategory = 'All' }: { init
         </div>
         <div className="shop-control-right">
           <label className="shop-search"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search styles..."/></label>
-          <label className="shop-select"><SlidersHorizontal size={14}/><select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}>{availableSubcategories.map((type) => <option key={type}>{type}</option>)}</select></label>
+          <label className="shop-select"><SlidersHorizontal size={14}/><select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}>{availableSubcategories.map((type) => <option key={type} value={type}>{localizeText(type, locale)}</option>)}</select></label>
           <select className="sort-select" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="name">Name A–Z</option><option value="category">Category</option></select>
         </div>
       </div>

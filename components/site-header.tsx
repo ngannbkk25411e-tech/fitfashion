@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
-import { ShoppingBag, UserRound, Heart, Menu, X } from 'lucide-react';
+import { ShoppingBag, UserRound, Menu, X } from 'lucide-react';
 import { useStore } from '@/components/store-provider';
 import { useLocale } from '@/components/locale-provider';
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const { cartCount, wishlistCount } = useStore();
+  const { cartCount } = useStore();
   const { locale, setLocale } = useLocale();
 
   return (
@@ -36,10 +36,6 @@ export function SiteHeader() {
             <option value="en">English</option>
             <option value="vi">Tiếng Việt</option>
           </select>
-          <Link href="/wishlist" className="header-action-link" aria-label={`Wishlist, ${wishlistCount} items`}>
-            <Heart size={24}/>
-            {wishlistCount > 0 && <span className="header-count-badge" aria-hidden="true">{wishlistCount > 99 ? '99+' : wishlistCount}</span>}
-          </Link>
           <Link href="/cart" className="header-action-link" aria-label={`Shopping bag, ${cartCount} items`}>
             <ShoppingBag size={24}/>
             {cartCount > 0 && <span className="header-count-badge" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}

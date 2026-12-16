@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Headset, MessageCircle, Send, UserRound } from 'lucide-react';
+import { useLocale } from '@/components/locale-provider';
 
 type ChatAction = { label: string; href: string };
 type ChatMessage = {
@@ -25,6 +26,7 @@ function createMessage(sender: ChatMessage['sender'], text: string, actions?: Ch
 }
 
 export function FAQChatbot() {
+  const { locale } = useLocale();
   const [messages, setMessages] = useState<ChatMessage[]>([
     createMessage('bot', 'Hello! Welcome to Fitfashion. How can we help you today?')
   ]);
@@ -59,7 +61,7 @@ export function FAQChatbot() {
     if (normalized === 'delivery and shipping fees' || normalized === 'delivery & shipping fees' || /phí vận chuyển|phí giao hàng|giao hàng mất bao lâu|thời gian giao hàng/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
+        (locale === 'vi' ? 'Phí vận chuyển tùy theo phương thức giao hàng: Giao hàng tiêu chuẩn là 35.000₫ và giao hàng nhanh là 50.000₫.\n\nThời gian giao hàng dự kiến:\n• Thành phố Hồ Chí Minh: 1–2 ngày\n• Các tỉnh, thành phố khác: 3–5 ngày\n• Bạn có thể kiểm tra hàng khi nhận.' : 'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.')
       ));
       return;
     }
@@ -67,7 +69,7 @@ export function FAQChatbot() {
     if (/shipping fee|delivery fee|how much.*ship|shipping cost|phí vận chuyển|phí giao hàng|chi phí giao hàng/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.'
+        (locale === 'vi' ? 'Phí vận chuyển tùy theo phương thức giao hàng: Giao hàng tiêu chuẩn là 35.000₫ và giao hàng nhanh là 50.000₫.' : 'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.')
       ));
       return;
     }
@@ -75,7 +77,7 @@ export function FAQChatbot() {
     if (/how long|when will.*arrive|delivery time|how many days|when can i receive|bao lâu.*(nhận|giao)|khi nào.*(nhận|giao)|mấy ngày.*(nhận|giao)/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Estimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
+        (locale === 'vi' ? 'Thời gian giao hàng dự kiến:\n• Thành phố Hồ Chí Minh: 1–2 ngày\n• Các tỉnh, thành phố khác: 3–5 ngày\n• Bạn có thể kiểm tra hàng khi nhận.' : 'Estimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.')
       ));
       return;
     }
@@ -83,7 +85,7 @@ export function FAQChatbot() {
     if (/delivery|shipping|inspect.*delivery|ship|giao hàng|vận chuyển|kiểm tra.*nhận hàng/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.'
+        (locale === 'vi' ? 'Phí vận chuyển tùy theo phương thức giao hàng: Giao hàng tiêu chuẩn là 35.000₫ và giao hàng nhanh là 50.000₫.\n\nThời gian giao hàng dự kiến:\n• Thành phố Hồ Chí Minh: 1–2 ngày\n• Các tỉnh, thành phố khác: 3–5 ngày\n• Bạn có thể kiểm tra hàng khi nhận.' : 'Shipping fees depend on the delivery method: Standard delivery is VND 35,000 and Express delivery is VND 50,000.\n\nEstimated delivery time:\n• Ho Chi Minh City: 1–2 days\n• Other provinces and cities: 3–5 days\n• You can inspect your order upon delivery.')
       ));
       return;
     }
@@ -117,8 +119,9 @@ export function FAQChatbot() {
   };
 
   const handleQuickReply = (value: string) => {
-    addMessage(createMessage('customer', value));
-    replyToCustomer(value);
+    const displayValue = locale === 'vi' && value === 'Delivery and shipping fees' ? 'Giao hàng & phí vận chuyển' : value;
+    addMessage(createMessage('customer', displayValue));
+    replyToCustomer(displayValue);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
