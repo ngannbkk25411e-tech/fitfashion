@@ -1162,14 +1162,14 @@ Object.assign(vietnamese, {
 
 function translateText(source: string, locale: Locale) {
   if (locale === 'en') return source;
-  const leading = source.match(/^\\s*/)?.[0] ?? '';
-  const trailing = source.match(/\\s*$/)?.[0] ?? '';
+  const leading = source.match(/^\s*/)?.[0] ?? '';
+  const trailing = source.match(/\s*$/)?.[0] ?? '';
   const core = source.slice(leading.length, source.length - trailing.length);
   if (!core) return source;
 
   // Normalize indentation and line breaks, then translate the whole text node.
   // Never replace fragments or individual words inside a sentence.
-  const normalized = core.replace(/\\s+/g, ' ').trim();
+  const normalized = core.replace(/\s+/g, ' ').trim();
   const translated = vietnamese[normalized];
   return translated ? leading + translated + trailing : source;
 }
