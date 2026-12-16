@@ -49,10 +49,9 @@ export function FAQChatbot() {
     if (/speak to (a )?(person|representative|human)|support agent|customer service|hotline|contact support|liên hệ.*(nhân viên|hỗ trợ)|gặp nhân viên|chăm sóc khách hàng|tư vấn viên/.test(normalized)) {
       addMessage(createMessage(
         'bot',
-        'Please send your question to Email: fitfashion.cskh@gmail.com or contact our Hotline: 0985144746 for the fastest assistance!',
+        'Please contact our hotline: 0985144746 to get direct support.',
         [
-          { label: 'Call 0985144746', href: 'tel:+84985144746' },
-          { label: 'Email customer care', href: 'mailto:fitfashion.cskh@gmail.com' }
+          { label: 'Call hotline 0985144746', href: 'tel:+84985144746' }
         ]
       ));
       return;

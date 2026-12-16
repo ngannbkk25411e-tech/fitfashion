@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Heart, ArrowLeft, ShoppingBag, Shirt } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Shirt } from 'lucide-react';
 import type { Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
 import { supabase } from '@/lib/supabase';
@@ -13,7 +13,7 @@ import { hasTryOnModel } from '@/lib/try-on-assets';
 
 export default function ProductDetailClient({ product, relatedProducts = [] }: { product: Product | null; relatedProducts?: Product[] }) {
   const router = useRouter();
-  const { wishlist, toggleWishlist, addToCart, setSelectedCartKeys, addToTryOn } = useStore();
+  const { addToCart, setSelectedCartKeys, addToTryOn } = useStore();
   const [selectedSize, setSelectedSize] = useState('');
   const [cartMessage, setCartMessage] = useState('');
   const [tryOnMessage, setTryOnMessage] = useState('');
@@ -55,7 +55,6 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
 
   if (!product) return <div className="page-shell narrow"><div className="empty-state"><h2>We couldn’t find that style.</h2><Link href="/shop" className="button button-dark">Back to the shop</Link></div></div>;
 
-  const saved = wishlist.includes(product.id);
   const modelAvailable = hasTryOnModel(product);
   const allSizesOutOfStock = Boolean(
     stockBySize && Object.keys(stockBySize).length > 0 &&
@@ -214,7 +213,6 @@ export default function ProductDetailClient({ product, relatedProducts = [] }: {
           </section>
         )}
 
-        <button className={'button ' + (saved ? 'button-pink' : 'button-outline') + ' detail-wishlist'} onClick={() => toggleWishlist(product.id)}><Heart size={16} fill={saved ? 'currentColor' : 'none'}/>{saved ? 'Saved to wishlist' : 'Add to wishlist'}</button>
       </div>
     </div>
     {relatedProducts.length > 0 && (

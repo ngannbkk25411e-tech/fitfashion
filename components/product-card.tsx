@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Check, Heart, ShoppingBag, Shirt } from 'lucide-react';
+import { Check, ShoppingBag, Shirt } from 'lucide-react';
 import { isProductOutOfStock, type Product } from '@/lib/products';
 import { useStore } from '@/components/store-provider';
 import { useLocale } from '@/components/locale-provider';
@@ -12,12 +12,11 @@ import { hasTryOnModel } from '@/lib/try-on-assets';
 
 export function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
-  const { wishlist, toggleWishlist, addToCart, addToTryOn } = useStore();
+  const { addToCart, addToTryOn } = useStore();
   const { locale } = useLocale();
   const [showSizePicker, setShowSizePicker] = useState(false);
   const [addedSize, setAddedSize] = useState('');
   const [actionMessage, setActionMessage] = useState('');
-  const saved = wishlist.includes(product.id);
   const modelAvailable = hasTryOnModel(product);
   // Inventory status is independent from 3D try-on model availability.
   const isOutOfStock = isProductOutOfStock(product);
@@ -63,9 +62,6 @@ export function ProductCard({ product }: { product: Product }) {
             <span>Out of stock</span>
           </div>
         )}
-        <button className={'wishlist-button' + (saved ? ' is-saved' : '')} type="button" aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => toggleWishlist(product.id)}>
-          <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
-        </button>
       </div>
       <div className="product-card-info">
         <div className="product-meta">{product.category} <span>·</span> {product.subcategory}</div>
