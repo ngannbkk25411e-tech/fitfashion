@@ -14,11 +14,11 @@ export type Voucher = {
 export const vouchers: Voucher[] = [
   {
     id: 'welcome10',
-    code: 'WELCOME10',
-    title: '10% OFF',
-    description: 'Save 10% on orders from 300,000₫. Maximum discount 100,000₫.',
+    code: 'WELCOME50',
+    title: '50% OFF',
+    description: 'Save 50% on orders from 300,000₫. Maximum discount 100,000₫.',
     type: 'percentage',
-    value: 10,
+    value: 50,
     minSubtotal: 300000,
     maxDiscount: 100000
   },
