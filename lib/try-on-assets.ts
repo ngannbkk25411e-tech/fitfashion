@@ -185,14 +185,6 @@ const assets: Record<string, AssetDefinition> = {
       chubby: "Cream_Open-Collar_Knit_Polo_Chubby.glb",
     },
   },
-  "boys-ao-thun-trang-co-vien-o-toi-gian": {
-    folder: "boy_model",
-    files: {
-      slim: "White_T-Shirt_with_Red_Trim_Slim.glb",
-      "well-proportioned": "White_T_Shirt_with_Red_Trim_well-proportioned.glb",
-      chubby: "White_T-Shirt_with_Red_Trim_Chubby.glb",
-    },
-  },
   "boys-ao-thun-vien-xanh-toi-gian": {
     folder: "boy_model",
     files: {
